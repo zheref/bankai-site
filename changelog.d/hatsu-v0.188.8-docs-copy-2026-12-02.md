@@ -4,3 +4,4 @@
 - Refresh landing and FAQ copy with recorded merge prompts, generated-file ownership and the current upgrade path; publish the deferred kido FAQ. Keep the Nen and handbooks source pins unchanged.
 - Label the collected changelog as an excerpt and link overflow and full history to each source's pinned ref, with regression coverage for release-tag links.
 - Track the new migration, bare-call, preview and prompt/resume prose in the release content plan so changes to its governing skills select the affected pages for review.
+- Keep the new internal migration links relative to their docs pages so GitHub Pages project prefixes are preserved.
