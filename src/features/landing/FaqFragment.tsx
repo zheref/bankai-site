@@ -2,7 +2,7 @@ import * as React from 'react';
 import { t } from '@/library/i18n';
 import { Section } from '@/design/Section';
 
-const ITEMS = ['free', 'agents', 'merge', 'where', 'pays', 'stacks', 'update', 'hosted'];
+const ITEMS = ['free', 'agents', 'merge', 'where', 'pays', 'stacks', 'update', 'kido', 'hosted'];
 
 export function FaqFragment() {
   return (

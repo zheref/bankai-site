@@ -35,6 +35,7 @@ function bind(name) {
   }
   bindCheckout(name, dir, sources.repos[name].commit, report, { allowDrift });
   report.repos[name].url = sources.repos[name].url;
+  report.repos[name].ref = sources.repos[name].ref;
   return dir;
 }
 

@@ -22,6 +22,12 @@ Hatsu drives work **to** a gate and stops there. Clause ids are the governance c
 
 Nothing merges `main` except the release skill merging its own release-proposal PR inside its stated bounds. Nothing casts a review vote. Nothing publishes a release on its own authority: publication runs only on your typed go at G3. No GitHub App, no bot identity.
 
+### A prompt has a receipt
+
+In [Hatsu v0.188.8](https://github.com/zheref/hatsu/releases/tag/v0.188.8), `en` records a durable receipt **after showing** the merge prompt. `nen stop --prompt-shown` binds that receipt to the effort, PR, judged head SHA and the actual G2 or G4 gate. An attention marker alone never frees a local work slot.
+
+For an idle backlog run, `nen loop slots --from-run` requires the matching `--prompt-gate G2|G4` and verifies the receipt before a ready PR can release its local slot. A missing receipt, unreadable evidence or changed head keeps the slot held. A verified sixth-stop handoff has its own evidence path. Neither a receipt nor a freed slot authorises a merge; the decision stays yours.
+
 ## Generated copies and ownership
 
 A placed file is treated as Hatsu's own only when its marker was generated in the form and position the generator writes. Quoting a marker somewhere in a page is not enough. This ownership check authorises the warm-up's unattended full-surface install and decides which placed files a refresh may replace or remove.
@@ -35,6 +41,8 @@ A mirrored source carrying a concrete marker literal is refused before check or 
 Hatsu's own pin today:
 
 <NenPin />
+
+Hatsu v0.188.8 requires the 0.31 floor and pins Nen v0.31.0. Upgrade them together: a 0.31 binary refuses a consumer still pinned to 0.30. The [upgrade note](../getting-started/#hatsu-v01888-upgrade-note) also explains the Codex instruction split included in this release.
 
 ## `nen/contract.json`
 

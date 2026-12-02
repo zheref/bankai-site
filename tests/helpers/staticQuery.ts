@@ -20,6 +20,7 @@ export function buildStaticData() {
   const hatsu = generated<Hatsu>('hatsu.json');
   const nen = generated<Nen>('nen.json');
   const hb = generated<Handbooks>('handbooks.json');
+  const report = generated<{ repos: Record<string, { ref: string }> }>('report.json');
   const changelog = generated<{ entries: Array<Record<string, unknown>> }>('changelog.json');
   const { snippets } = generated<{ snippets: Record<string, Record<string, unknown>> }>('snippets.json');
   const nodes = <T,>(xs: T[]) => ({ nodes: xs });
@@ -39,9 +40,9 @@ export function buildStaticData() {
     allChangelogEntry: nodes(changelog.entries),
     allSnippet: nodes(Object.entries(snippets).map(([key, s]) => ({ key, ...s }))),
     allSourceRepo: nodes([
-      { name: 'hatsu', version: hatsu.version, commit: hatsu.commit, readAt: hatsu.readAt, skillCount: hatsu.skillCount, agentCount: hatsu.agentCount, verbCount: null, latestTag: null },
-      { name: 'nen', version: nen.version, commit: nen.commit, readAt: nen.readAt, skillCount: null, agentCount: null, verbCount: nen.verbCount, latestTag: nen.latestTag },
-      { name: 'handbooks', version: hb.version, commit: hb.commit, readAt: hb.readAt, skillCount: null, agentCount: null, verbCount: null, latestTag: null },
+      { name: 'hatsu', ref: report.repos.hatsu!.ref, version: hatsu.version, commit: hatsu.commit, readAt: hatsu.readAt, skillCount: hatsu.skillCount, agentCount: hatsu.agentCount, verbCount: null, latestTag: null },
+      { name: 'nen', ref: report.repos.nen!.ref, version: nen.version, commit: nen.commit, readAt: nen.readAt, skillCount: null, agentCount: null, verbCount: nen.verbCount, latestTag: nen.latestTag },
+      { name: 'handbooks', ref: report.repos.handbooks!.ref, version: hb.version, commit: hb.commit, readAt: hb.readAt, skillCount: null, agentCount: null, verbCount: null, latestTag: null },
     ]),
   };
 }

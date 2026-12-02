@@ -21,7 +21,7 @@ export type DocsData = {
   allHandbookFamily?: { nodes: Array<{ family: string; where: string; prefix: string }> };
   allUxRule?: { nodes: Array<{ ruleId: string; title: string }> };
   allChangelogEntry?: { nodes: Array<{ repo: string; title: string; version: string | null; date: string | null; bullets: string[]; truncated: boolean }> };
-  allSourceRepo?: { nodes: Array<{ name: string; version: string; commit: string; readAt: string; skillCount: number | null; agentCount: number | null; verbCount: number | null }> };
+  allSourceRepo?: { nodes: Array<{ name: string; ref: string; version: string; commit: string; readAt: string; skillCount: number | null; agentCount: number | null; verbCount: number | null }> };
   nenDependency?: { minimum: string; pinnedRef: string; source: string; bootstrapUrl: string | null; bootstrapScriptSha256: string | null } | null;
 };
 
@@ -272,7 +272,9 @@ export function UxRules() {
 export function Changelog({ repo }: { repo: 'hatsu' | 'nen' | 'handbooks' }) {
   const d = useDocsData();
   const entries = slice(d, 'allChangelogEntry', 'changelog').nodes.filter((e) => e.repo === repo);
-  const url = siteConfig.github[repo];
+  const source = slice(d, 'allSourceRepo', 'changelog').nodes.find((s) => s.name === repo);
+  if (!source?.ref) throw new Error(`changelog source ref missing for ${repo}`);
+  const changelogUrl = `${siteConfig.github[repo]}/blob/${source.ref}/CHANGELOG.md`;
   return (
     <div data-testid={`changelog-${repo}`}>
       {entries.map((e, i) => (
@@ -280,10 +282,10 @@ export function Changelog({ repo }: { repo: 'hatsu' | 'nen' | 'handbooks' }) {
           <h3 className="flex flex-wrap items-baseline gap-2"><span>{e.version ?? e.title}</span>{e.date ? <span className="font-mono text-sm text-muted">{e.date}</span> : null}</h3>
           {e.title !== e.version ? <p className="text-sm text-muted">{e.title}</p> : null}
           <ul>{e.bullets.map((b, j) => <InlineMd key={j} as="li" html={b} />)}</ul>
-          {e.truncated ? <p className="text-sm text-muted">… more in <a href={`${url}/blob/main/CHANGELOG.md`} rel="noopener">CHANGELOG.md</a></p> : null}
+          {e.truncated ? <p className="text-sm text-muted">… more in <a href={changelogUrl} rel="noopener">CHANGELOG.md</a></p> : null}
         </section>
       ))}
-      <p className="text-sm text-muted">Showing the latest {entries.length} sections. The full history is <a href={`${url}/blob/main/CHANGELOG.md`} rel="noopener">CHANGELOG.md</a>.</p>
+      <p className="text-sm text-muted">Showing the latest {entries.length} sections. The full history is <a href={changelogUrl} rel="noopener">CHANGELOG.md</a>.</p>
     </div>
   );
 }

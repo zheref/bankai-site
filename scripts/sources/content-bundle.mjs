@@ -72,7 +72,7 @@ export function validateProse(before, after) {
         components.push(line); continue;
       }
       // Existing literal CLI placeholders, never arbitrary code spans or JSX.
-      line = line.replace(/`(?:nen schema check --repo <path>|--repo <path>|\/kurapika <request>|hatsu:<name>)`/g, 'literal placeholder');
+      line = line.replace(/`(?:nen schema check --repo <path>|--repo <path>|\/kurapika <request>|hatsu:<name>|hatsu:kido <from> to <to> \[ruling <text>\])`/g, 'literal placeholder');
       if (/[<>]/.test(line)) throw new Error('new JSX or HTML refused');
       if (/[\[\]&]/.test(line)) links.push(lines[i]);
       // Inline code cannot carry a fence or span a component boundary.

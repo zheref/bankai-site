@@ -30,9 +30,9 @@ exports.sourceNodes = ({ actions, createNodeId, createContentDigest }) => {
   const { snippets } = load('snippets.json');
   const report = load('report.json');
 
-  make('SourceRepo', 'hatsu', { name: 'hatsu', version: hatsu.version, commit: hatsu.commit, readAt: hatsu.readAt, skillCount: hatsu.skillCount, agentCount: hatsu.agentCount, description: hatsu.description });
-  make('SourceRepo', 'nen', { name: 'nen', version: nen.version, commit: nen.commit, readAt: nen.readAt, latestTag: nen.latestTag, verbCount: nen.verbCount, description: nen.description, packageName: nen.packageName });
-  make('SourceRepo', 'handbooks', { name: 'handbooks', version: handbooks.version, commit: handbooks.commit, readAt: handbooks.readAt });
+  make('SourceRepo', 'hatsu', { name: 'hatsu', ref: report.repos.hatsu.ref, version: hatsu.version, commit: hatsu.commit, readAt: hatsu.readAt, skillCount: hatsu.skillCount, agentCount: hatsu.agentCount, description: hatsu.description });
+  make('SourceRepo', 'nen', { name: 'nen', ref: report.repos.nen.ref, version: nen.version, commit: nen.commit, readAt: nen.readAt, latestTag: nen.latestTag, verbCount: nen.verbCount, description: nen.description, packageName: nen.packageName });
+  make('SourceRepo', 'handbooks', { name: 'handbooks', ref: report.repos.handbooks.ref, version: handbooks.version, commit: handbooks.commit, readAt: handbooks.readAt });
 
   hatsu.skills.forEach((s, i) => make('HatsuSkill', s.name, { ...s, order: i }));
   hatsu.agents.forEach((a, i) => make('HatsuAgent', a.name, { ...a, order: i }));
@@ -69,7 +69,7 @@ exports.createSchemaCustomization = ({ actions }) => {
     type UxRule implements Node { ruleId: String!, title: String, order: Int }
     type ChangelogEntry implements Node { repo: String, title: String, version: String, date: String, bullets: [String], truncated: Boolean, order: Int }
     type Snippet implements Node { key: String!, lang: String, code: String, html: String, source: String }
-    type SourceRepo implements Node { name: String!, version: String, commit: String, readAt: String, skillCount: Int, agentCount: Int, verbCount: Int, latestTag: String, description: String, packageName: String }
+    type SourceRepo implements Node { name: String!, ref: String!, version: String, commit: String, readAt: String, skillCount: Int, agentCount: Int, verbCount: Int, latestTag: String, description: String, packageName: String }
     type SourceReport implements Node { readAt: String, generatedAt: String, redactionCount: Int, warnings: [String], reposJson: String }
   `);
 };

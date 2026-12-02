@@ -8,10 +8,10 @@ import { siteRoot, frontmatter, read } from './lib.mjs';
 
 // The handwritten claims' upstream dependencies. Generated-only pages need no author.
 export const dependencies = {
-  'getting-started.mdx': { hatsu: ['docs/using/', 'claude/skills/ten/', 'claude/skills/breath/', 'claude/skills/ren/', 'claude/skills/aka/', 'claude/skills/mukai/', 'claude/skills/en/'], nen: ['bootstrap/'] },
-  'hatsu-guide.mdx': { hatsu: ['claude/agents/', 'claude/skills/senkaimon/', 'docs/ROSTER.md'] },
-  'concepts.mdx': { hatsu: ['claude/skills/ren/', 'claude/skills/aka/', 'claude/skills/mukai/', 'claude/skills/en/', 'claude/skills/breath/', 'claude/skills/rasengan/', 'claude/skills/kokusen/', 'claude/skills/amaterasu/', 'claude/skills/spiritual-message/', 'claude/skills/jutaisho/', 'claude/skills/kagutsuchi/', 'claude/skills/mugetsu/', 'claude/skills/getsuga/', 'docs/WORKFLOW.md', 'nen/contract.json'] },
-  'tiers-and-phases.mdx': { hatsu: ['docs/WORKFLOW.md', 'nen/workflow.json', 'claude/skills/kuchiyose/'] },
+  'getting-started.mdx': { hatsu: ['docs/using/', 'claude/skills/ten/', 'claude/skills/breath/', 'claude/skills/ren/', 'claude/skills/aka/', 'claude/skills/mukai/', 'claude/skills/en/', 'claude/skills/kido/', 'nen/contract.json'], nen: ['bootstrap/'] },
+  'hatsu-guide.mdx': { hatsu: ['claude/agents/', 'claude/skills/senkaimon/', 'docs/ROSTER.md', 'claude/skills/kido/', 'claude/skills/ao/', 'claude/skills/byakugan/', 'claude/skills/cleanup/', 'claude/skills/hanten/', 'claude/skills/spiritual-message/', 'claude/skills/direct/', 'claude/skills/great-hiker/', 'claude/skills/amaterasu/', 'claude/skills/ren/', 'claude/skills/shibari/', 'templates/pr-delivery.md', 'docs/config/ports.md', 'nen/contract.json'] },
+  'concepts.mdx': { hatsu: ['claude/skills/ren/', 'claude/skills/aka/', 'claude/skills/mukai/', 'claude/skills/en/', 'claude/skills/breath/', 'claude/skills/rasengan/', 'claude/skills/kokusen/', 'claude/skills/amaterasu/', 'claude/skills/spiritual-message/', 'claude/skills/jutaisho/', 'claude/skills/kagutsuchi/', 'claude/skills/mugetsu/', 'claude/skills/getsuga/', 'docs/WORKFLOW.md', 'nen/contract.json', 'claude/skills/futon/', 'claude/skills/kazaana/'] },
+  'tiers-and-phases.mdx': { hatsu: ['docs/WORKFLOW.md', 'nen/workflow.json', 'claude/skills/kuchiyose/', 'claude/skills/en/', 'claude/skills/futon/', 'claude/skills/kazaana/', 'claude/skills/kamui/', 'claude/skills/hiraishin/', 'claude/skills/getsuga/', 'claude/skills/ren/', 'claude/skills/rikugan/', 'claude/skills/mugetsu/'] },
   'configuration.mdx': { hatsu: ['docs/config/', 'nen/contract.json'] },
   'nen-reference.mdx': { nen: ['docs/USAGE.md', 'README.md'] },
   'handbooks.mdx': { handbooks: ['README.md', 'docs/'] },

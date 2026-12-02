@@ -21,7 +21,7 @@ describe('release content planning', () => {
     expect(changedPages('hatsu', ['scripts/internal.mts', '.claude-plugin/plugin.json'], '- Fix internal check.')).toEqual([]);
   });
   it('carries the changelog evidence beside impacted handwritten pages', () => {
-    expect(changedPages('hatsu', ['claude/skills/ren/SKILL.md'], '- Changed loop.')).toEqual(['getting-started', 'concepts'].map((page) => ({ path: `src/content/docs/${page}.mdx`, repo: 'hatsu', changelog: '- Changed loop.' })));
+    expect(changedPages('hatsu', ['claude/skills/ren/SKILL.md'], '- Changed loop.')).toEqual(['getting-started', 'hatsu-guide', 'concepts', 'tiers-and-phases'].map((page) => ({ path: `src/content/docs/${page}.mdx`, repo: 'hatsu', changelog: '- Changed loop.' })));
   });
 });
 describe('content artifact trust boundary', () => {
@@ -86,6 +86,8 @@ describe('real content fixtures', () => {
     writeFileSync(join(root, 'src/data/names.json'), JSON.stringify(names));
     writeFileSync(join(root, plan.pages[0]!.path), '# Old loop\n');
     writeFileSync(join(root, 'src/content/docs/getting-started.mdx'), '# First request\n');
+    writeFileSync(join(root, 'src/content/docs/hatsu-guide.mdx'), '# Preview\n');
+    writeFileSync(join(root, 'src/content/docs/tiers-and-phases.mdx'), '# Resume\n');
     writeFileSync(join(upstream, '.claude-plugin/plugin.json'), '{"agents":["claude/agents/agent.md"]}');
     writeFileSync(join(upstream, 'claude/skills/new-skill/SKILL.md'), '---\ndescription: Skill purpose\n---\n');
     writeFileSync(join(upstream, 'claude/skills/ren/SKILL.md'), '---\ndescription: Loop\n---\nOld');
@@ -102,13 +104,13 @@ describe('real content fixtures', () => {
     const planned = planContent(before, after, { root });
     expect(planned.needed).toBe(true);
     expect(planned.missing).toHaveLength(3);
-    expect(planned.pages).toHaveLength(2);
+    expect(planned.pages.map((page) => page.path)).toEqual(['getting-started', 'hatsu-guide', 'concepts', 'tiers-and-phases'].map((page) => `src/content/docs/${page}.mdx`));
     expect(planned.releases[0]!.url).toContain(head);
     git(root, 'add', '.'); git(root, 'commit', '-qm', 'site');
     const map = { characterNames: ['agent'], skills: { 'new-skill': { alias: 'New', description: 'Purpose' }, ren: { alias: 'Loop', description: 'Loop purpose' } }, agents: { agent: { alias: 'Agent', description: 'Agent purpose' } } };
     writeFileSync(join(root, 'src/data/names.json'), JSON.stringify(map));
     writeFileSync(join(root, plan.pages[0]!.path), '# New loop\n');
-    const notes = planned.pages.map((page) => ({ path: page.path, url: page.url, entry: '- Changed the turn loop.', changed: page.path.endsWith('/concepts.mdx'), reason: page.path.endsWith('/concepts.mdx') ? 'Updated loop.' : 'First request remains correct.' }));
+    const notes = planned.pages.map((page) => ({ path: page.path, url: page.url, entry: '- Changed the turn loop.', changed: page.path.endsWith('/concepts.mdx'), reason: page.path.endsWith('/concepts.mdx') ? 'Updated loop.' : 'Page guidance remains correct.' }));
     const packed = pack(root, planned, notes);
     expect(packed.files).toHaveLength(2);
     git(root, 'restore', '.');
@@ -138,6 +140,14 @@ describe('inert authored prose', () => {
     expect(() => validateProse(before, before.replace('title: Concepts', 'title: Other'))).toThrow(/frontmatter/);
     expect(() => validateProse(before, before.replace('<SourceStamp />', '<NenPin />'))).toThrow(/components/);
     expect(() => validateProse(before, before.replace('\n\n<SourceStamp', '\ntext\n<SourceStamp'))).toThrow(/boundaries/);
+  });
+  it('admits the literal kido invocation without admitting arbitrary tags inside code', async () => {
+    const { validateProse } = await import('../../scripts/sources/content-bundle.mjs');
+    const prose = 'Use `hatsu:kido <from> to <to> [ruling <text>]`.\n';
+    expect(() => validateProse(prose, prose.replace('Use', 'Invoke'))).not.toThrow();
+    for (const unsafe of [prose.replace('<text>', '<script>'), prose.replace('<from>', '<from onclick="bad">'), `${prose}<script />\n`]) {
+      expect(() => validateProse(prose, unsafe)).toThrow(/JSX or HTML/);
+    }
   });
   it('accepts every current handwritten page unchanged under the restricted grammar', async () => {
     const { readdirSync } = await import('node:fs');
@@ -177,7 +187,22 @@ describe('release impact regressions', () => {
     expect(changedPages('hatsu', ['claude/skills/kuchiyose/SKILL.md'], '- CI installation changed.').map((p) => p.path)).toContain('src/content/docs/tiers-and-phases.mdx');
   });
   it.each(['ren', 'aka', 'mukai', 'en'])('reviews first-request and concepts claims when %s changes', (skill) => {
-    expect(changedPages('hatsu', [`claude/skills/${skill}/SKILL.md`], '- Turn changed.').map((p) => p.path)).toEqual(['src/content/docs/getting-started.mdx', 'src/content/docs/concepts.mdx']);
+    expect(changedPages('hatsu', [`claude/skills/${skill}/SKILL.md`], '- Turn changed.').map((p) => p.path)).toEqual(expect.arrayContaining(['src/content/docs/getting-started.mdx', 'src/content/docs/concepts.mdx']));
+  });
+  it.each([
+    ['hatsu-guide.mdx', ['kido', 'ao', 'byakugan', 'cleanup', 'hanten', 'spiritual-message', 'direct', 'great-hiker', 'amaterasu', 'ren', 'shibari']],
+    ['tiers-and-phases.mdx', ['en', 'futon', 'kazaana', 'kamui', 'hiraishin', 'getsuga', 'ren', 'rikugan', 'mugetsu']],
+    ['getting-started.mdx', ['kido']],
+    ['concepts.mdx', ['futon', 'kazaana']],
+  ] as const)('reviews %s when a newly documented skill changes', (page, skills) => {
+    for (const skill of skills) {
+      const paths = [`claude/skills/${skill}/SKILL.md`];
+      expect(changedPages('hatsu', paths, '- Released behaviour changed.').map((p) => p.path), skill).toContain(`src/content/docs/${page}`);
+      expect(changedPages('hatsu', paths, ''), 'no release note means no authored impact').toEqual([]);
+    }
+  });
+  it.each(['templates/pr-delivery.md', 'docs/config/ports.md', 'nen/contract.json'])('reviews the guide when its non-skill source %s changes', (path) => {
+    expect(changedPages('hatsu', [path], '- Release changed.').map((p) => p.path)).toContain('src/content/docs/hatsu-guide.mdx');
   });
   it('plans removed entries and rejects stale names or incomplete character rosters', () => {
     const old = { skills: { retired: { alias: 'Retired', description: 'Old' } }, agents: { retiredAgent: { alias: 'Old', description: 'Old' } }, characterNames: ['retiredAgent'] };
