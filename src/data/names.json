@@ -568,11 +568,11 @@
       "description": "Which QA and performance tooling a repository's scenario uses.",
       "gate": "none"
     },
-    "bankai-rule": {
+    "kido": {
       "alias": "record a port ruling",
       "aliasSource": "derived",
       "group": "release-canon",
-      "description": "One port ruling recorded as a row in the handbooks' ports file, one PR per run.",
+      "description": "Record how a source stack's rule maps to a target stack in the handbooks' ports file, one PR per run.",
       "gate": "G4"
     },
     "senkaimon": {

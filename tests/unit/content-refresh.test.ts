@@ -139,6 +139,14 @@ describe('inert authored prose', () => {
     expect(() => validateProse(before, before.replace('<SourceStamp />', '<NenPin />'))).toThrow(/components/);
     expect(() => validateProse(before, before.replace('\n\n<SourceStamp', '\ntext\n<SourceStamp'))).toThrow(/boundaries/);
   });
+  it('admits the literal kido invocation without admitting arbitrary tags inside code', async () => {
+    const { validateProse } = await import('../../scripts/sources/content-bundle.mjs');
+    const prose = 'Use `hatsu:kido <from> to <to> [ruling <text>]`.\n';
+    expect(() => validateProse(prose, prose.replace('Use', 'Invoke'))).not.toThrow();
+    for (const unsafe of [prose.replace('<text>', '<script>'), prose.replace('<from>', '<from onclick="bad">'), `${prose}<script />\n`]) {
+      expect(() => validateProse(prose, unsafe)).toThrow(/JSX or HTML/);
+    }
+  });
   it('accepts every current handwritten page unchanged under the restricted grammar', async () => {
     const { readdirSync } = await import('node:fs');
     const { validateProse } = await import('../../scripts/sources/content-bundle.mjs');

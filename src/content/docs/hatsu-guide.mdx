@@ -10,6 +10,38 @@ Hatsu is the governance harness: a plugin of skills and agents for Claude Code, 
 
 <SourceStamp />
 
+## v0.188.8 notes
+
+The [published release](https://github.com/zheref/hatsu/releases/tag/v0.188.8) changes the port-rulings command, adopts Nen's 0.31 floor and makes bare skill calls explicit before parsing.
+
+### Record a port ruling with kido
+
+`hatsu:bankai-rule` no longer resolves. There is **no alias**. Use `hatsu:kido <from> to <to> [ruling <text>]` instead, and update scripts, prompts and instruction sources that call the former name. Configuration lookups use `--skill kido`; the `workflow.port.*` keys and their values stay the same. The porting skills in the updated plugin already call `kido`.
+
+The optional `ruling` clause starts at its first whole-word anchor. Words such as “maps to” or “the ruling says” inside your ruling stay verbatim. This uses Nen 0.31's first-anchored clause; the four handlings remain mirror, map, drop with note and target-only addition.
+
+Existing pair-file rows and dated changelog entries keep their original spelling. The handbooks' CON-13 clause and pair-file markers still name the former skill at this release; they refer to the same writer. Their amendment is tracked in [bankai-handbooks #27](https://github.com/zheref/bankai-handbooks/issues/27) and [PR #29](https://github.com/zheref/bankai-handbooks/pull/29). This site leaves its handbooks pin unchanged.
+
+### Calls with no arguments
+
+Seven skills decide their bare invocation before calling `nen parse`: `ao`, `byakugan`, `cleanup`, `hanten`, `spiritual-message`, `direct` and `great-hiker`.
+
+- Bare `hatsu:direct` now routes the session's effort; on the 0.31 pin it previously selected the backlog sweep.
+- Bare `hatsu:great-hiker` now asks which work you want; it previously started the evolution duty.
+- The other five keep their existing bare-call behaviour without passing an empty line to the parser.
+
+This release still pins Nen v0.31.0. These caller changes also prepare for a later Nen release's empty-line refusal; they do not mean that later parser behaviour is in this pin.
+
+### Preview and delivery records
+
+An explicit local-preview request lets `amaterasu` launch directly from your selected checkout or worktree, including uncommitted edits, without swapping the core checkout. Ordinary `ren` worktree turns still defer the launch. Occupied ports, devices and active sessions are refused without disturbing the existing session.
+
+Hatsu's PR-body Delivery ledger now keeps the Drive line visible and collapses the per-role table until you open it. Existing bodies are left as written until Hatsu next edits and re-renders them. See [Tiers and phases](/docs/tiers-and-phases/#recorded-prompts-and-resume) for prompt receipts and resume records, and [Getting started](/docs/getting-started/#hatsu-v01888-upgrade-note) for the Nen floor and Codex instruction split. The [collected changelog](/docs/changelog/) retains the remaining release details, including adoption guards, permission checks and Direct's dated model-cost evidence.
+
+### Rolling back a consumer
+
+To restore the old command, roll back both Hatsu to v0.168.0 and the Nen binaries to v0.30.0; a 0.31 binary refuses the older Hatsu release's 0.30 pin. If you also changed the consumer's handbooks pin to canon naming `kido`, restore its previous handbooks pin and re-render with `hatsu:limbo` **before** reverting Hatsu. Keep existing pair-file rows and run records as written. This is the upstream consumer rollback path, not a change to this site's pins.
+
 ## v0.168.0 notes
 
 The [published release notes](https://github.com/zheref/hatsu/releases/tag/v0.168.0) describe these changes beyond the catalogue summaries:

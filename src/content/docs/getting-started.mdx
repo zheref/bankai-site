@@ -45,11 +45,15 @@ Check the version first: below `2026.01` the install succeeds and the surface se
 
 <Snippet id="usage-antigravity" showSource />
 
-### Nen v0.31.0: Codex / Cursor installation note
+### Hatsu v0.188.8 upgrade note
 
 When installing or refreshing from Codex or Cursor, a mirror command may report an oversized **Codex `AGENTS.md`**. In Nen v0.31.0, `nen surface mirror generate` and `nen surface mirror check` exit 2 above **32,768 UTF-8 bytes**. Split oversized source instructions before regenerating so the generated file fits the limit. The read limit is not raised and no partial mirror is written. The diagnostic identifies the first affected source, its byte range and the first unread byte. See the [Nen v0.31.0 consumer notes](https://github.com/zheref/nen/releases/tag/v0.31.0).
 
-Hatsu's own instruction split belongs to a later published Hatsu release; this Nen release does not deliver it. Hatsu's Nen pin may still be 0.30 until a later published Hatsu release adopts 0.31, so the latest Nen snippet below can be newer than Hatsu's pinned bootstrap. Check the contract-derived pin below: the v0.31.0 binary refuses a consumer pinned below the 0.31 floor.
+[Hatsu v0.188.8](https://github.com/zheref/hatsu/releases/tag/v0.188.8) now includes its own Codex `AGENTS.md` source split: persona protocols move out of the appendix so the generated instructions fit below 32,768 UTF-8 bytes. The generate/check limit and exit-2 refusal stay unchanged; no partial mirror is written.
+
+Upgrade Hatsu together with Nen v0.31.0. Hatsu's contract now declares minimum **0.31** and `pinned_ref` **v0.31.0**. A leftover 0.30 pin is refused by the 0.31 binary; update the consumer's minimum and pinned release together. The contract-derived pin below reflects this release.
+
+The port-rulings skill is now `hatsu:kido <from> to <to> [ruling <text>]`. The old `hatsu:bankai-rule` name no longer resolves and has no alias. See the [migration and rollback notes](/docs/hatsu-guide/#record-a-port-ruling-with-kido).
 
 ## 3. Nen, at the version Hatsu pins
 

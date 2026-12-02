@@ -1,0 +1,4 @@
+### Changed
+
+- Pin the site's Hatsu source to published v0.188.8 and replace the former port-rulings skill with kido in the names map and catalogue. Document the no-alias migration, Nen 0.31 floor, prompt receipts, Codex instruction split, seven bare-call changes, local preview, delivery records and consumer rollback path.
+- Refresh landing and FAQ copy with recorded merge prompts, generated-file ownership and the current upgrade path; publish the deferred kido FAQ. Keep the Nen and handbooks source pins unchanged.

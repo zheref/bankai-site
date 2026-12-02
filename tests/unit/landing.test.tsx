@@ -135,10 +135,12 @@ describe('OssVsCloudFragment, SupportFragment, FaqFragment', () => {
     expect(screen.getByTestId('sponsor-button')).toHaveAttribute('href', 'https://github.com/sponsors/zheref');
     expect(screen.getByTestId('sponsor-wall')).toHaveTextContent('No sponsors yet');
   });
-  it('renders the eight FAQ entries with their answers', () => {
+  it('renders the nine FAQ entries including the current port-rulings migration', () => {
     render(<FaqFragment />);
-    expect(document.querySelectorAll('details > summary')).toHaveLength(8);
+    expect(document.querySelectorAll('details > summary')).toHaveLength(9);
     expect(screen.getByText(/own key or subscription on the surface you run/)).toBeInTheDocument();
+    expect(screen.getByText('What happened to the port-rulings skill?')).toBeInTheDocument();
+    expect(screen.getByText(/The old hatsu:bankai-rule command no longer resolves/)).toHaveTextContent('hatsu:kido <from> to <to> [ruling <text>]');
   });
 });
 

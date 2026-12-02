@@ -30,6 +30,12 @@ The run profile the loop reads: `fast`, `standard`, `thorough`. A landing always
 
 In [Hatsu v0.168.0](https://github.com/zheref/hatsu/releases/tag/v0.168.0), `mugetsu` records your typed G3 go as data before sending anything; if that record cannot be written, nothing is sent. The go lasts only for that run. A target is non-production only when it declares `nonProduction: true`; an absent or false flag means production, so `kagutsuchi` refuses that target.
 
+## Recorded prompts and resume
+
+[Hatsu v0.188.8](https://github.com/zheref/hatsu/releases/tag/v0.188.8) records the merge prompt as a receipt for its judged head and gate. `futon` and `kazaana` derive each delivery's actual G2 or G4 gate and pass `--prompt-gate` when counting idle work slots. An attention marker alone does not release a slot; Nen checks the receipt or the separate sixth-stop handoff evidence. See [A prompt has a receipt](/docs/concepts/#a-prompt-has-a-receipt).
+
+`kamui` and `hiraishin` now keep a phase ledger for resume. `getsuga` instead reads the tag on origin and the release-proposal PR before writing. `ren` records steps by skill name and recognises older `launch`, `report` and `bell` entries. A resumed session adds its own usage entry without rewriting earlier usage. The register also displays each PR's durable ledger line, including an explicit unreadable or missing-slice verdict. These records do not grant permission to cross a human gate.
+
 ## CI tiers
 
 An adopted repository can also carry CI reviewer lanes, installed by `kuchiyose` (install a CI tier) as one version-controlled PR: it reads the tier catalogue at the pinned provider tag, asks the per-repository rulings, writes the caller workflow and the gate entries, and prints the day-one ceremony that stays yours (the Apps, the secrets, the required-checks ruleset). It never creates an App, sets a secret, applies a ruleset or merges. Hosted, autonomous runs of the whole loop are the future Cloud tier, coming later.

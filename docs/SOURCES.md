@@ -67,6 +67,17 @@ These citations cover the new release notes only; the 2026-11-04 verification ta
 | `getting-started.mdx`: mirror generate/check exit 2 above 32,768 UTF-8 bytes, split source instructions, unchanged limit and no partial mirror | Same release's consumer note for [nen #641](https://github.com/zheref/nen/issues/641) |
 | `getting-started.mdx`: Hatsu's own Nen pin remains separate; its 0.31 adoption and instruction split require a later published Hatsu release | The release's repin note; [Hatsu's pinned contract](https://github.com/zheref/hatsu/blob/274934de01c65df39b12d2d8fd05fb13104e458b/nen/contract.json); [bankai-site #11, AC-3](https://github.com/zheref/bankai-site/issues/11) |
 
+### Hatsu v0.188.8 copy verification — 2026-12-02
+
+These citations update the live migration and landing copy; the dated verification records above remain historical.
+
+| Claim | Source |
+|---|---|
+| Kido rename without an alias, typed invocation, first-anchored ruling text, unchanged port configuration, handbooks residue and consumer rollback | [Hatsu v0.188.8 release, Breaking / Consumer impact](https://github.com/zheref/hatsu/releases/tag/v0.188.8), checked against [kido at the tag commit](https://github.com/zheref/hatsu/blob/f84ce4702cee99921c7e43d50483c0c9699bb53f/claude/skills/kido/SKILL.md) |
+| Nen 0.31 floor and pin, Codex source split, seven bare calls, local preview, collapsed Delivery ledger and resume records | Same release's Consumer impact / Added / Changed / Fixed sections; [pinned contract](https://github.com/zheref/hatsu/blob/f84ce4702cee99921c7e43d50483c0c9699bb53f/nen/contract.json) |
+| Merge-prompt receipts bind effort, PR, head and gate; attention markers alone do not free a slot; idle callers pass the actual prompt gate | [en prompt receipt](https://github.com/zheref/hatsu/blob/f84ce4702cee99921c7e43d50483c0c9699bb53f/claude/skills/en/SKILL.md), [futon slot accounting](https://github.com/zheref/hatsu/blob/f84ce4702cee99921c7e43d50483c0c9699bb53f/claude/skills/futon/SKILL.md), [Nen v0.31.0](https://github.com/zheref/nen/releases/tag/v0.31.0) |
+| Landing caption and FAQ: prompt receipts, generated-file ownership, current upgrade and kido migration | Release sources in each changed `en.json` entry, checked against `src/brand/positioning.md`. Minimum editorial copy retains `review: true` for maintainer wording review; the technical claims have been verified. |
+
 ## Unverified in the repositories
 
 - **ValleIA's site URL**: not in any repository or document read; `site.config.ts` → `services.providerUrl` is unset and the section renders a TBD badge instead of a link. The contact CTA points at the maintainer's GitHub profile until a route is decided.
