@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import sources from '../../sources.json';
 import { mockStaticQuery, buildStaticData } from '../helpers/staticQuery';
 import { generated } from '../helpers/generated';
 import { docsComponents, DocsDataContext, type DocsData, SkillCatalogue, AgentRoster, LeadAgent, GatesTable, TiersTable, ProfilesTable, HumanPhases, ConfigFiles, NenVerbs, HandbookFamilies, UxRules, Changelog, Versions, NenPin, SourceStamp, Name } from '@/features/docs/DocsComponents';
@@ -54,6 +55,17 @@ describe('docs data components', () => {
     const { unmount } = render(<Docs><Changelog repo="handbooks" /></Docs>);
     expect(screen.getByTestId('changelog-handbooks').querySelectorAll('section').length).toBeGreaterThan(0);
     unmount();
+  });
+  it.each(['hatsu', 'nen', 'handbooks'] as const)('links the %s excerpt overflow and full history to its collected pinned ref', (repo) => {
+    const source = sources.repos[repo];
+    const fixture = {
+      ...data,
+      allChangelogEntry: { nodes: [{ repo, title: 'Release excerpt', version: null, date: null, bullets: ['One of many changes'], truncated: true }] },
+    };
+    render(<DocsDataContext.Provider value={fixture as unknown as DocsData}><Changelog repo={repo} /></DocsDataContext.Provider>);
+    const links = within(screen.getByTestId(`changelog-${repo}`)).getAllByRole('link', { name: 'CHANGELOG.md' });
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link).toHaveAttribute('href', `${source.url}/blob/${source.ref}/CHANGELOG.md`);
   });
   it('renders the versions, the pin and the source stamp, and a Name with a proposed rename', () => {
     const { container } = render(<Docs><><Versions /><NenPin /><SourceStamp /><Name code="shibari" alias="PR body and open" proposed="musubi" /></></Docs>);

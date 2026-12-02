@@ -51,7 +51,7 @@ export const Head: HeadFC<Data> = ({ data }) => <Seo title={data.mdx.frontmatter
 export const query = graphql`
   query DocPage($id: String!, $skills: Boolean!, $agents: Boolean!, $gates: Boolean!, $tiers: Boolean!, $phases: Boolean!, $profiles: Boolean!, $config: Boolean!, $verbs: Boolean!, $handbooks: Boolean!, $ux: Boolean!, $changelog: Boolean!) {
     mdx(id: { eq: $id }) { frontmatter { slug title description } tableOfContents(maxDepth: 2) }
-    allSourceRepo { nodes { name version commit readAt skillCount agentCount verbCount } }
+    allSourceRepo { nodes { name ref version commit readAt skillCount agentCount verbCount } }
     nenDependency { minimum pinnedRef source bootstrapUrl bootstrapScriptSha256 }
     allHatsuSkill(sort: { order: ASC }) @include(if: $skills) { nodes { name alias aliasSource description gate group frontmatterDescription meaningHtml stepsHtml calledByHtml prerequisitesHtml runsHtml workflowNames path inReadme } }
     allHatsuAgent(sort: { order: ASC }) @include(if: $agents) { nodes { name alias description frontmatterDescription model disciplineHtml raisedByHtml standingHtml modes { mode lane stops alias } path } }
