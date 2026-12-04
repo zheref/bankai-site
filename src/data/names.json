@@ -578,8 +578,17 @@
     "senkaimon": {
       "alias": "Review PRs on a device",
       "aliasSource": "derived",
+      "group": "backlog",
       "description": "Try open pull requests on a declared device, one at a time, before the maintainer chooses merge or revision.",
       "gate": "G2"
+    },
+    "book": {
+      "alias": "find rule or skill",
+      "aliasSource": "derived",
+      "group": "backlog",
+      "description": "Find where a governing rule is declared, discover Hatsu skills for a task, or explain a named skill with examples. Read-only.",
+      "gate": "none",
+      "pendingSource": "https://github.com/zheref/hatsu/pull/650"
     }
   },
   "plainWordSkills": [
@@ -592,7 +601,8 @@
     "limbo",
     "en",
     "ten",
-    "ao"
+    "ao",
+    "book"
   ],
   "$plainWordSkills": "Code names that are also ordinary English words; the commercial-page check skips them because they occur in plain prose (and 'en' is the html lang attribute)."
 }

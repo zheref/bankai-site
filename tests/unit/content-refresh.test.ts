@@ -17,6 +17,23 @@ describe('release content planning', () => {
       { kind: 'skills', name: 'partial' }, { kind: 'skills', name: 'new' }, { kind: 'agents', name: 'agent' },
     ]);
   });
+  it('admits entries explicitly marked pendingSource while still flagging unmarked stale entries', () => {
+    const map = {
+      characterNames: ['agent'],
+      skills: {
+        known: { alias: 'Known', description: 'Complete' },
+        book: { alias: 'Book', description: 'Pending skill.', pendingSource: 'https://github.com/zheref/hatsu/pull/650' },
+        stale: { alias: 'Stale', description: 'Unmarked stale skill.' },
+      },
+      agents: { agent: { alias: 'Agent', description: 'Complete' } },
+    };
+    const result = planNames(map, [{ name: 'known' }], [{ name: 'agent' }]);
+    expect(result.removed).toEqual([{ kind: 'skills', name: 'stale' }]);
+    const cleanMap = { ...map, skills: { known: map.skills.known, book: map.skills.book } };
+    const cleanPlan = planNames(cleanMap, [{ name: 'known' }], [{ name: 'agent' }]);
+    expect(cleanPlan.removed).toEqual([]);
+    expect(validateBundle({ version: 1, files: [], notes: [] }, { ...cleanPlan, pages: [] }, cleanMap).files).toEqual([]);
+  });
   it('does not spend authoring on machinery-only releases', () => {
     expect(changedPages('hatsu', ['scripts/internal.mts', '.claude-plugin/plugin.json'], '- Fix internal check.')).toEqual([]);
   });

@@ -53,7 +53,7 @@ export const query = graphql`
     mdx(id: { eq: $id }) { frontmatter { slug title description } tableOfContents(maxDepth: 2) }
     allSourceRepo { nodes { name ref version commit readAt skillCount agentCount verbCount } }
     nenDependency { minimum pinnedRef source bootstrapUrl bootstrapScriptSha256 }
-    allHatsuSkill(sort: { order: ASC }) @include(if: $skills) { nodes { name alias aliasSource description gate group frontmatterDescription meaningHtml stepsHtml calledByHtml prerequisitesHtml runsHtml workflowNames path inReadme } }
+    allHatsuSkill(sort: { order: ASC }) @include(if: $skills) { nodes { name alias aliasSource description gate group frontmatterDescription meaningHtml stepsHtml calledByHtml prerequisitesHtml runsHtml workflowNames path inReadme hasPage } }
     allHatsuAgent(sort: { order: ASC }) @include(if: $agents) { nodes { name alias description frontmatterDescription model disciplineHtml raisedByHtml standingHtml modes { mode lane stops alias } path } }
     allHatsuGate(sort: { order: ASC }) @include(if: $gates) { nodes { gate clause whatHtml delegableHtml } }
     allModelTier(sort: { order: ASC }) @include(if: $tiers) { nodes { tier role claudeCode codex cursor antigravity } }

@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, lstatSync, realpathSync, mkdirSync, readdi
 import { resolve, dirname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { siteRoot } from './lib.mjs';
+import { isPendingSourceEntry } from './skill-docs.mjs';
 
 export function allowedContent(path) {
   return path === 'src/data/names.json' || /^src\/content\/docs\/[a-z0-9][a-z0-9-]*\.mdx$/.test(path);
@@ -38,7 +39,9 @@ export function validateBundle(bundle, plan, names) {
   }
   if (plan.roster) {
     for (const kind of ['skills', 'agents']) {
-      if (JSON.stringify(Object.keys(resultingNames[kind] ?? {}).sort()) !== JSON.stringify([...plan.roster[kind]].sort())) throw new Error(`names do not match pinned ${kind} roster`);
+      const liveSet = new Set(plan.roster[kind]);
+      const actualKeys = Object.entries(resultingNames[kind] ?? {}).filter(([name, entry]) => liveSet.has(name) || !isPendingSourceEntry(entry)).map(([name]) => name).sort();
+      if (JSON.stringify(actualKeys) !== JSON.stringify([...plan.roster[kind]].sort())) throw new Error(`names do not match pinned ${kind} roster`);
     }
     if (!Array.isArray(resultingNames.characterNames) || JSON.stringify([...resultingNames.characterNames].sort()) !== JSON.stringify([...plan.roster.agents].sort())) throw new Error('characterNames must match the pinned agent roster exactly');
   }

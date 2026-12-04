@@ -19,6 +19,7 @@ import {
   readSources, repoDir, read, frontmatter, section, tables, strip, codeBlocks, inlineHtml, generatedDir, siteRoot,
   deepRedact, bind as bindCheckout, latestTagOf,
 } from './lib.mjs';
+import { parseSkillMarkdown, loadSkillGuides, buildSkillDoc } from './skill-docs.mjs';
 
 const sources = readSources();
 const names = JSON.parse(readFileSync(resolve(siteRoot, 'src/data/names.json'), 'utf8'));
@@ -49,6 +50,12 @@ const write = (file, data) => {
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(resolve(generatedDir, file), JSON.stringify(deepRedact(data, file, report, CLOUD_LABEL), null, 2) + '\n');
 };
+
+// ---------------------------------------------------------------- highlighted snippets (shiki, build time, no runtime JS)
+const highlighter = await createHighlighter({ themes: ['github-dark-default', 'github-light'], langs: ['bash', 'json', 'text'] });
+// tabindex on the <pre>: it is the scroll region, so keyboard users can reach it (axe scrollable-region-focusable).
+const focusablePre = { pre(node) { node.properties.tabindex = '0'; } };
+const hl = (code, lang = 'bash') => highlighter.codeToHtml(code, { lang, themes: { dark: 'github-dark-default', light: 'github-light' }, defaultColor: false, transformers: [focusablePre] });
 
 // ---------------------------------------------------------------- hatsu
 const hatsu = bind('hatsu');
@@ -91,17 +98,22 @@ for (const t of tables(wfSection)) {
   for (const r of t.rows) workflows.push({ workflow: strip(r[0]), start: r[1], prerequisites: r[2], runs: r[3] });
 }
 
+const skillGuides = loadSkillGuides(resolve(siteRoot, 'src/data/skill-guides'), skillDirs);
 const skills = skillDirs.map((name) => {
-  const fm = frontmatter(read(hatsu, `claude/skills/${name}/SKILL.md`));
+  const skillMd = read(hatsu, `claude/skills/${name}/SKILL.md`);
+  const fm = frontmatter(skillMd);
   const n = names.skills[name];
   const row = readmeRows[name];
   const wf = workflows.filter((w) => new RegExp(`\`${name}\\b`).test(w.start));
+  const parsed = parseSkillMarkdown(skillMd, name, skillDirs);
+  const guide = skillGuides[name] ?? null;
   return {
     name, alias: n?.alias ?? null, aliasSource: n?.aliasSource ?? null, description: n?.description ?? null, gate: n?.gate ?? null,
     group: n?.group ?? row?.group ?? null, frontmatterDescription: fm.description ?? '',
     meaningHtml: row ? inlineHtml(row.meaning) : null, stepsHtml: row ? inlineHtml(row.steps) : null, calledByHtml: row ? inlineHtml(row.calledBy) : null,
     prerequisitesHtml: wf.map((w) => inlineHtml(w.prerequisites)), runsHtml: wf.map((w) => inlineHtml(w.runs)), workflowNames: wf.map((w) => w.workflow),
     inNamesMap: Boolean(n), inReadme: Boolean(row), path: `claude/skills/${name}/SKILL.md`,
+    hasPage: Boolean(guide), skillDoc: guide ? buildSkillDoc(parsed, guide, hl) : null,
   };
 });
 
@@ -234,11 +246,7 @@ const changelogEntries = { hatsu: changelog(read(hatsu, 'CHANGELOG.md'), 'hatsu'
 for (const [name, entries] of Object.entries(changelogEntries)) nonEmpty(`${name} CHANGELOG release sections`, entries);
 write('changelog.json', { entries: [...changelogEntries.hatsu, ...changelogEntries.nen, ...changelogEntries.handbooks] });
 
-// ---------------------------------------------------------------- highlighted snippets (shiki, build time, no runtime JS)
-const highlighter = await createHighlighter({ themes: ['github-dark-default', 'github-light'], langs: ['bash', 'json', 'text'] });
-// tabindex on the <pre>: it is the scroll region, so keyboard users can reach it (axe scrollable-region-focusable).
-const focusablePre = { pre(node) { node.properties.tabindex = '0'; } };
-const hl = (code, lang = 'bash') => highlighter.codeToHtml(code, { lang, themes: { dark: 'github-dark-default', light: 'github-light' }, defaultColor: false, transformers: [focusablePre] });
+// ---------------------------------------------------------------- snippets
 const snippets = {};
 for (const s of quickstart) {
   snippets[`install-${s.id}`] = { lang: 'bash', code: s.setupBlocks[0]?.code ?? s.rows.install, html: hl(s.setupBlocks[0]?.code ?? s.rows.install), source: `hatsu:${s.guide} § 2 · Setup` };

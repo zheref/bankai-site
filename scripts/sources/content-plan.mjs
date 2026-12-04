@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, appendFileSync, readdirSync } from 'node:f
 import { resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { siteRoot, frontmatter, read } from './lib.mjs';
+import { isPendingSourceEntry } from './skill-docs.mjs';
 
 // The handwritten claims' upstream dependencies. Generated-only pages need no author.
 export const dependencies = {
@@ -27,7 +28,7 @@ export function missingNames(names, skills, agents) {
 export function planNames(names, skills, agents) {
   const roster = { skills: skills.map(({ name }) => name).sort(), agents: agents.map(({ name }) => name).sort() };
   const missing = missingNames(names, skills, agents);
-  const removed = Object.entries(roster).flatMap(([kind, live]) => Object.keys(names[kind] ?? {}).filter((name) => !live.includes(name)).map((name) => ({ kind, name })));
+  const removed = Object.entries(roster).flatMap(([kind, live]) => Object.entries(names[kind] ?? {}).filter(([name, entry]) => !live.includes(name) && !isPendingSourceEntry(entry)).map(([name]) => ({ kind, name })));
   const characterNamesChanged = JSON.stringify([...(names.characterNames ?? [])].sort()) !== JSON.stringify(roster.agents);
   return { roster, missing, removed, characterNamesChanged };
 }

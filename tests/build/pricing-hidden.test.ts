@@ -84,6 +84,23 @@ describe('production build (SHOW_PRICING unset)', () => {
     expect(page).toContain('$2,500');
     expect(page).toContain('data-tbd="true"');
   });
+  it('keeps #skill-<name> anchors on the Hatsu guide, emits dedicated skill pages for batch 1, and omits pendingSource skills', () => {
+    const guide = html('docs/hatsu-guide/index.html');
+    const batch1 = ['en', 'direct', 'build', 'classify', 'cleanup', 'tenkai', 'getsuga', 'bakuryuha', 'okiro', 'kuchiyose'];
+    for (const [name, entry] of Object.entries(names.skills)) {
+      if ('pendingSource' in entry) {
+        expect(guide).not.toContain(`id="skill-${name}"`);
+        expect(existsSync(resolve(pub, 'docs/hatsu-guide/skills', name))).toBe(false);
+      } else {
+        expect(guide, `#skill-${name}`).toContain(`id="skill-${name}"`);
+      }
+    }
+    for (const name of batch1) {
+      const page = html(`docs/hatsu-guide/skills/${name}/index.html`);
+      expect(page).toContain(`data-skill-page="${name}"`);
+      expect(page).toContain(`/docs/hatsu-guide/#skill-${name}`);
+    }
+  });
 });
 
 describe('preview build (SHOW_PRICING=true)', () => {

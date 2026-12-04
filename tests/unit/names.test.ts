@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename } from 'node:path';
 import names from '@/data/names.json';
+import { isPendingSourceEntry } from '../../scripts/sources/skill-docs.mjs';
 import { generated } from '../helpers/generated';
 
 type Hatsu = { skills: Array<{ name: string; inNamesMap: boolean; alias: string | null; description: string | null }>; agents: Array<{ name: string; inNamesMap: boolean; alias: string | null }>; skillCount: number; agentCount: number };
@@ -17,11 +18,20 @@ describe('names.json covers the hatsu repository', () => {
     const missing = hatsu.agents.filter((a) => !(a.name in names.agents)).map((a) => a.name);
     expect(missing).toEqual([]);
   });
-  it('names nothing the repository no longer has (stale entries are removed, not kept)', () => {
+  it('names nothing the repository no longer has (stale entries are removed, except entries explicitly marked pendingSource)', () => {
     const skillNames = new Set(hatsu.skills.map((s) => s.name));
     const agentNames = new Set(hatsu.agents.map((a) => a.name));
-    expect(Object.keys(names.skills).filter((k) => !skillNames.has(k))).toEqual([]);
-    expect(Object.keys(names.agents).filter((k) => !agentNames.has(k))).toEqual([]);
+    expect(Object.entries(names.skills).filter(([k, v]) => !skillNames.has(k) && !isPendingSourceEntry(v)).map(([k]) => k)).toEqual([]);
+    expect(Object.entries(names.agents).filter(([k, v]) => !agentNames.has(k) && !isPendingSourceEntry(v)).map(([k]) => k)).toEqual([]);
+  });
+  it('assigns every skill entry a valid group and never renders pendingSource skills before the pinned source ships them', () => {
+    const validGroups = new Set(Object.keys(names.groups));
+    for (const [k, v] of Object.entries(names.skills)) {
+      expect(validGroups.has(v.group), `${k} group`).toBe(true);
+    }
+    expect(names.skills.senkaimon.group).toBe('backlog');
+    expect(names.skills.book.pendingSource).toBe('https://github.com/zheref/hatsu/pull/650');
+    expect(hatsu.skills.some((s) => s.name === 'book')).toBe(false);
   });
   it('gives every entry a plain alias and a one-line description', () => {
     for (const [k, v] of Object.entries({ ...names.skills, ...names.agents })) {

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Link } from 'gatsby';
 import { siteConfig } from '@config';
 import { t } from '@/library/i18n';
 import { InlineMd } from '@/design/InlineMd';
@@ -6,7 +7,7 @@ import { Badge } from '@/design/Badge';
 import { Snippet } from '@/design/Snippet';
 import { Mark } from '@/design/Mark';
 
-type Skill = { name: string; alias: string | null; aliasSource: string | null; description: string | null; gate: string | null; group: string | null; frontmatterDescription: string | null; meaningHtml: string | null; stepsHtml: string | null; calledByHtml: string | null; prerequisitesHtml: string[] | null; runsHtml: string[] | null; workflowNames: string[] | null; path: string | null; inReadme: boolean | null };
+type Skill = { name: string; alias: string | null; aliasSource: string | null; description: string | null; gate: string | null; group: string | null; frontmatterDescription: string | null; meaningHtml: string | null; stepsHtml: string | null; calledByHtml: string | null; prerequisitesHtml: string[] | null; runsHtml: string[] | null; workflowNames: string[] | null; path: string | null; inReadme: boolean | null; hasPage?: boolean | null };
 type Agent = { name: string; alias: string | null; description: string | null; frontmatterDescription: string | null; model: string | null; disciplineHtml: string | null; raisedByHtml: string | null; standingHtml: string | null; modes: Array<{ mode: string; lane: string; stops: string; alias: string | null }> | null; path: string | null };
 
 export type DocsData = {
@@ -173,7 +174,10 @@ export function SkillCatalogue() {
                     {s.calledByHtml ? <><dt className="font-mono text-xs uppercase">{t('docs.calledBy')}</dt><dd><InlineMd html={s.calledByHtml} /></dd></> : null}
                   </dl>
                   <details className="mt-2 text-xs text-muted"><summary className="cursor-pointer">frontmatter description, verbatim</summary><p className="mt-1">{s.frontmatterDescription}</p></details>
-                  <a href={`${siteConfig.github.hatsu}/blob/main/${s.path}`} rel="noopener" className="mt-2 inline-block font-mono text-xs text-accent">{s.path}</a>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <a href={`${siteConfig.github.hatsu}/blob/main/${s.path}`} rel="noopener" className="inline-block font-mono text-xs text-accent">{s.path}</a>
+                    {s.hasPage ? <Link to={`/docs/hatsu-guide/skills/${s.name}/`} className="inline-block font-mono text-xs text-accent" data-testid={`skill-page-link-${s.name}`}>{t('docs.skillPage')} →</Link> : null}
+                  </div>
                 </li>
               ))}
             </ul>
