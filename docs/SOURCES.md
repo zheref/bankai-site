@@ -31,6 +31,7 @@ Every command, version, count, name and factual claim the site shows, with where
 | Nen "Try it" block | nen `README.md` § *Try it* |
 | The 177 verbs, families, purpose, reads, `--json` | nen `docs/USAGE.md` § *Verb index* |
 | Handbook families and prefixes | bankai-handbooks `README.md` first table |
+| Generated handbooks reference (rule families, per-stack rule files, stack matrix, port pairs, `MIGRATION.md`, `docs/PUBLIC-REDACTION.md`) | bankai-handbooks `CONSTITUTION.md`, `CONVENTIONS.md`, `MIGRATION.md`, `docs/PUBLIC-REDACTION.md`, `handbooks/*.md`, `handbooks/spec/*.md`, `handbooks/stacks/*/*.md`, `handbooks/stacks/*/rules/*.md`, `handbooks/ports/*.md` |
 | UX rules UX-1…UX-13 | bankai-handbooks `handbooks/ux-baseline.md` |
 | Changelog sections | each repository's `CHANGELOG.md`, the latest 12 `##` sections with a version in the heading |
 

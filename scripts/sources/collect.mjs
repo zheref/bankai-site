@@ -19,6 +19,7 @@ import {
   readSources, repoDir, read, frontmatter, section, tables, strip, codeBlocks, inlineHtml, generatedDir, siteRoot,
   deepRedact, bind as bindCheckout, latestTagOf,
 } from './lib.mjs';
+import { collectHandbooks } from './handbooks.mjs';
 
 const sources = readSources();
 const names = JSON.parse(readFileSync(resolve(siteRoot, 'src/data/names.json'), 'utf8'));
@@ -201,14 +202,17 @@ write('nen.json', {
 
 // ---------------------------------------------------------------- handbooks
 const hb = bind('handbooks');
-const hbReadme = read(hb, 'README.md');
-const hbVersion = read(hb, 'handbooks/VERSION').trim();
-const familyTable = tables(hbReadme)[0];
-const families = nonEmpty('handbooks README families table', familyTable?.rows).map((r) => ({ family: strip(r[0]), where: strip(r[1]), prefix: strip(r[2]) }));
-const ux = read(hb, 'handbooks/ux-baseline.md');
-const uxRules = nonEmpty('handbooks ux-baseline UX rules', [...ux.matchAll(/^\*\*(UX-\d+) — ([^*]+)\*\*/gm)].map((m) => ({ id: m[1], title: m[2].trim().replace(/\.$/, '') })));
-const stacks = families.filter((f) => /stack/i.test(f.family)).map((f) => ({ ...f }));
-write('handbooks.json', { version: hbVersion, commit: report.repos.handbooks.head, readAt: sources.readAt, families, stacks, uxRules });
+const hbData = collectHandbooks(hb, {
+  repoUrl: sources.repos.handbooks.url,
+  ref: sources.repos.handbooks.ref,
+  commit: report.repos.handbooks.head,
+  readAt: sources.readAt,
+});
+const hbVersion = hbData.version;
+if (hbData.missingFiles.length) {
+  console.warn(`handbooks: ${hbData.missingFiles.length} expected file(s) absent at pinned commit ${report.repos.handbooks.head.slice(0, 12)}: ${hbData.missingFiles.map((m) => m.path).join(', ')}`);
+}
+write('handbooks.json', hbData);
 
 // ---------------------------------------------------------------- changelogs
 function changelog(text, repo, limit = 12) {
@@ -263,4 +267,4 @@ writeFileSync(resolve(siteRoot, 'src/styles/tokens.generated.css'), css.join('\n
 
 if (report.warnings.length && !allowDrift) throw new Error(`collect: ${report.warnings.length} warning(s) would be silent: ${report.warnings.join('; ')}`);
 writeFileSync(resolve(generatedDir, 'report.json'), JSON.stringify(report, null, 2) + '\n');
-console.log(`collected: hatsu ${plugin.version} (${skills.length} skills, ${agents.length} agents), nen ${nenPkg.version} (${verbs.length} verbs), handbooks ${hbVersion}; ${report.redactions.length} redactions, ${report.warnings.length} warnings`);
+console.log(`collected: hatsu ${plugin.version} (${skills.length} skills, ${agents.length} agents), nen ${nenPkg.version} (${verbs.length} verbs), handbooks ${hbVersion} (${hbData.docs.length} docs); ${report.redactions.length} redactions, ${report.warnings.length} warnings`);
