@@ -1,0 +1,50 @@
+{
+  "name": "bakuryuha",
+  "whenToUse": "Use bakuryuha whenever you want to update your local Hatsu installation to the newest version its channel offers and switch your active surface onto it without restarting the host app. It confirms or migrates to the surface's first-party install, updates your Hatsu checkout, runs the new version's ten from disk (binding the new Nen pin on the host), reads back the served version, and prints the exact Next step to reload your surface.",
+  "arguments": [
+    {
+      "token": "--channel <auto|trunk|release>",
+      "required": false,
+      "description": "Selects which update channel to track: auto (default, preserves what the checkout tracks), trunk (fast-forward main), or release (newest vX.Y.Z release tag)."
+    },
+    {
+      "token": "--dry-run",
+      "required": false,
+      "description": "Runs install check, update check, and read-back in dry-run mode without modifying the checkout, links, or host settings, and still prints the Next block."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Preview an update on the release channel without changing disk state",
+      "command": "hatsu:bakuryuha --channel release --dry-run\nnen parse bakuryuha --grammar \"[--channel <channel:auto|trunk|release>] [--dry-run]\" --line=\"--channel release --dry-run\"",
+      "output": "channel: release\n[--dry-run]: present",
+      "outcome": "Checks the surface's first-party install and available release tag without mutating the checkout, ending with Next: hatsu:bakuryuha without --dry-run.",
+      "sourceRef": "claude/skills/bakuryuha/SKILL.md §§ 1, 7 (parse verified live against nen 0.31.0)"
+    },
+    {
+      "title": "Update Hatsu in place on your current surface",
+      "command": "hatsu:bakuryuha",
+      "outcome": "Runs hatsu_surface_link.sh and hatsu_plugin_update.sh for your detected surface, executes the newly updated ten from disk to bind the new Nen pin, reads back the served version, and prints the surface-specific reload step (for example /reload-plugins on Claude Code or /skills reload on Antigravity CLI).",
+      "sourceRef": "claude/skills/bakuryuha/SKILL.md §§ 3–7"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "ten",
+      "reason": "Runs from the newly updated checkout during bakuryuha § 5 to bind the new Nen pin and verify mirrors."
+    },
+    {
+      "name": "tenkai",
+      "reason": "After upgrading Hatsu, run tenkai on consumer repositories to pick up updated templates or workflow pins."
+    },
+    {
+      "name": "limbo",
+      "reason": "Synchronizes a consumer repository's canon mirrors to a new pinned handbooks tag."
+    }
+  ],
+  "limits": [
+    "Never discards, stashes, force-resets, or moves a dirty tree or authoring branch — it refuses and asks instead.",
+    "Never runs git inside a surface plugin cache or edits generated mirrors under surfaces/ by hand.",
+    "Never restarts the host app or types human-only reload commands; always ends with an explicit Next block."
+  ]
+}

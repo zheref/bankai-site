@@ -1,0 +1,57 @@
+{
+  "name": "en",
+  "whenToUse": "Use en once a pull request is open and needs to be driven to verified CON-32 readiness at its human merge gate. Mukai offers it after opening a PR (or starts it automatically when nen/workflow.json sets mukai.autoEn to true), and you can also invoke it directly on any open PR. En observes CI checks and reviewer rounds, catches up when behind, fixes findings under a mandatory acting-cycle cap, and stops at the human merge prompt rather than merging main.",
+  "arguments": [
+    {
+      "token": "on <CODE>#<N>",
+      "required": false,
+      "description": "Target pull request identified by its repository product code from nen/repos.json and PR number (for example on HA#41). Required when invoked standalone on an existing PR; omitted when mukai hands off a newly opened PR under mukai.autoEn."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Drive an open pull request to Ready under the acting-cycle cap",
+      "command": "hatsu:en on HA#41\nnen parse izanagi \"take HA-PR-#41 to its human gate until it is Ready up to 20\"",
+      "output": "task: take HA-PR-#41 to its human gate\nuntil: it is Ready\ncap: 20",
+      "outcome": "Parses the PR reference HA#41, claims the mandatory acting-cycle cap (default 20 from monitor.maxCycles), runs the landing report, Sharingan drive, conditional Murasaki catch-up, and observation loop until nen pr ready reports Ready, then rings the bell at the human merge gate.",
+      "sourceRef": "claude/skills/en/SKILL.md §§ 1–2 (verified live against nen parse en and nen parse izanagi)"
+    },
+    {
+      "title": "Human merge handoff command emitted at Ready (main-bound and non-Futon PRs)",
+      "command": "gh pr merge <N> --repo <owner/name> <allowed method flag> --match-head-commit <judged head>",
+      "outcome": "On the human-handoff path (every PR targeting main or without a verified Futon delivery record), once nen pr ready exits 0, body-check and Development links pass, and GitHub's merge gate is CLEAN or HAS_HOOKS, en prints this head-pinned command for you to run outside the session (substituting the repository's allowed --merge, --squash, or --rebase flag) rather than running the merge itself. The sole bounded exception in § 5 is a recorded Futon-owned stacked delivery PR targeting a non-main branch, which en may merge through nen pr merge --delivery after ownership and readiness gates pass.",
+      "sourceRef": "claude/skills/en/SKILL.md § 5"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "mukai",
+      "reason": "Opens the pull request after pre-PR review, tests, and coverage, then offers or starts en."
+    },
+    {
+      "name": "sharingan",
+      "reason": "Runs inside en steps 2 and 4 to settle blocking conditions, review threads, and owed reviewer rounds."
+    },
+    {
+      "name": "murasaki",
+      "reason": "Runs in en step 3 only when the published PR branch has fallen behind its base."
+    },
+    {
+      "name": "pr-state",
+      "reason": "Read-only check that quotes nen pr ready conjunct by conjunct without mutating the PR."
+    },
+    {
+      "name": "rikugan",
+      "reason": "Renders the dated final report at en's terminus after the gate handoff."
+    },
+    {
+      "name": "cleanup",
+      "reason": "Offered by the caller after every PR in the sitting merges and you declare the sitting satisfied."
+    }
+  ],
+  "limits": [
+    "Never merges a PR into main and never casts a review vote on your behalf.",
+    "Always enforces an explicit acting-cycle cap (monitor.maxCycles, default 20); quiet polls spend no cycle.",
+    "Readiness is only ever nen pr ready's quoted verdict together with body-check, converge, and Development-link guards."
+  ]
+}

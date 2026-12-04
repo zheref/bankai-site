@@ -166,7 +166,14 @@
     "prerequisites": "Prerequisites",
     "runs": "What runs",
     "calledBy": "Called by",
-    "meaning": "What it does"
+    "meaning": "What it does",
+    "skillPage": "Full reference",
+    "backToGuide": "Back to Hatsu guide",
+    "whatItDoes": "What it does and when to use it",
+    "arguments": "Arguments",
+    "workedExamples": "Worked examples",
+    "whatRunsAndLimits": "What runs and limits",
+    "relatedSkills": "Related skills"
   },
   "badges": { "tbd": "TBD", "proposed": "Proposed", "roadmap": "Roadmap", "comingLater": "Coming later" }
 }

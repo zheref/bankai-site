@@ -1,0 +1,58 @@
+{
+  "name": "tenkai",
+  "whenToUse": "Use tenkai to adopt an existing repository as a Hatsu consumer, repair drifted Hatsu-owned files (readiness workflow, trusted JSON reader, colors seed, ignored .nen/ and Reports/ directories, surface packs, and config defaults), or diagnose why a Hatsu skill reports unsatisfied setup. It always diagnoses before writing and routes Nen-owned declarations to nen scaffold init rather than inventing them.",
+  "arguments": [
+    {
+      "token": "<path>",
+      "required": false,
+      "description": "Path to another checkout on this machine; omit to diagnose the checkout the session is standing in."
+    },
+    {
+      "token": "diagnose",
+      "required": false,
+      "description": "Strictly read-only mode: inspects every adoption item, suppresses all setup questions, and writes nothing. This is what hatsu:ten § 0a invokes."
+    },
+    {
+      "token": "--slug <owner/name>",
+      "required": false,
+      "description": "Entry question (and tenkai_adopt.sh flag) asked only when no git origin remote resolves a repository slug for the readiness workflow predicate."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Run a read-only adoption diagnosis",
+      "command": "hatsu:tenkai diagnose\n\"$hatsu_root/scripts/tenkai_adopt.sh\" diagnose --repo <path> --surface <surface> --json",
+      "outcome": "Reports every item with its owner and state (satisfied, repaired, missing, drift, routed, staged, or blocked). Exit 0 means structurally satisfied; exit 1 means adoption work remains; exit 2 is an invocation or environment defect.",
+      "sourceRef": "claude/skills/tenkai/SKILL.md §§ 1–3"
+    },
+    {
+      "title": "Apply Hatsu-owned repairs and install the surface permission pack",
+      "command": "hatsu:tenkai <path>\n\"$hatsu_root/scripts/tenkai_adopt.sh\" apply --repo <path> --surface <surface> --json\n\"$hatsu_root/scripts/permissions_pack.sh\" --surface <claude-code|codex|cursor|antigravity> --install --target <path>",
+      "outcome": "Shows the count of repairable items and asks one picker (Apply · Diagnose only · Stop). On Apply, renders Hatsu-owned templates, writes catalogue defaults via config_values.sh fill --refresh, and places the surface's permission pack.",
+      "sourceRef": "claude/skills/tenkai/SKILL.md §§ 1–2"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "okiro",
+      "reason": "Bootstraps a brand-new project in an empty directory, composing tenkai for adoption; use tenkai directly on existing repositories."
+    },
+    {
+      "name": "ten",
+      "reason": "Runs tenkai_adopt.sh diagnose read-only during session warm-up and routes unsatisfied adoption items to tenkai."
+    },
+    {
+      "name": "kuchiyose",
+      "reason": "Installs a CI reviewers tier on a repository only after tenkai diagnose exits 0."
+    },
+    {
+      "name": "limbo",
+      "reason": "Keeps a consumer's canon mirror current once the repository is adopted."
+    }
+  ],
+  "limits": [
+    "Diagnose is the default posture: apply never runs implicitly without your confirmation or explicit repair request.",
+    "Never overwrites hand-written or foreign files, never invents a colour taxonomy, and never writes Nen-owned scaffold files directly.",
+    "Never merges, pushes, or opens a pull request on its own; adoption PRs land through your normal review and merge gate (G2 in a consumer, G4 in a canon repo)."
+  ]
+}

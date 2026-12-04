@@ -1,0 +1,63 @@
+{
+  "name": "okiro",
+  "whenToUse": "Use okiro in an empty directory to stand up a brand-new Hatsu-first project from one confirmed plan. It reads the live stack list from nen scaffold --help, previews every file, dependency, hook, and Tenkai repair before writing a single byte, then runs nen scaffold new, stack setup, nen scaffold init, hatsu:tenkai, verification checks, and one initial commit carrying Hatsu-Agent: Kurapika. For any non-empty or existing repository, use hatsu:tenkai instead.",
+  "arguments": [
+    {
+      "token": "--stack <id>",
+      "required": false,
+      "description": "Stack identifier from nen scaffold --help (for example gatsby, nextjs, or expo). If omitted, okiro reads the installed Nen packs at run time and presents a picker."
+    },
+    {
+      "token": "--name <project>",
+      "required": false,
+      "description": "Project name; elicited before plan confirmation when omitted."
+    },
+    {
+      "token": "--dry-run",
+      "required": false,
+      "description": "Prints the complete plan (or exact refusal/missing inputs) without asking for confirmation or writing anything to disk, git metadata, or host settings."
+    },
+    {
+      "token": "--resume",
+      "required": false,
+      "description": "Resumes an interrupted okiro run by verifying its recorded journal, file hashes, and git history before replaying remaining phases; never adopts an arbitrary existing tree."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Preview a fresh project scaffold without writing any files",
+      "command": "hatsu:okiro --stack <id> --name <project> --dry-run\nnen scaffold new --stack <id> --name <project> --dir <absolute target> --marker-env HATSU_AGENT --agent-trailer Hatsu-Agent --dry-run --json",
+      "outcome": "Verifies the current directory is completely empty (refusing if even .git exists), previews Nen's proposed files, post-steps, Tenkai adoption items, and the single planned initial commit, and exits without writing anywhere.",
+      "sourceRef": "claude/skills/okiro/SKILL.md §§ 1–3 and docs/using/okiro.md"
+    },
+    {
+      "title": "Resume an interrupted bootstrap run safely",
+      "command": "hatsu:okiro --resume",
+      "outcome": "Reads the recorded journal (from .nen/okiro/ or the reported pre-move scratch path), checks file hashes and git history before skipping completed seams, and stops for inspection if any foreign or altered files are found.",
+      "sourceRef": "claude/skills/okiro/SKILL.md §§ 1, 5"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "tenkai",
+      "reason": "Composed inside okiro § 4 to adopt the fresh tree; also the direct skill to use for any existing non-empty repository."
+    },
+    {
+      "name": "ten",
+      "reason": "Runs in verification-only mode during okiro preflight and owns approved dependency setup after confirmation."
+    },
+    {
+      "name": "emperor-time",
+      "reason": "Offered at the end of okiro (never started automatically) to capture the new repository's first product brief."
+    },
+    {
+      "name": "ren",
+      "reason": "Offered at the end of okiro to begin the first ordinary development turn once the initial commit lands."
+    }
+  ],
+  "limits": [
+    "Requires a completely empty directory (no .git or hidden files) on first run; refuses any existing tree and points to hatsu:tenkai.",
+    "Writes nothing before your single confirmation picker (A execute · B revise · C cancel) and writes nothing in --dry-run.",
+    "Never creates a GitHub remote, pushes, merges, fabricates a stack marker, or silently substitutes a dry run for a real build."
+  ]
+}
