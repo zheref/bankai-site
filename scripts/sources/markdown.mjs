@@ -61,23 +61,24 @@ function splitTableCells(line) {
 }
 
 /**
- * Render inline markdown safely. Walks left-to-right so code spans (`...`) are
- * never interpreted as links or emphasis, while links whose label contains code
- * spans (e.g. [`swiftui-tca-uzf-v2`](stacks/swiftui-tca-uzf-v2/)) still parse.
+ * Render inline markdown safely. Replaces code spans (`...`) and markdown links
+ * with opaque placeholders first so emphasis (**...**, *...*, ~~...~~) works
+ * across inline code and link tokens (e.g. `**SW-4 — `@MainActor` only**`),
+ * while still escaping all text and sanitising every href.
  */
 export function renderInline(md, resolveLink) {
   if (!md) return '';
-  const out = [];
-  let textBuf = '';
-  const flushText = () => {
-    if (textBuf) {
-      out.push(formatText(textBuf));
-      textBuf = '';
-    }
-  };
+  const tokens = [];
+  let masked = '';
 
   let i = 0;
   while (i < md.length) {
+    // Strip any raw NUL bytes in input so placeholder delimiters cannot collide.
+    if (md[i] === '\u0000') {
+      i++;
+      continue;
+    }
+
     // Inline code span
     if (md[i] === '`') {
       let endTick = i;
@@ -85,8 +86,9 @@ export function renderInline(md, resolveLink) {
       const fence = md.slice(i, endTick);
       const close = md.indexOf(fence, endTick);
       if (close >= 0) {
-        flushText();
-        out.push(`<code>${esc(md.slice(endTick, close))}</code>`);
+        const idx = tokens.length;
+        tokens.push(`<code>${esc(md.slice(endTick, close))}</code>`);
+        masked += `\u0000${idx}\u0000`;
         i = close + fence.length;
         continue;
       }
@@ -96,19 +98,21 @@ export function renderInline(md, resolveLink) {
     if (md[i] === '[') {
       const parsed = tryParseLink(md, i);
       if (parsed) {
-        flushText();
+        const idx = tokens.length;
         const labelHtml = renderInline(parsed.label, null);
-        out.push(formatLink(labelHtml, parsed.href, resolveLink));
+        tokens.push(formatLink(labelHtml, parsed.href, resolveLink));
+        masked += `\u0000${idx}\u0000`;
         i = parsed.nextIndex;
         continue;
       }
     }
 
-    textBuf += md[i];
+    masked += md[i];
     i++;
   }
-  flushText();
-  return out.join('');
+
+  const formatted = formatText(masked);
+  return formatted.replace(/\u0000(\d+)\u0000/g, (_, n) => tokens[Number(n)] ?? '');
 }
 
 function tryParseLink(md, start) {
@@ -343,35 +347,96 @@ export function renderMarkdown(md, { resolveLink = null, stripFirstH1 = true } =
         continue;
       }
 
-      // Unordered list
-      if (/^\s*[-*+]\s+/.test(line)) {
+      // Unordered or ordered list (with recursive child blocks: nested lists, fenced code, blockquotes)
+      const ulMatch = line.match(/^(\s*)([-*+])\s+(.*)$/);
+      const olMatch = !ulMatch ? line.match(/^(\s*)(\d+)\.\s+(.*)$/) : null;
+      if (ulMatch || olMatch) {
+        const ordered = Boolean(olMatch);
+        const baseIndent = (ulMatch ? ulMatch[1] : olMatch[1]).length;
+        const tag = ordered ? 'ol' : 'ul';
+        const itemRe = ordered
+          ? new RegExp(`^\\s{0,${baseIndent}}\\d+\\.\\s+(.*)$`)
+          : new RegExp(`^\\s{0,${baseIndent}}[-*+]\\s+(.*)$`);
         const items = [];
-        while (i < blockLines.length && /^\s*[-*+]\s+/.test(blockLines[i])) {
-          const itemLines = [blockLines[i].replace(/^\s*[-*+]\s+/, '')];
-          i++;
-          while (i < blockLines.length && /^\s{2,}\S/.test(blockLines[i]) && !/^\s*[-*+]\s+/.test(blockLines[i]) && !/^\s*\d+\.\s+/.test(blockLines[i])) {
-            itemLines.push(blockLines[i].trim());
-            i++;
-          }
-          items.push(`<li>${renderInline(itemLines.join(' '), resolveLink)}</li>`);
-        }
-        html.push(`<ul>${items.join('')}</ul>`);
-        continue;
-      }
 
-      // Ordered list
-      if (/^\s*\d+\.\s+/.test(line)) {
-        const items = [];
-        while (i < blockLines.length && /^\s*\d+\.\s+/.test(blockLines[i])) {
-          const itemLines = [blockLines[i].replace(/^\s*\d+\.\s+/, '')];
+        while (i < blockLines.length) {
+          const cur = blockLines[i];
+          const curIndent = (cur.match(/^(\s*)/)?.[1] ?? '').length;
+          if (curIndent !== baseIndent) break;
+          const m = cur.match(itemRe);
+          if (!m) break;
+
+          const firstText = m[1];
+          const childLines = [];
+          let inChildFence = false;
+          let childFenceChar = '';
           i++;
-          while (i < blockLines.length && /^\s{2,}\S/.test(blockLines[i]) && !/^\s*\d+\.\s+/.test(blockLines[i]) && !/^\s*[-*+]\s+/.test(blockLines[i])) {
-            itemLines.push(blockLines[i].trim());
+
+          while (i < blockLines.length) {
+            const next = blockLines[i];
+            if (!next.trim()) {
+              if (inChildFence) {
+                childLines.push('');
+                i++;
+                continue;
+              }
+              // Keep blank line only if followed by a more-indented continuation of this item.
+              let look = i + 1;
+              while (look < blockLines.length && !blockLines[look].trim()) look++;
+              if (look < blockLines.length) {
+                const nextNonBlankIndent = (blockLines[look].match(/^(\s*)/)?.[1] ?? '').length;
+                if (nextNonBlankIndent > baseIndent) {
+                  childLines.push('');
+                  i++;
+                  continue;
+                }
+              }
+              break;
+            }
+
+            const nextIndent = (next.match(/^(\s*)/)?.[1] ?? '').length;
+            if (!inChildFence && nextIndent <= baseIndent) break;
+
+            const dedent = Math.min(nextIndent, baseIndent + (ordered ? 3 : 2));
+            const strippedLine = next.slice(dedent);
+            const fm = strippedLine.match(/^\s*(`{3,}|~{3,})/);
+            if (fm) {
+              const ch = fm[1][0];
+              if (!inChildFence) {
+                inChildFence = true;
+                childFenceChar = ch;
+              } else if (ch === childFenceChar) {
+                inChildFence = false;
+                childFenceChar = '';
+              }
+            }
+            childLines.push(strippedLine);
             i++;
           }
-          items.push(`<li>${renderInline(itemLines.join(' '), resolveLink)}</li>`);
+
+          // Check whether childLines contain any block structure (nested list, code fence, blockquote, table, blank line).
+          const hasChildBlocks = childLines.some(
+            (cl, idx) => !cl.trim() || isBlockStarter(childLines, idx),
+          );
+          if (childLines.length === 0) {
+            items.push(`<li>${renderInline(firstText, resolveLink)}</li>`);
+          } else if (!hasChildBlocks) {
+            const joined = [firstText, ...childLines.map((cl) => cl.trim())].join(' ');
+            items.push(`<li>${renderInline(joined, resolveLink)}</li>`);
+          } else {
+            // Collect leading inline continuation lines before the first child block.
+            const lead = [firstText];
+            let splitAt = 0;
+            while (splitAt < childLines.length && childLines[splitAt].trim() && !isBlockStarter(childLines, splitAt)) {
+              lead.push(childLines[splitAt].trim());
+              splitAt++;
+            }
+            const leadHtml = renderInline(lead.join(' '), resolveLink);
+            const restHtml = renderBlocks(childLines.slice(splitAt));
+            items.push(`<li>${leadHtml}\n${restHtml}</li>`);
+          }
         }
-        html.push(`<ol>${items.join('')}</ol>`);
+        html.push(`<${tag}>${items.join('')}</${tag}>`);
         continue;
       }
 

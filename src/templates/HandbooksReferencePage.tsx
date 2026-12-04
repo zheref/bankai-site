@@ -41,7 +41,7 @@ export type PortsInfo = {
   available: boolean;
   reason: string | null;
   index: { path: string; slug: string; title: string; sourceUrl: string } | null;
-  pairs: Array<{ from: string; to: string; path: string; name: string; slug: string; title: string; sourceUrl: string }>;
+  pairs: Array<{ from: string; to: string; path: string; name: string; slug: string | null; title: string; sourceUrl: string; available?: boolean; reason?: string | null }>;
 };
 
 export type MetaDocInfo = {
@@ -362,9 +362,15 @@ const HandbooksReferencePage: React.FC<PageProps<HandbooksReferenceData>> = ({ d
                           <code>{p.to}</code>
                         </td>
                         <td>
-                          <Link to={refDocPath(p.slug)}>
-                            <code>{p.name}</code>
-                          </Link>
+                          {p.slug ? (
+                            <Link to={refDocPath(p.slug)}>
+                              <code>{p.name}</code>
+                            </Link>
+                          ) : (
+                            <span className="text-muted">
+                              <code>{p.name}</code> ({p.reason ?? 'Not in this pinned release yet'})
+                            </span>
+                          )}
                         </td>
                         <td>
                           <a href={p.sourceUrl} rel="noopener" className="font-mono text-xs">

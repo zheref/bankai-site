@@ -167,6 +167,41 @@ describe('handbooks collector degrade path', () => {
     expect(result.metaDocs.every((m) => !m.available)).toBe(true);
     expect(result.referenceStacks.every((s) => !s.available)).toBe(true);
   });
+
+  it('reports missing expected stack files, missing rules/ directory, and manifest-listed port pairs absent from disk', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'hb-partial-stack-'));
+    mkdirSync(join(dir, 'handbooks/stacks/swiftui-tca-uzf-v2'), { recursive: true });
+    mkdirSync(join(dir, 'handbooks/ports'), { recursive: true });
+    writeFileSync(join(dir, 'handbooks/VERSION'), 'v0.12\n');
+    writeFileSync(
+      join(dir, 'README.md'),
+      '| Family | Where | Prefix |\n|---|---|---|\n| UX baseline | [`handbooks/ux-baseline.md`](handbooks/ux-baseline.md) | `UX-{n}` |\n',
+    );
+    writeFileSync(join(dir, 'handbooks/ux-baseline.md'), '# UX Baseline\n\n**UX-1 — Focus visible.** Always show focus.\n');
+    // Stack directory exists with README.md, but lacks architecture.md and rules/
+    writeFileSync(join(dir, 'handbooks/stacks/swiftui-tca-uzf-v2/README.md'), '# SwiftUI README\n');
+    // ports/INDEX.md lists a pair file that is missing on disk
+    writeFileSync(
+      join(dir, 'handbooks/ports/INDEX.md'),
+      '# Port rulings — INDEX\n\n| From | To | File | Rulings | Last ruling |\n|---|---|---|---|---|\n| `swiftui-tca-uzf-v2` | `compose-uzf-v2` | [`swiftui-tca-uzf-v2--compose-uzf-v2.md`](swiftui-tca-uzf-v2--compose-uzf-v2.md) | 0 | — |\n',
+    );
+
+    const result = collectHandbooks(dir, {
+      repoUrl: 'https://github.com/zheref/bankai-handbooks',
+      ref: 'v0.12.0',
+      commit: 'b'.repeat(40),
+      readAt: '2026-12-04',
+    });
+
+    const missingPaths = result.missingFiles.map((m) => m.path);
+    expect(missingPaths).toContain('handbooks/stacks/swiftui-tca-uzf-v2/architecture.md');
+    expect(missingPaths).toContain('handbooks/stacks/swiftui-tca-uzf-v2/rules/');
+    expect(missingPaths).toContain('handbooks/ports/swiftui-tca-uzf-v2--compose-uzf-v2.md');
+    const swiftStack = result.referenceStacks.find((s) => s.id === 'swiftui-tca-uzf-v2');
+    expect(swiftStack?.available).toBe(true);
+    expect(swiftStack?.overviewFiles.map((f) => f?.name)).toEqual(['README.md']);
+    expect(result.ports.pairs[0]).toMatchObject({ name: 'swiftui-tca-uzf-v2--compose-uzf-v2.md', available: false, slug: null });
+  });
 });
 
 describe('markdown renderer (SEC-7 and accessibility)', () => {
@@ -215,6 +250,29 @@ describe('markdown renderer (SEC-7 and accessibility)', () => {
     expect(slugifyHeading('1. Hello `World`!')).toBe('1-hello-world');
     expect(docSlugForPath('handbooks/INDEX.md')).toBe('manifest');
     expect(docSlugForPath('handbooks/stacks/react-uzf-v1/rules/00-architecture-overview.md')).toBe('stacks/react-uzf-v1/rules/00-architecture-overview');
+  });
+
+  it('preserves emphasis across inline code and link tokens, and renders nested lists and indented fenced code blocks recursively', () => {
+    const md = [
+      '**SW-4 — `@MainActor` only at the [view](https://example.com) boundary.**',
+      '',
+      '- Parent item',
+      '  - Nested bullet one',
+      '  - Nested bullet two',
+      '',
+      '1. Run the capture step:',
+      '',
+      '   ```bash',
+      '   echo "hello"',
+      '   echo "world"',
+      '   ```',
+    ].join('\n');
+
+    const out = renderMarkdown(md);
+    expect(out.html).toContain('<strong>SW-4 — <code>@MainActor</code> only at the <a href="https://example.com/" rel="noopener">view</a> boundary.</strong>');
+    expect(out.html).not.toContain('**SW-4');
+    expect(out.html).toContain('<ul><li>Parent item\n<ul><li>Nested bullet one</li><li>Nested bullet two</li></ul></li></ul>');
+    expect(out.html).toContain('<ol><li>Run the capture step:\n<pre tabindex="0"><code class="language-bash">echo &quot;hello&quot;\necho &quot;world&quot;</code></pre></li></ol>');
   });
 });
 

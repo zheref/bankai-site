@@ -27,10 +27,10 @@ const CANONICAL_STACK_ORDER = [
 ];
 
 const STACK_META = {
-  'swiftui-tca-uzf-v2': { label: 'SwiftUI + TCA stack', prefix: 'SW-{n}' },
-  'compose-uzf-v2': { label: 'Jetpack Compose stack', prefix: 'KT-{n}' },
-  'react-uzf-v1': { label: 'React + Redux Toolkit stack', prefix: 'RC-{n}' },
-  'bankai-machinery': { label: 'Bankai machinery (self-review)', prefix: 'BC-{n}' },
+  'swiftui-tca-uzf-v2': { label: 'SwiftUI + TCA stack', prefix: 'SW-{n}', expectedFiles: ['architecture.md', 'README.md'], hasRulesDir: true },
+  'compose-uzf-v2': { label: 'Jetpack Compose stack', prefix: 'KT-{n}', expectedFiles: ['architecture.md', 'README.md'], hasRulesDir: true },
+  'react-uzf-v1': { label: 'React + Redux Toolkit stack', prefix: 'RC-{n}', expectedFiles: ['architecture.md'], hasRulesDir: true },
+  'bankai-machinery': { label: 'Bankai machinery (self-review)', prefix: 'BC-{n}', expectedFiles: ['architecture.md', 'README.md'], hasRulesDir: false },
 };
 
 const META_DOCS = [
@@ -191,7 +191,7 @@ export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt }) {
 
   const referenceStacks = stackIds.map((stackId) => {
     const stackDirRel = `handbooks/stacks/${stackId}`;
-    const meta = STACK_META[stackId] ?? { label: stackId, prefix: '—' };
+    const meta = STACK_META[stackId] ?? { label: stackId, prefix: '—', expectedFiles: ['architecture.md'], hasRulesDir: false };
     if (!existsSync(resolve(hbDir, stackDirRel))) {
       missingFiles.push({ path: `${stackDirRel}/`, category: 'stack', reason: MISSING_REASON });
       return {
@@ -205,9 +205,12 @@ export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt }) {
       };
     }
 
-    const topLevelFiles = listMarkdownFiles(hbDir, stackDirRel);
+    // Validate expected stack top-level files before discovering additions so missing files reach missingFiles.
+    const expectedTop = meta.expectedFiles.map((f) => posix.join(stackDirRel, f));
+    const discoveredTop = listMarkdownFiles(hbDir, stackDirRel);
+    const allTop = [...new Set([...expectedTop, ...discoveredTop])];
     // Keep architecture.md and README.md first in predictable order.
-    const sortedTopLevel = [...topLevelFiles].sort((a, b) => {
+    const sortedTopLevel = [...allTop].sort((a, b) => {
       const rank = (p) => (p.endsWith('/architecture.md') ? 0 : p.endsWith('/README.md') ? 1 : 2);
       return rank(a) - rank(b) || a.localeCompare(b);
     });
@@ -224,7 +227,11 @@ export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt }) {
       })
       .filter(Boolean);
 
-    const rulePaths = listMarkdownFiles(hbDir, `${stackDirRel}/rules`);
+    const rulesDirRel = `${stackDirRel}/rules`;
+    const rulePaths = listMarkdownFiles(hbDir, rulesDirRel);
+    if (meta.hasRulesDir && (!existsSync(resolve(hbDir, rulesDirRel)) || rulePaths.length === 0)) {
+      missingFiles.push({ path: `${rulesDirRel}/`, category: 'stack', reason: MISSING_REASON });
+    }
     const ruleFiles = rulePaths
       .map((p) => {
         const doc = registerDoc(p, {
@@ -279,7 +286,7 @@ export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt }) {
     scenarios: matrixScenarios,
   };
 
-  // 4. Port rulings (INDEX + all directed pair files)
+  // 4. Port rulings (INDEX + manifest-listed and discovered directed pair files)
   const portsDirRel = 'handbooks/ports';
   const portsIndexPath = 'handbooks/ports/INDEX.md';
   const portsIndexDoc = registerDoc(portsIndexPath, {
@@ -287,29 +294,38 @@ export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt }) {
     sectionLabel: 'Port rulings',
     fallbackTitle: 'Port rulings — INDEX',
   });
-  const portPairPaths = listMarkdownFiles(hbDir, portsDirRel).filter((p) => p !== portsIndexPath);
-  const portPairs = portPairPaths
-    .map((p) => {
-      const base = posix.basename(p, '.md');
-      const [from, to] = base.split('--');
-      const doc = registerDoc(p, {
-        category: 'ports',
-        sectionLabel: 'Port rulings',
-        fallbackTitle: from && to ? `${from} → ${to}` : base,
-      });
-      return doc
-        ? {
-            from: from ?? base,
-            to: to ?? '',
-            path: doc.path,
-            name: posix.basename(doc.path),
-            slug: doc.slug,
-            title: doc.title,
-            sourceUrl: doc.sourceUrl,
-          }
-        : null;
-    })
-    .filter(Boolean);
+  const manifestPairPaths = [];
+  if (portsIndexDoc) {
+    const t = tables(portsIndexDoc.raw)[0];
+    for (const row of t?.rows ?? []) {
+      const fileCell = strip(row[2] ?? '').replace(/^\.\//, '');
+      if (fileCell.endsWith('.md') && fileCell !== 'INDEX.md') {
+        manifestPairPaths.push(posix.join(portsDirRel, posix.basename(fileCell)));
+      }
+    }
+  }
+  const discoveredPairPaths = listMarkdownFiles(hbDir, portsDirRel).filter((p) => p !== portsIndexPath);
+  const portPairPaths = [...new Set([...manifestPairPaths, ...discoveredPairPaths])].sort((a, b) => a.localeCompare(b));
+  const portPairs = portPairPaths.map((p) => {
+    const base = posix.basename(p, '.md');
+    const [from, to] = base.split('--');
+    const doc = registerDoc(p, {
+      category: 'ports',
+      sectionLabel: 'Port rulings',
+      fallbackTitle: from && to ? `${from} → ${to}` : base,
+    });
+    return {
+      from: from ?? base,
+      to: to ?? '',
+      path: p,
+      name: posix.basename(p),
+      slug: doc ? doc.slug : null,
+      title: doc ? doc.title : (from && to ? `${from} → ${to}` : base),
+      sourceUrl: sourceBlobUrl(p),
+      available: Boolean(doc),
+      reason: doc ? null : MISSING_REASON,
+    };
+  });
 
   const ports = {
     available: Boolean(portsIndexDoc) || portPairs.length > 0,
