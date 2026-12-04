@@ -40,7 +40,14 @@ export function validateBundle(bundle, plan, names) {
   if (plan.roster) {
     for (const kind of ['skills', 'agents']) {
       const liveSet = new Set(plan.roster[kind]);
-      const actualKeys = Object.entries(resultingNames[kind] ?? {}).filter(([name, entry]) => liveSet.has(name) || !isPendingSourceEntry(entry)).map(([name]) => name).sort();
+      const baseKind = names?.[kind] ?? {};
+      const actualKeys = Object.entries(resultingNames[kind] ?? {}).filter(([name, entry]) => {
+        if (liveSet.has(name)) return true;
+        // Only preserve an off-roster pendingSource entry already declared identically in the trusted base names.json.
+        const baseEntry = Object.hasOwn(baseKind, name) ? baseKind[name] : null;
+        if (isPendingSourceEntry(baseEntry) && JSON.stringify(entry) === JSON.stringify(baseEntry)) return false;
+        return true;
+      }).map(([name]) => name).sort();
       if (JSON.stringify(actualKeys) !== JSON.stringify([...plan.roster[kind]].sort())) throw new Error(`names do not match pinned ${kind} roster`);
     }
     if (!Array.isArray(resultingNames.characterNames) || JSON.stringify([...resultingNames.characterNames].sort()) !== JSON.stringify([...plan.roster.agents].sort())) throw new Error('characterNames must match the pinned agent roster exactly');

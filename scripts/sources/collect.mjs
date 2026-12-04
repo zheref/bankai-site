@@ -19,7 +19,7 @@ import {
   readSources, repoDir, read, frontmatter, section, tables, strip, codeBlocks, inlineHtml, generatedDir, siteRoot,
   deepRedact, bind as bindCheckout, latestTagOf,
 } from './lib.mjs';
-import { parseSkillMarkdown, loadSkillGuides, buildSkillDoc } from './skill-docs.mjs';
+import { parseSkillMarkdown, loadSkillGuides, buildSkillDoc, isValidSkillName } from './skill-docs.mjs';
 
 const sources = readSources();
 const names = JSON.parse(readFileSync(resolve(siteRoot, 'src/data/names.json'), 'utf8'));
@@ -66,7 +66,10 @@ const workflow = JSON.parse(read(hatsu, 'nen/workflow.json'));
 
 const skillDirs = readdirSync(resolve(hatsu, 'claude/skills'), { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(resolve(hatsu, 'claude/skills', d.name, 'SKILL.md')))
-  .map((d) => d.name)
+  .map((d) => {
+    if (!isValidSkillName(d.name)) throw new Error(`hatsu: invalid skill directory name ${JSON.stringify(d.name)}`);
+    return d.name;
+  })
   .sort();
 const agentFiles = plugin.agents.map((p) => basename(p, '.md'));
 
@@ -104,9 +107,10 @@ const skills = skillDirs.map((name) => {
   const fm = frontmatter(skillMd);
   const n = names.skills[name];
   const row = readmeRows[name];
-  const wf = workflows.filter((w) => new RegExp(`\`${name}\\b`).test(w.start));
-  const parsed = parseSkillMarkdown(skillMd, name, skillDirs);
-  const guide = skillGuides[name] ?? null;
+  const escaped = name.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+  const wf = workflows.filter((w) => new RegExp(`\`${escaped}\\b`).test(w.start));
+  const parsed = deepRedact(parseSkillMarkdown(skillMd, name, skillDirs), `hatsu.skill.${name}`, report, CLOUD_LABEL);
+  const guide = skillGuides[name] ? deepRedact(skillGuides[name], `skill-guides/${name}.json`, report, CLOUD_LABEL) : null;
   return {
     name, alias: n?.alias ?? null, aliasSource: n?.aliasSource ?? null, description: n?.description ?? null, gate: n?.gate ?? null,
     group: n?.group ?? row?.group ?? null, frontmatterDescription: fm.description ?? '',

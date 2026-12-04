@@ -4,7 +4,7 @@ import { Layout } from '@/features/shell/Layout';
 import { Seo } from '@/features/shell/Seo';
 import { DOCS_NAV, docPath } from '@/features/docs/DocsNav';
 import { DocsSearch } from '@/features/docs/Search';
-import { DocsDataContext, type DocsData } from '@/features/docs/DocsComponents';
+import { DocsDataContext, type DocsData } from '@/features/docs/DocsPrimitives';
 import { SkillDetailFragment, SKILL_TOC, skillPath, type SkillNode } from '@/features/docs/SkillDetailFragment';
 import { t } from '@/library/i18n';
 
@@ -81,12 +81,9 @@ export const query = graphql`
       stepsHtml
       calledByHtml
       prerequisitesHtml
-      runsHtml
-      workflowNames
       path
       hasPage
       skillDoc {
-        title
         nature
         whenToUse
         invocationCode
@@ -95,7 +92,6 @@ export const query = graphql`
         examples { title command commandHtml output outputHtml outcome sourceRef }
         noExampleNote
         relatedSkills { name reason }
-        referencedSkills
         limits
       }
     }
@@ -103,7 +99,7 @@ export const query = graphql`
       nodes { name alias hasPage }
     }
     allSourceRepo {
-      nodes { name ref version commit readAt skillCount agentCount verbCount }
+      nodes { name ref version commit readAt }
     }
   }
 `;

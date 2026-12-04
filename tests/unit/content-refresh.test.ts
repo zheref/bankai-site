@@ -17,7 +17,7 @@ describe('release content planning', () => {
       { kind: 'skills', name: 'partial' }, { kind: 'skills', name: 'new' }, { kind: 'agents', name: 'agent' },
     ]);
   });
-  it('admits entries explicitly marked pendingSource while still flagging unmarked stale entries', () => {
+  it('admits base pendingSource entries while rejecting unmarked stale entries and untrusted pendingSource additions or mutations', () => {
     const map = {
       characterNames: ['agent'],
       skills: {
@@ -33,6 +33,12 @@ describe('release content planning', () => {
     const cleanPlan = planNames(cleanMap, [{ name: 'known' }], [{ name: 'agent' }]);
     expect(cleanPlan.removed).toEqual([]);
     expect(validateBundle({ version: 1, files: [], notes: [] }, { ...cleanPlan, pages: [] }, cleanMap).files).toEqual([]);
+
+    const injected = { ...cleanMap, skills: { ...cleanMap.skills, sneaky: { alias: 'Sneaky', description: 'Injected.', pendingSource: 'https://github.com/zheref/hatsu/pull/999' } } };
+    expect(() => validateBundle({ version: 1, files: [{ path: 'src/data/names.json', content: JSON.stringify(injected) }], notes: [] }, { ...cleanPlan, pages: [] }, cleanMap)).toThrow(/roster/);
+
+    const mutated = { ...cleanMap, skills: { ...cleanMap.skills, book: { ...cleanMap.skills.book, description: 'Tampered.' } } };
+    expect(() => validateBundle({ version: 1, files: [{ path: 'src/data/names.json', content: JSON.stringify(mutated) }], notes: [] }, { ...cleanPlan, pages: [] }, cleanMap)).toThrow(/roster/);
   });
   it('does not spend authoring on machinery-only releases', () => {
     expect(changedPages('hatsu', ['scripts/internal.mts', '.claude-plugin/plugin.json'], '- Fix internal check.')).toEqual([]);

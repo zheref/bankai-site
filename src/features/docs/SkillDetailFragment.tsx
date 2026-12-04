@@ -3,8 +3,8 @@ import { Link } from 'gatsby';
 import { siteConfig } from '@config';
 import { t } from '@/library/i18n';
 import { InlineMd } from '@/design/InlineMd';
-import { SnippetBlock } from '@/design/Snippet';
-import { Name, SourceStamp, Table } from '@/features/docs/DocsComponents';
+import { SnippetBlock } from '@/design/SnippetBlock';
+import { Name, SourceStamp, Table } from '@/features/docs/DocsPrimitives';
 
 export type SkillArgument = { token: string; required: boolean; description: string };
 export type SkillExample = { title: string; command: string; commandHtml: string; output: string | null; outputHtml: string | null; outcome: string; sourceRef: string };
@@ -92,7 +92,7 @@ export function SkillDetailFragment({
       </h1>
       {skill.description ? <p className="mt-2 text-lg text-muted">{skill.description}</p> : null}
 
-      <dl className="not-prose mt-4 flex flex-wrap gap-x-6 gap-y-2 rounded-md border border-line bg-surface px-4 py-3 text-xs text-muted">
+      <dl className="not-prose mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md border border-line bg-surface px-4 py-2 text-xs text-muted">
         {groupLabel ? (
           <div>
             <dt className="inline font-mono uppercase">group: </dt>
@@ -106,16 +106,16 @@ export function SkillDetailFragment({
           </div>
         ) : null}
         {doc.nature ? (
-          <div>
+          <div data-testid="skill-nature">
             <dt className="inline font-mono uppercase">nature: </dt>
             <dd className="inline text-text">{doc.nature}</dd>
           </div>
         ) : null}
         {sourceUrl && skill.path ? (
-          <div>
+          <div className="inline-flex items-center gap-1">
             <dt className="inline font-mono uppercase">source: </dt>
             <dd className="inline">
-              <a href={sourceUrl} rel="noopener" className="font-mono text-accent">{skill.path}</a>
+              <a href={sourceUrl} rel="noopener" className="inline-flex min-h-11 items-center font-mono text-accent">{skill.path}</a>
             </dd>
           </div>
         ) : null}
@@ -136,7 +136,7 @@ export function SkillDetailFragment({
         ) : null}
         {skill.frontmatterDescription ? (
           <details className="mt-3 text-sm text-muted">
-            <summary className="cursor-pointer font-mono text-xs">SKILL.md frontmatter description, verbatim</summary>
+            <summary className="inline-flex min-h-11 cursor-pointer items-center font-mono text-xs">SKILL.md frontmatter description, verbatim</summary>
             <p className="mt-2">{skill.frontmatterDescription}</p>
           </details>
         ) : null}
@@ -206,26 +206,28 @@ export function SkillDetailFragment({
 
       <section id="what-runs" className="mt-10 scroll-mt-24">
         <h2>{t('docs.whatRunsAndLimits')}</h2>
-        <dl className="mt-3 grid gap-y-2 text-sm text-muted sm:grid-cols-[9rem_1fr] sm:gap-x-4">
-          {skill.stepsHtml ? (
-            <>
-              <dt className="font-mono text-xs uppercase text-text">{t('docs.runs')}</dt>
-              <dd><InlineMd html={skill.stepsHtml} /></dd>
-            </>
-          ) : null}
-          {skill.prerequisitesHtml?.length ? (
-            <>
-              <dt className="font-mono text-xs uppercase text-text">{t('docs.prerequisites')}</dt>
-              <dd>{skill.prerequisitesHtml.map((h, i) => <InlineMd key={i} as="div" html={h} />)}</dd>
-            </>
-          ) : null}
-          {skill.calledByHtml ? (
-            <>
-              <dt className="font-mono text-xs uppercase text-text">{t('docs.calledBy')}</dt>
-              <dd><InlineMd html={skill.calledByHtml} /></dd>
-            </>
-          ) : null}
-        </dl>
+        {skill.stepsHtml || skill.prerequisitesHtml?.length || skill.calledByHtml ? (
+          <dl className="mt-3 grid gap-y-2 text-sm text-muted sm:grid-cols-[9rem_1fr] sm:gap-x-4">
+            {skill.stepsHtml ? (
+              <>
+                <dt className="font-mono text-xs uppercase text-text">{t('docs.runs')}</dt>
+                <dd><InlineMd html={skill.stepsHtml} /></dd>
+              </>
+            ) : null}
+            {skill.prerequisitesHtml?.length ? (
+              <>
+                <dt className="font-mono text-xs uppercase text-text">{t('docs.prerequisites')}</dt>
+                <dd>{skill.prerequisitesHtml.map((h, i) => <InlineMd key={i} as="div" html={h} />)}</dd>
+              </>
+            ) : null}
+            {skill.calledByHtml ? (
+              <>
+                <dt className="font-mono text-xs uppercase text-text">{t('docs.calledBy')}</dt>
+                <dd><InlineMd html={skill.calledByHtml} /></dd>
+              </>
+            ) : null}
+          </dl>
+        ) : null}
         {doc.limits.length ? (
           <ul className="mt-4" data-testid="skill-limits">
             {doc.limits.map((limit, i) => <li key={i}>{limit}</li>)}

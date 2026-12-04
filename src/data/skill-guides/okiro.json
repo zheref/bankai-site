@@ -5,7 +5,7 @@
     {
       "token": "--stack <id>",
       "required": false,
-      "description": "Stack identifier from `nen scaffold --help` (for example gatsby, nextjs, or expo). If omitted, okiro reads the installed Nen packs at run time and presents a picker."
+      "description": "Stack identifier from nen scaffold --help (for example gatsby, nextjs, or expo). If omitted, okiro reads the installed Nen packs at run time and presents a picker."
     },
     {
       "token": "--name <project>",

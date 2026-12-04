@@ -5,15 +5,37 @@
  * directly from each pinned SKILL.md under .sources/hatsu, and merges curated
  * per-skill guide data from src/data/skill-guides/*.json.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 import { codeBlocks, section } from './lib.mjs';
 
-const PENDING_SOURCE_RE = /^https:\/\/github\.com\/zheref\/hatsu\/pull\/\d+$/;
+const PENDING_SOURCE_RE = /^https:\/\/github\.com\/zheref\/hatsu\/pull\/[1-9]\d*$/;
+const SKILL_NAME_RE = /^[a-z0-9-]+$/;
+const VALID_LANGS = new Set(['bash', 'json', 'text']);
+const NATURES = ['Enhancer', 'Conjurer', 'Transmuter', 'Manipulator', 'Emitter', 'Specialist'];
+
+/** True only for a valid lowercase kebab-case skill directory name. */
+export function isValidSkillName(name) {
+  return typeof name === 'string' && SKILL_NAME_RE.test(name);
+}
 
 /** True only for an entry explicitly marked as waiting on an upstream Hatsu PR. */
 export function isPendingSourceEntry(entry) {
   return Boolean(entry && typeof entry.pendingSource === 'string' && PENDING_SOURCE_RE.test(entry.pendingSource));
+}
+
+/** Extract all declared Kurapika work-mode natures from a SKILL.md Nature line. */
+function extractNature(markdown) {
+  const lineMatch = markdown.match(/^\*\*Nature:[^\n]+$/m);
+  if (!lineMatch) return null;
+  const line = lineMatch[0];
+  const found = [];
+  for (const m of line.matchAll(/\b(Enhancer|Conjurer|Transmuter|Manipulator|Emitter|Specialist)\b/g)) {
+    if (!found.includes(m[1])) found.push(m[1]);
+  }
+  if (found.length > 0) return found.join(', ');
+  const fallback = line.match(/^\*\*Nature:\s*([^*\n]+)/);
+  return fallback ? fallback[1].replace(/\.$/, '').trim() : null;
 }
 
 /** Extract build-time facts from a pinned SKILL.md file. */
@@ -21,20 +43,20 @@ export function parseSkillMarkdown(markdown, skillName, knownSkillNames = []) {
   const known = new Set(knownSkillNames);
   const titleMatch = markdown.match(/^#\s+(.+)$/m);
   const title = titleMatch ? titleMatch[1].trim() : skillName;
-
-  const natureMatch = markdown.match(/^\*\*Nature:\s*([^\n]+?)\*\*/m);
-  const nature = natureMatch ? natureMatch[1].replace(/\*\*$/g, '').replace(/\.$/, '').trim() : null;
+  const nature = extractNature(markdown);
+  const escapedName = skillName.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+  const nameRe = new RegExp(`(?:hatsu:|/)${escapedName}\\b`);
 
   const invSection = section(markdown, 'Invocation', 2);
   let invocationBlock = null;
   if (invSection) {
     const blocks = codeBlocks(invSection);
-    const preferred = blocks.find((b) => new RegExp(`(?:hatsu:|/)${skillName.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}\\b`).test(b.code));
+    const preferred = blocks.find((b) => nameRe.test(b.code));
     invocationBlock = (preferred ?? blocks[0])?.code ?? null;
   }
   if (!invocationBlock) {
     const blocks = codeBlocks(markdown);
-    const preferred = blocks.find((b) => new RegExp(`(?:hatsu:|/)${skillName.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}\\b`).test(b.code));
+    const preferred = blocks.find((b) => nameRe.test(b.code));
     invocationBlock = preferred?.code ?? null;
   }
 
@@ -53,13 +75,22 @@ export function parseSkillMarkdown(markdown, skillName, knownSkillNames = []) {
 export function loadSkillGuides(guidesDir, knownSkillNames) {
   if (!existsSync(guidesDir)) return {};
   const known = new Set(knownSkillNames);
+  const realDir = realpathSync(guidesDir);
   const guides = {};
   const files = readdirSync(guidesDir).filter((f) => f.endsWith('.json')).sort();
   for (const file of files) {
     const full = resolve(guidesDir, file);
-    const raw = JSON.parse(readFileSync(full, 'utf8'));
+    const stat = lstatSync(full);
+    if (!stat.isFile() || stat.isSymbolicLink()) {
+      throw new Error(`${file}: skill guide must be an ordinary in-tree file`);
+    }
+    const realFull = realpathSync(full);
+    if (!realFull.startsWith(`${realDir}${sep}`)) {
+      throw new Error(`${file}: resolves outside ${realDir}`);
+    }
+    const raw = JSON.parse(readFileSync(realFull, 'utf8'));
     const expectedName = file.replace(/\.json$/, '');
-    if (raw.name !== expectedName) {
+    if (!isValidSkillName(expectedName) || raw.name !== expectedName) {
       throw new Error(`${file}: name ${JSON.stringify(raw.name)} does not match filename ${expectedName}`);
     }
     if (!known.has(raw.name)) {
@@ -67,6 +98,9 @@ export function loadSkillGuides(guidesDir, knownSkillNames) {
     }
     if (typeof raw.whenToUse !== 'string' || !raw.whenToUse.trim()) {
       throw new Error(`${file}: whenToUse must be a non-empty string`);
+    }
+    if (raw.invocation !== undefined && (typeof raw.invocation !== 'string' || !raw.invocation.trim())) {
+      throw new Error(`${file}: invocation must be a non-empty string when provided`);
     }
     if (!Array.isArray(raw.arguments)) {
       throw new Error(`${file}: arguments must be an array`);
@@ -85,6 +119,12 @@ export function loadSkillGuides(guidesDir, knownSkillNames) {
     for (const ex of raw.examples) {
       if (typeof ex?.title !== 'string' || !ex.title.trim() || typeof ex.command !== 'string' || !ex.command.trim() || typeof ex.outcome !== 'string' || !ex.outcome.trim() || typeof ex.sourceRef !== 'string' || !ex.sourceRef.trim()) {
         throw new Error(`${file}: invalid example entry ${JSON.stringify(ex)}`);
+      }
+      if (ex.lang !== undefined && (typeof ex.lang !== 'string' || !VALID_LANGS.has(ex.lang))) {
+        throw new Error(`${file}: unsupported example lang ${JSON.stringify(ex.lang)}`);
+      }
+      if (ex.output !== undefined && ex.output !== null && typeof ex.output !== 'string') {
+        throw new Error(`${file}: example output must be a string when provided`);
       }
     }
     if (!Array.isArray(raw.relatedSkills) || raw.relatedSkills.length === 0) {
@@ -128,3 +168,5 @@ export function buildSkillDoc(parsed, guide, hl) {
     limits: guide.limits ?? [],
   };
 }
+
+export { NATURES };

@@ -24,14 +24,16 @@ describe('names.json covers the hatsu repository', () => {
     expect(Object.entries(names.skills).filter(([k, v]) => !skillNames.has(k) && !isPendingSourceEntry(v)).map(([k]) => k)).toEqual([]);
     expect(Object.entries(names.agents).filter(([k, v]) => !agentNames.has(k) && !isPendingSourceEntry(v)).map(([k]) => k)).toEqual([]);
   });
-  it('assigns every skill entry a valid group and never renders pendingSource skills before the pinned source ships them', () => {
+  it('assigns every skill entry a valid group and never renders unshipped pendingSource skills before the pinned source ships them', () => {
     const validGroups = new Set(Object.keys(names.groups));
+    const pinnedSkillSet = new Set(pinnedSkills);
     for (const [k, v] of Object.entries(names.skills)) {
       expect(validGroups.has(v.group), `${k} group`).toBe(true);
+      if (isPendingSourceEntry(v) && !pinnedSkillSet.has(k)) {
+        expect(hatsu.skills.some((s) => s.name === k), k).toBe(false);
+      }
     }
     expect(names.skills.senkaimon.group).toBe('backlog');
-    expect(names.skills.book.pendingSource).toBe('https://github.com/zheref/hatsu/pull/650');
-    expect(hatsu.skills.some((s) => s.name === 'book')).toBe(false);
   });
   it('gives every entry a plain alias and a one-line description', () => {
     for (const [k, v] of Object.entries({ ...names.skills, ...names.agents })) {

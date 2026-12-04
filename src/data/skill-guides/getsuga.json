@@ -48,7 +48,7 @@
     },
     {
       "name": "futon",
-      "reason": "Can chain getsuga via `then tag` or `then tag+fanout` once every PR in a backlog band merges."
+      "reason": "Can chain getsuga via then tag or then tag+fanout once every PR in a backlog band merges."
     }
   ],
   "limits": [

@@ -6,81 +6,22 @@ import { InlineMd } from '@/design/InlineMd';
 import { Badge } from '@/design/Badge';
 import { Snippet } from '@/design/Snippet';
 import { Mark } from '@/design/Mark';
+import {
+  DocsDataContext,
+  DOCS_DATA_SLICES,
+  useDocsData,
+  slice,
+  Name,
+  Table,
+  SourceStamp,
+  type DocsData,
+  type DocsSlice,
+} from './DocsPrimitives';
 
-type Skill = { name: string; alias: string | null; aliasSource: string | null; description: string | null; gate: string | null; group: string | null; frontmatterDescription: string | null; meaningHtml: string | null; stepsHtml: string | null; calledByHtml: string | null; prerequisitesHtml: string[] | null; runsHtml: string[] | null; workflowNames: string[] | null; path: string | null; inReadme: boolean | null; hasPage?: boolean | null };
-type Agent = { name: string; alias: string | null; description: string | null; frontmatterDescription: string | null; model: string | null; disciplineHtml: string | null; raisedByHtml: string | null; standingHtml: string | null; modes: Array<{ mode: string; lane: string; stops: string; alias: string | null }> | null; path: string | null };
+export { DocsDataContext, DOCS_DATA_SLICES, useDocsData, Name, Table, SourceStamp, type DocsData, type DocsSlice };
 
-export type DocsData = {
-  allHatsuSkill?: { nodes: Skill[] };
-  allHatsuAgent?: { nodes: Agent[] };
-  allHatsuGate?: { nodes: Array<{ gate: string; clause: string; whatHtml: string; delegableHtml: string }> };
-  allModelTier?: { nodes: Array<{ tier: string; role: string; claudeCode: string; codex: string; cursor: string; antigravity: string }> };
-  allHumanPhase?: { nodes: Array<{ phase: string; whatHtml: string; whyHtml: string }> };
-  allRunProfile?: { nodes: Array<{ profile: string; perTurnHtml: string; deferredHtml: string; report: string }> };
-  allConfigFile?: { nodes: Array<{ file: string; livesIn: string; decidesHtml: string; page: string }> };
-  allNenVerb?: { nodes: Array<{ family: string; verb: string; purposeHtml: string; readsHtml: string; json: string; summaryHtml: string | null }> };
-  allHandbookFamily?: { nodes: Array<{ family: string; where: string; prefix: string }> };
-  allUxRule?: { nodes: Array<{ ruleId: string; title: string }> };
-  allChangelogEntry?: { nodes: Array<{ repo: string; title: string; version: string | null; date: string | null; bullets: string[]; truncated: boolean }> };
-  allSourceRepo?: { nodes: Array<{ name: string; ref: string; version: string; commit: string; readAt: string; skillCount: number | null; agentCount: number | null; verbCount: number | null }> };
-  nenDependency?: { minimum: string; pinnedRef: string; source: string; bootstrapUrl: string | null; bootstrapScriptSha256: string | null } | null;
-};
-
-/**
- * Every docs page carries only the data slices its MDX frontmatter lists (`data: [skills, verbs, …]`): gatsby-node turns
- * that list into page-query variables, DocPage provides the result here, and a component rendered on a page that did
- * not ask for its slice fails the build by name. One site-wide static query would ship every verb and changelog entry
- * (about 150 KB gzip) to every docs page.
- */
-export const DocsDataContext = React.createContext<DocsData | null>(null);
-export const DOCS_DATA_SLICES = ['skills', 'agents', 'gates', 'tiers', 'phases', 'profiles', 'config', 'verbs', 'handbooks', 'ux', 'changelog'] as const;
-export type DocsSlice = (typeof DOCS_DATA_SLICES)[number];
-
-export function useDocsData(): DocsData {
-  const data = React.useContext(DocsDataContext);
-  if (!data) throw new Error('DocsDataContext is missing: docs data components render only inside DocPage (or a test provider).');
-  return data;
-}
-function slice<K extends keyof DocsData>(data: DocsData, key: K, frontmatterKey: DocsSlice): NonNullable<DocsData[K]> {
-  const v = data[key];
-  if (v === undefined || v === null) throw new Error(`docs data '${String(key)}' is not on this page: add \`${frontmatterKey}\` to the page's frontmatter \`data\` list.`);
-  return v as NonNullable<DocsData[K]>;
-}
-
-/** code name · alias, the docs' public name for a skill or agent (D4: both on OSS and docs pages). */
-export function Name({ code, alias, proposed }: { code: string; alias: string | null; proposed?: string }) {
-  return (
-    <span className="inline-flex flex-wrap items-baseline gap-x-2">
-      <code className="text-text">{code}</code>
-      {alias ? <span className="text-muted">· {alias}</span> : null}
-      {proposed ? <Badge kind="proposed">{t('badges.proposed')}: {proposed}</Badge> : null}
-    </span>
-  );
-}
-
-/** A table in a keyboard-focusable scroll region (axe scrollable-region-focusable; UX-7 no page overflow). */
-export function Table({ children, cols, ...rest }: React.TableHTMLAttributes<HTMLTableElement> & { cols?: Array<'xs' | 's' | 'm' | 'l'> }) {
-  return (
-    <div className="table-scroll" tabIndex={0}>
-      <table className={cols ? 'table-fixed-cols' : undefined} {...rest}>
-        {cols ? <colgroup>{cols.map((c, i) => <col key={i} className={`c-${c}`} />)}</colgroup> : null}
-        {children}
-      </table>
-    </div>
-  );
-}
 export function Pre(props: React.HTMLAttributes<HTMLPreElement>) {
   return <pre tabIndex={0} {...props} />;
-}
-
-export function SourceStamp() {
-  const d = useDocsData();
-  const by = Object.fromEntries(slice(d, 'allSourceRepo', 'skills' /* always included: no frontmatter slice needed */).nodes.map((n) => [n.name, n]));
-  return (
-    <p className="font-mono text-xs text-muted">
-      {t('docs.readAt')}: hatsu {by.hatsu?.commit.slice(0, 10)} (v{by.hatsu?.version}) · nen {by.nen?.commit.slice(0, 10)} (v{by.nen?.version}) · handbooks {by.handbooks?.commit.slice(0, 10)} ({by.handbooks?.version}) · {by.hatsu?.readAt}
-    </p>
-  );
 }
 
 export function Versions() {
@@ -174,9 +115,9 @@ export function SkillCatalogue() {
                     {s.calledByHtml ? <><dt className="font-mono text-xs uppercase">{t('docs.calledBy')}</dt><dd><InlineMd html={s.calledByHtml} /></dd></> : null}
                   </dl>
                   <details className="mt-2 text-xs text-muted"><summary className="cursor-pointer">frontmatter description, verbatim</summary><p className="mt-1">{s.frontmatterDescription}</p></details>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <a href={`${siteConfig.github.hatsu}/blob/main/${s.path}`} rel="noopener" className="inline-block font-mono text-xs text-accent">{s.path}</a>
-                    {s.hasPage ? <Link to={`/docs/hatsu-guide/skills/${s.name}/`} className="inline-block font-mono text-xs text-accent" data-testid={`skill-page-link-${s.name}`}>{t('docs.skillPage')} →</Link> : null}
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <a href={`${siteConfig.github.hatsu}/blob/main/${s.path}`} rel="noopener" className="inline-flex min-h-11 items-center font-mono text-xs text-accent">{s.path}</a>
+                    {s.hasPage ? <Link to={`/docs/hatsu-guide/skills/${s.name}/`} className="inline-flex min-h-11 items-center font-mono text-xs text-accent" data-testid={`skill-page-link-${s.name}`}>{t('docs.skillPage')} →</Link> : null}
                   </div>
                 </li>
               ))}

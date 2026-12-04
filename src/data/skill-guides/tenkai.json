@@ -15,7 +15,7 @@
     {
       "token": "--slug <owner/name>",
       "required": false,
-      "description": "Repository slug used when rendering the readiness workflow predicate if no git origin remote resolves one."
+      "description": "Entry question (and tenkai_adopt.sh flag) asked only when no git origin remote resolves a repository slug for the readiness workflow predicate."
     }
   ],
   "examples": [

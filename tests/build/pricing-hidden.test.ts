@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { resolve, join } from 'node:path';
 import { forbiddenPattern } from '../helpers/forbidden';
 import names from '../../src/data/names.json';
+import { isPendingSourceEntry } from '../../scripts/sources/skill-docs.mjs';
 
 const root = resolve(__dirname, '..', '..');
 /** Skill code names that are not ordinary English words: the ones a commercial page must not show. */
@@ -84,11 +85,12 @@ describe('production build (SHOW_PRICING unset)', () => {
     expect(page).toContain('$2,500');
     expect(page).toContain('data-tbd="true"');
   });
-  it('keeps #skill-<name> anchors on the Hatsu guide, emits dedicated skill pages for batch 1, and omits pendingSource skills', () => {
+  it('keeps #skill-<name> anchors on the Hatsu guide, emits dedicated skill pages for batch 1, and omits unshipped pendingSource skills', () => {
     const guide = html('docs/hatsu-guide/index.html');
+    const pinnedSkillSet = new Set(readdirSync(resolve(root, '.sources/hatsu/claude/skills'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name));
     const batch1 = ['en', 'direct', 'build', 'classify', 'cleanup', 'tenkai', 'getsuga', 'bakuryuha', 'okiro', 'kuchiyose'];
     for (const [name, entry] of Object.entries(names.skills)) {
-      if ('pendingSource' in entry) {
+      if (isPendingSourceEntry(entry) && !pinnedSkillSet.has(name)) {
         expect(guide).not.toContain(`id="skill-${name}"`);
         expect(existsSync(resolve(pub, 'docs/hatsu-guide/skills', name))).toBe(false);
       } else {

@@ -18,13 +18,13 @@
       "title": "Preview an update on the release channel without changing disk state",
       "command": "hatsu:bakuryuha --channel release --dry-run\nnen parse bakuryuha --grammar \"[--channel <channel:auto|trunk|release>] [--dry-run]\" --line=\"--channel release --dry-run\"",
       "output": "channel: release\n[--dry-run]: present",
-      "outcome": "Checks the surface's first-party install and available release tag without mutating the checkout, ending with `Next: hatsu:bakuryuha without --dry-run`.",
+      "outcome": "Checks the surface's first-party install and available release tag without mutating the checkout, ending with Next: hatsu:bakuryuha without --dry-run.",
       "sourceRef": "claude/skills/bakuryuha/SKILL.md §§ 1, 7 (parse verified live against nen 0.31.0)"
     },
     {
       "title": "Update Hatsu in place on your current surface",
       "command": "hatsu:bakuryuha",
-      "outcome": "Runs hatsu_surface_link.sh and hatsu_plugin_update.sh for your detected surface, executes the newly updated ten from disk to bind the new Nen pin, reads back the served version, and prints the surface-specific reload step (for example `/reload-plugins` on Claude Code or `/skills reload` on Antigravity CLI).",
+      "outcome": "Runs hatsu_surface_link.sh and hatsu_plugin_update.sh for your detected surface, executes the newly updated ten from disk to bind the new Nen pin, reads back the served version, and prints the surface-specific reload step (for example /reload-plugins on Claude Code or /skills reload on Antigravity CLI).",
       "sourceRef": "claude/skills/bakuryuha/SKILL.md §§ 3–7"
     }
   ],

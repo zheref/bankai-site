@@ -7,7 +7,7 @@ import { mockStaticQuery, buildStaticData } from '../helpers/staticQuery';
 import { DocsDataContext, type DocsData, SkillCatalogue } from '@/features/docs/DocsComponents';
 import { SkillDetailFragment, skillPath, skillCardAnchor, type SkillNode } from '@/features/docs/SkillDetailFragment';
 import SkillPage, { Head } from '@/templates/SkillPage';
-import { isPendingSourceEntry, parseSkillMarkdown, loadSkillGuides, buildSkillDoc } from '../../scripts/sources/skill-docs.mjs';
+import { isPendingSourceEntry, isValidSkillName, parseSkillMarkdown, loadSkillGuides, buildSkillDoc } from '../../scripts/sources/skill-docs.mjs';
 
 const data = buildStaticData();
 beforeAll(async () => { await mockStaticQuery(data); });
@@ -16,15 +16,20 @@ const Docs = ({ children }: { children: React.ReactNode }) => <DocsDataContext.P
 const BATCH1_SKILLS = ['en', 'direct', 'build', 'classify', 'cleanup', 'tenkai', 'getsuga', 'bakuryuha', 'okiro', 'kuchiyose'] as const;
 
 describe('skill-docs build-time parser and validator', () => {
-  it('accepts only explicit Hatsu PR URLs for pendingSource', () => {
+  it('accepts only explicit Hatsu PR URLs for pendingSource and valid kebab-case skill names', () => {
     expect(isPendingSourceEntry({ pendingSource: 'https://github.com/zheref/hatsu/pull/650' })).toBe(true);
+    expect(isPendingSourceEntry({ pendingSource: 'https://github.com/zheref/hatsu/pull/0' })).toBe(false);
     expect(isPendingSourceEntry({ pendingSource: 'https://github.com/zheref/hatsu/issues/650' })).toBe(false);
     expect(isPendingSourceEntry({ pendingSource: 'soon' })).toBe(false);
     expect(isPendingSourceEntry({})).toBe(false);
     expect(isPendingSourceEntry(null)).toBe(false);
+    expect(isValidSkillName('bakuryuha')).toBe(true);
+    expect(isValidSkillName('kage-bunshin')).toBe(true);
+    expect(isValidSkillName('../escape')).toBe(false);
+    expect(isValidSkillName('UpperCase')).toBe(false);
   });
 
-  it('extracts title, nature, invocation block and referenced skills from SKILL.md', () => {
+  it('extracts title, multi-nature summary, invocation block and referenced skills from SKILL.md', () => {
     const md = [
       '---',
       'name: demo',
@@ -32,7 +37,7 @@ describe('skill-docs build-time parser and validator', () => {
       '---',
       '# Demo — a sample skill',
       '',
-      '**Nature: Transmuter.** Details here.',
+      '**Nature: Transmuter** for machinery, **Conjurer** for canon, **Enhancer** for product.',
       '',
       '## 1. Invocation',
       '',
@@ -44,7 +49,7 @@ describe('skill-docs build-time parser and validator', () => {
     ].join('\n');
     const parsed = parseSkillMarkdown(md, 'demo', ['demo', 'en', 'build']);
     expect(parsed.title).toBe('Demo — a sample skill');
-    expect(parsed.nature).toBe('Transmuter');
+    expect(parsed.nature).toBe('Transmuter, Conjurer, Enhancer');
     expect(parsed.invocationBlock).toBe('hatsu:demo [--flag]');
     expect(parsed.referencedSkills).toEqual(['build', 'en']);
   });
@@ -147,9 +152,13 @@ describe('SkillDetailFragment and SkillPage', () => {
       expect(screen.getByTestId('back-to-guide-bottom')).toHaveAttribute('href', skillCardAnchor(name));
       expect(screen.getByTestId('skill-arguments-table')).toBeInTheDocument();
       expect(screen.getByTestId('skill-examples')).toBeInTheDocument();
+      expect(screen.getByTestId('skill-limits').querySelectorAll('li').length).toBeGreaterThan(0);
+      expect(screen.getByTestId('skill-nature')).toBeInTheDocument();
       expect(screen.getByTestId('related-skills').querySelectorAll('a').length).toBeGreaterThan(0);
       unmount();
     }
+    const buildSkill = skills.find((s) => s.name === 'build')!;
+    expect(buildSkill.skillDoc?.nature).toBe('Transmuter, Conjurer, Enhancer');
   });
 
   it('links related skills with pages to their page and others to their guide anchor', () => {
@@ -160,10 +169,13 @@ describe('SkillDetailFragment and SkillPage', () => {
     expect(within(related).getByRole('link', { name: /mukai/ })).toHaveAttribute('href', skillCardAnchor('mukai'));
   });
 
-  it('handles no-argument and no-example skills explicitly without inventing examples', () => {
+  it('handles no-argument, no-example, and no-workflow-metadata skills cleanly without empty dl', () => {
     const en = skills.find((s) => s.name === 'en')!;
     const synthetic: SkillNode = {
       ...en,
+      stepsHtml: null,
+      prerequisitesHtml: [],
+      calledByHtml: null,
       skillDoc: {
         ...en.skillDoc!,
         arguments: [],
@@ -172,9 +184,10 @@ describe('SkillDetailFragment and SkillPage', () => {
         limits: [],
       },
     };
-    render(<Docs><SkillDetailFragment skill={synthetic} sourceRef="v0.188.8" skillIndex={skillIndex} /></Docs>);
+    const { container } = render(<Docs><SkillDetailFragment skill={synthetic} sourceRef="v0.188.8" skillIndex={skillIndex} /></Docs>);
     expect(screen.getByText('This skill takes no arguments.')).toBeInTheDocument();
     expect(screen.getByTestId('skill-no-examples')).toHaveTextContent('does not include a worked example');
+    expect(container.querySelector('#what-runs dl')).toBeNull();
   });
 
   it('throws if SkillDetailFragment receives a skill with no skillDoc', () => {
@@ -194,7 +207,8 @@ describe('SkillDetailFragment and SkillPage', () => {
     expect(screen.getByTestId('docs-nav').querySelectorAll('a')).toHaveLength(9);
     expect(screen.getByRole('navigation', { name: 'On this page' })).toBeInTheDocument();
     expect(screen.getByTestId('skill-detail')).toHaveAttribute('data-skill-page', 'en');
-    const headEl = Head(props as unknown as Parameters<typeof Head>[0]);
-    expect(headEl).toBeTruthy();
+    const { container } = render(<>{Head(props as unknown as Parameters<typeof Head>[0])}</>);
+    expect(container.querySelector('title')).toHaveTextContent('en (readiness watch)');
+    expect(container.querySelector('link[rel="canonical"]')).toHaveAttribute('href', expect.stringContaining(skillPath('en')));
   });
 });

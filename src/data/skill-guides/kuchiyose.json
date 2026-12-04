@@ -5,7 +5,7 @@
     {
       "token": "tier <tier>",
       "required": false,
-      "description": "Name of the installable CI tier from the provider's pinned catalogue (for example tier reviewers). Must include the literal keyword `tier`; a bare tier word is refused and asked inline."
+      "description": "Name of the installable CI tier from the provider's pinned catalogue (for example tier reviewers). Must include the literal keyword tier; a bare tier word is refused and asked inline."
     },
     {
       "token": "--repo <path>",
