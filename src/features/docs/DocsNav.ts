@@ -6,6 +6,7 @@ export const DOCS_NAV: Array<{ slug: string; title: string }> = [
   { slug: 'tiers-and-phases', title: 'Tiers and phases' },
   { slug: 'nen-reference', title: 'Nen reference' },
   { slug: 'handbooks', title: 'Handbooks' },
+  { slug: 'handbooks/reference', title: 'Handbooks reference' },
   { slug: 'configuration', title: 'Configuration' },
   { slug: 'changelog', title: 'Changelog' },
 ];

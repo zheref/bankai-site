@@ -46,6 +46,20 @@ exports.sourceNodes = ({ actions, createNodeId, createContentDigest }) => {
   nen.verbs.forEach((v, i) => make('NenVerb', v.verb, { ...v, order: i, blockCode: v.block?.code ?? null }));
   handbooks.families.forEach((f, i) => make('HandbookFamily', f.prefix + f.where, { ...f, order: i }));
   handbooks.uxRules.forEach((r, i) => make('UxRule', r.id, { ...r, ruleId: r.id, order: i }));
+  (handbooks.docs ?? []).forEach((d, i) => make('HandbookDoc', d.slug, { ...d, order: i }));
+  make('HandbooksReference', 'reference', {
+    version: handbooks.version,
+    commit: handbooks.commit,
+    readAt: handbooks.readAt,
+    repoUrl: handbooks.repoUrl ?? null,
+    sourceRef: handbooks.sourceRef ?? handbooks.commit,
+    docCount: (handbooks.docs ?? []).length,
+    stacksJson: JSON.stringify(handbooks.referenceStacks ?? []),
+    stackMatrixJson: JSON.stringify(handbooks.stackMatrix ?? null),
+    portsJson: JSON.stringify(handbooks.ports ?? null),
+    metaDocsJson: JSON.stringify(handbooks.metaDocs ?? []),
+    missingFilesJson: JSON.stringify(handbooks.missingFiles ?? []),
+  });
   changelog.entries.forEach((e, i) => make('ChangelogEntry', `${e.repo}-${e.version}-${i}`, { ...e, order: i }));
   Object.entries(snippets).forEach(([key, s]) => make('Snippet', key, { key, ...s }));
   make('SourceReport', 'report', { readAt: report.readAt, generatedAt: report.generatedAt, redactionCount: report.redactions.length, warnings: report.warnings, reposJson: JSON.stringify(report.repos) });
@@ -65,7 +79,10 @@ exports.createSchemaCustomization = ({ actions }) => {
     type ConfigFile implements Node { file: String, livesIn: String, decidesHtml: String, page: String, order: Int }
     type NenDependency implements Node { minimum: String, pinnedRef: String, source: String, bootstrapUrl: String, bootstrapScriptSha256: String }
     type NenVerb implements Node { family: String, verb: String, purposeHtml: String, readsHtml: String, json: String, summaryHtml: String, blockCode: String, order: Int }
-    type HandbookFamily implements Node { family: String, where: String, prefix: String, order: Int }
+    type HandbookFamily implements Node { family: String, where: String, prefix: String, slug: String, anchor: String, available: Boolean, reason: String, order: Int }
+    type HandbookTocItem { id: String!, title: String! }
+    type HandbookDoc implements Node { slug: String!, path: String!, title: String!, category: String!, stackId: String, sectionLabel: String!, sourceUrl: String!, html: String!, toc: [HandbookTocItem!]!, excerpt: String, prevSlug: String, prevTitle: String, nextSlug: String, nextTitle: String, order: Int }
+    type HandbooksReference implements Node { version: String, commit: String, readAt: String, repoUrl: String, sourceRef: String, docCount: Int, stacksJson: String, stackMatrixJson: String, portsJson: String, metaDocsJson: String, missingFilesJson: String }
     type UxRule implements Node { ruleId: String!, title: String, order: Int }
     type ChangelogEntry implements Node { repo: String, title: String, version: String, date: String, bullets: [String], truncated: Boolean, order: Int }
     type Snippet implements Node { key: String!, lang: String, code: String, html: String, source: String }
