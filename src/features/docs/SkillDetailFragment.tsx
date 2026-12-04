@@ -78,6 +78,7 @@ export function SkillDetailFragment({
   const guideHref = skillCardAnchor(skill.name);
   const groupLabel = skill.group ? (GROUP_LABELS[skill.group] ?? skill.group) : null;
   const sourceUrl = skill.path ? `${siteConfig.github.hatsu}/blob/${sourceRef}/${skill.path}` : null;
+  const sourceLabel = /^[0-9a-f]{40}$/i.test(sourceRef) ? sourceRef.slice(0, 10) : sourceRef;
 
   return (
     <article data-testid="skill-detail" data-skill-page={skill.name}>
@@ -149,7 +150,7 @@ export function SkillDetailFragment({
             code={doc.invocationCode}
             html={doc.invocationHtml}
             caption="Invocation"
-            source={skill.path ? `hatsu:${skill.path} (${sourceRef})` : undefined}
+            source={skill.path ? `hatsu:${skill.path} (${sourceLabel})` : undefined}
             showSource
           />
         </div>

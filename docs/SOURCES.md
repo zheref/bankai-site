@@ -57,6 +57,8 @@ Internal codenames inside repository prose are replaced by the configured Cloud 
 | GitHub Sponsors URL | the build prompt (`https://github.com/sponsors/zheref`) |
 | Disclaimer, full and short | the build prompt, the Build spec and the asset README (identical wording) |
 
+A names.json pendingSource value is the URL of one specific zheref/hatsu pull request; the marked entry must be absent from the pinned source and must not render anywhere (pages, cards, nav, search, sitemap); when the pin later contains the skill the marker is removed in that repin PR; if that upstream PR closes unmerged or the skill ships under another name, drop the entry in the next bankai-site PR.
+
 ### Nen v0.31.0 copy verification — 2026-11-25
 
 These citations cover the new release notes only; the 2026-11-04 verification table above remains a historical record.
@@ -108,7 +110,7 @@ A fresh read-only proof job reconstructs and validates the content bundle using 
 unit tests and the build suite. The dependency-free landing job validates again, commits pins and authored
 content separately, and updates the existing proposal branch. Only `src/data/names.json` and existing
 `src/content/docs/*.mdx` pages are admitted; traversal, symlinks, binaries, executable files, oversized
-bundles and missing names/dispositions are refused. Only the maintainer merges; the normal quality and
+bundles and missing names/dispositions are refused. Curated `src/data/skill-guides/*.json` files impacted by a `SKILL.md` release change are recorded in `content-plan.json` under `skillGuides` for manual review; automated workflow authoring does not mutate them. Only the maintainer merges; the normal quality and
 Nen lanes still run on the proposal branch. Both proof and landing read the original detect/author
 artifacts in separate directories; the build runner forwards no publication bytes. Authored pages are
 restricted to inert prose: metadata, static component lines and link-bearing lines stay byte-identical.

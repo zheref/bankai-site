@@ -16,7 +16,7 @@ type Data = DocsData & {
 const SkillPage: React.FC<PageProps<Data>> = ({ data }) => {
   const { hatsuSkill, allHatsuSkill, allSourceRepo } = data;
   const hatsuRepo = allSourceRepo?.nodes.find((r) => r.name === 'hatsu');
-  const sourceRef = hatsuRepo?.ref ?? 'main';
+  const sourceRef = hatsuRepo?.commit ?? hatsuRepo?.ref ?? 'main';
   const skillIndex = Object.fromEntries(allHatsuSkill.nodes.map((s) => [s.name, { alias: s.alias, hasPage: s.hasPage }]));
 
   return (

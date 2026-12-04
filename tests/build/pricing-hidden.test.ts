@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { resolve, join } from 'node:path';
 import { forbiddenPattern } from '../helpers/forbidden';
 import names from '../../src/data/names.json';
-import { isPendingSourceEntry } from '../../scripts/sources/skill-docs.mjs';
+import { hasPendingSourceKey, isPendingSourceEntry } from '../../scripts/sources/skill-docs.mjs';
 
 const root = resolve(__dirname, '..', '..');
 /** Skill code names that are not ordinary English words: the ones a commercial page must not show. */
@@ -85,16 +85,45 @@ describe('production build (SHOW_PRICING unset)', () => {
     expect(page).toContain('$2,500');
     expect(page).toContain('data-tbd="true"');
   });
-  it('keeps #skill-<name> anchors on the Hatsu guide, emits dedicated skill pages for batch 1, and omits unshipped pendingSource skills', () => {
+  it('keeps #skill-<name> anchors on the Hatsu guide, emits dedicated skill pages for batch 1, and renders no pendingSource entry anywhere (cards, pages, routes, nav, search, sitemap)', () => {
     const guide = html('docs/hatsu-guide/index.html');
-    const pinnedSkillSet = new Set(readdirSync(resolve(root, '.sources/hatsu/claude/skills'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name));
+    const searchIndex = JSON.parse(html('search-index.json')) as { entries: Array<{ id: string; title: string; text: string; url: string; kind: string }> };
+    const sitemaps = readdirSync(pub).filter((f) => /^sitemap.*\.xml$/.test(f)).map((f) => ({ name: f, body: html(f) }));
+    expect(sitemaps.length).toBeGreaterThan(0);
+    const htmlPages = walk(pub).filter((p) => p.endsWith('.html')).map((p) => ({ path: p, links: navAndFooterLinks(readFileSync(p, 'utf8')) }));
+    expect(htmlPages.length).toBeGreaterThan(5);
+
     const batch1 = ['en', 'direct', 'build', 'classify', 'cleanup', 'tenkai', 'getsuga', 'bakuryuha', 'okiro', 'kuchiyose'];
     for (const [name, entry] of Object.entries(names.skills)) {
-      if (isPendingSourceEntry(entry) && !pinnedSkillSet.has(name)) {
-        expect(guide).not.toContain(`id="skill-${name}"`);
-        expect(existsSync(resolve(pub, 'docs/hatsu-guide/skills', name))).toBe(false);
+      if (hasPendingSourceKey(entry)) {
+        expect(isPendingSourceEntry(entry), `${name} valid pendingSource PR URL`).toBe(true);
+        expect(guide, `${name} card`).not.toContain(`id="skill-${name}"`);
+        expect(guide, `${name} page link`).not.toContain(`/docs/hatsu-guide/skills/${name}/`);
+        expect(existsSync(resolve(pub, 'docs/hatsu-guide/skills', name)), `${name} page dir`).toBe(false);
+        expect(existsSync(resolve(pub, 'page-data', 'docs/hatsu-guide/skills', name)), `${name} route page-data`).toBe(false);
+        for (const page of htmlPages) {
+          expect(page.links.some((h) => h.includes(`/skills/${name}`) || h.includes(`#skill-${name}`)), `${name} nav link on ${page.path}`).toBe(false);
+        }
+        expect(searchIndex.entries.some((e) => e.id === `skill:${name}` || e.url.includes(`/skills/${name}`) || e.url.includes(`#skill-${name}`)), `${name} in search-index.json`).toBe(false);
+        for (const sm of sitemaps) {
+          expect(sm.body, `${name} in ${sm.name}`).not.toContain(`/docs/hatsu-guide/skills/${name}`);
+          expect(sm.body, `${name} anchor in ${sm.name}`).not.toContain(`skill-${name}`);
+        }
       } else {
         expect(guide, `#skill-${name}`).toContain(`id="skill-${name}"`);
+      }
+    }
+    for (const [name, entry] of Object.entries(names.agents)) {
+      if (hasPendingSourceKey(entry)) {
+        expect(isPendingSourceEntry(entry), `${name} valid pendingSource PR URL`).toBe(true);
+        expect(guide, `${name} agent card`).not.toContain(`id="agent-${name}"`);
+        expect(searchIndex.entries.some((e) => e.id === `agent:${name}` || e.url.includes(`#agent-${name}`)), `${name} in search-index.json`).toBe(false);
+        for (const page of htmlPages) {
+          expect(page.links.some((h) => h.includes(`#agent-${name}`)), `${name} nav link on ${page.path}`).toBe(false);
+        }
+        for (const sm of sitemaps) {
+          expect(sm.body, `${name} in ${sm.name}`).not.toContain(`agent-${name}`);
+        }
       }
     }
     for (const name of batch1) {

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, lstatSync, realpathSync, mkdirSync, readdi
 import { resolve, dirname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { siteRoot } from './lib.mjs';
-import { isPendingSourceEntry } from './skill-docs.mjs';
+import { hasPendingSourceKey, isPendingSourceEntry } from './skill-docs.mjs';
 
 export function allowedContent(path) {
   return path === 'src/data/names.json' || /^src\/content\/docs\/[a-z0-9][a-z0-9-]*\.mdx$/.test(path);
@@ -37,10 +37,16 @@ export function validateBundle(bundle, plan, names) {
   for (const { kind, name } of plan.removed ?? []) {
     if (Object.hasOwn(resultingNames[kind] ?? {}, name)) throw new Error(`stale content remains: ${kind}/${name}`);
   }
+  for (const { kind, name } of plan.stalePending ?? []) {
+    if (hasPendingSourceKey(resultingNames[kind]?.[name])) throw new Error(`stale pendingSource marker remains: ${kind}/${name}`);
+  }
   if (plan.roster) {
     for (const kind of ['skills', 'agents']) {
       const liveSet = new Set(plan.roster[kind]);
       const baseKind = names?.[kind] ?? {};
+      for (const name of liveSet) {
+        if (hasPendingSourceKey(resultingNames[kind]?.[name])) throw new Error(`stale pendingSource marker remains: ${kind}/${name}`);
+      }
       const actualKeys = Object.entries(resultingNames[kind] ?? {}).filter(([name, entry]) => {
         if (liveSet.has(name)) return true;
         // Only preserve an off-roster pendingSource entry already declared identically in the trusted base names.json.

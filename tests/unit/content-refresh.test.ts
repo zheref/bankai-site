@@ -1,7 +1,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { missingNames, changedPages, planNames } from '../../scripts/sources/content-plan.mjs';
+import { missingNames, changedPages, changedSkillGuides, planNames } from '../../scripts/sources/content-plan.mjs';
 import { allowedContent, validateBundle, apply } from '../../scripts/sources/content-bundle.mjs';
 
 const plan = { missing: [{ kind: 'skills', name: 'new-skill' }], pages: [{ path: 'src/content/docs/concepts.mdx', repo: 'hatsu', url: 'https://github.com/zheref/hatsu/blob/abc/CHANGELOG.md', changelog: '- Changed the turn loop.' }] };
@@ -39,6 +39,21 @@ describe('release content planning', () => {
 
     const mutated = { ...cleanMap, skills: { ...cleanMap.skills, book: { ...cleanMap.skills.book, description: 'Tampered.' } } };
     expect(() => validateBundle({ version: 1, files: [{ path: 'src/data/names.json', content: JSON.stringify(mutated) }], notes: [] }, { ...cleanPlan, pages: [] }, cleanMap)).toThrow(/roster/);
+
+    // When book later lands in the pinned roster, stalePending flags it and validateBundle refuses a leftover pendingSource marker.
+    const shippedPlan = planNames(cleanMap, [{ name: 'known' }, { name: 'book' }], [{ name: 'agent' }]);
+    expect(shippedPlan.stalePending).toEqual([{ kind: 'skills', name: 'book' }]);
+    expect(() => validateBundle({ version: 1, files: [], notes: [] }, { ...shippedPlan, pages: [] }, cleanMap)).toThrow(/pendingSource/);
+    const stripped = { ...cleanMap, skills: { known: cleanMap.skills.known, book: { alias: 'Book', description: 'Pending skill.' } } };
+    expect(validateBundle({ version: 1, files: [{ path: 'src/data/names.json', content: JSON.stringify(stripped) }], notes: [] }, { ...shippedPlan, pages: [] }, cleanMap).files).toHaveLength(1);
+  });
+  it('plans curated skill-guide review when an upstream SKILL.md changes with changelog evidence', () => {
+    expect(changedSkillGuides('hatsu', ['claude/skills/okiro/SKILL.md'], '- Updated okiro options.')).toEqual([
+      { path: 'src/data/skill-guides/okiro.json', skill: 'okiro', repo: 'hatsu', changelog: '- Updated okiro options.' },
+    ]);
+    expect(changedSkillGuides('hatsu', ['claude/skills/okiro/SKILL.md'], '')).toEqual([]);
+    expect(changedSkillGuides('nen', ['claude/skills/okiro/SKILL.md'], '- Unrelated repo.')).toEqual([]);
+    expect(changedSkillGuides('hatsu', ['claude/skills/ren/SKILL.md'], '- No guide file yet.')).toEqual([]);
   });
   it('does not spend authoring on machinery-only releases', () => {
     expect(changedPages('hatsu', ['scripts/internal.mts', '.claude-plugin/plugin.json'], '- Fix internal check.')).toEqual([]);

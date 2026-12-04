@@ -207,6 +207,8 @@ describe('SkillDetailFragment and SkillPage', () => {
     expect(screen.getByTestId('docs-nav').querySelectorAll('a')).toHaveLength(9);
     expect(screen.getByRole('navigation', { name: 'On this page' })).toBeInTheDocument();
     expect(screen.getByTestId('skill-detail')).toHaveAttribute('data-skill-page', 'en');
+    const hatsuCommit = (data.allSourceRepo.nodes as Array<{ name: string; commit: string }>).find((r) => r.name === 'hatsu')!.commit;
+    expect(screen.getByRole('link', { name: 'claude/skills/en/SKILL.md' })).toHaveAttribute('href', expect.stringContaining(`/blob/${hatsuCommit}/claude/skills/en/SKILL.md`));
     const { container } = render(<>{Head(props as unknown as Parameters<typeof Head>[0])}</>);
     expect(container.querySelector('title')).toHaveTextContent('en (readiness watch)');
     expect(container.querySelector('link[rel="canonical"]')).toHaveAttribute('href', expect.stringContaining(skillPath('en')));

@@ -19,7 +19,7 @@ import {
   readSources, repoDir, read, frontmatter, section, tables, strip, codeBlocks, inlineHtml, generatedDir, siteRoot,
   deepRedact, bind as bindCheckout, latestTagOf,
 } from './lib.mjs';
-import { parseSkillMarkdown, loadSkillGuides, buildSkillDoc, isValidSkillName } from './skill-docs.mjs';
+import { parseSkillMarkdown, loadSkillGuides, buildSkillDoc, isValidSkillName, hasPendingSourceKey } from './skill-docs.mjs';
 
 const sources = readSources();
 const names = JSON.parse(readFileSync(resolve(siteRoot, 'src/data/names.json'), 'utf8'));
@@ -175,6 +175,11 @@ const contractSummary = { file: 'nen/contract.json', keys: Object.keys(contract)
 
 const unmapped = [...skills.filter((x) => !x.inNamesMap).map((x) => `skill ${x.name}`), ...agents.filter((x) => !x.inNamesMap).map((x) => `agent ${x.name}`)];
 if (unmapped.length) throw new Error(`src/data/names.json lacks ${unmapped.join(', ')}: every skill and agent in the hatsu repository needs a code name, alias and description before the site builds.`);
+const stalePending = [
+  ...skills.filter((x) => hasPendingSourceKey(names.skills[x.name])).map((x) => `skill ${x.name}`),
+  ...agents.filter((x) => hasPendingSourceKey(names.agents[x.name])).map((x) => `agent ${x.name}`),
+];
+if (stalePending.length) throw new Error(`src/data/names.json still marks pinned ${stalePending.join(', ')} with pendingSource: remove the marker in this repin PR.`);
 write('hatsu.json', {
   version: plugin.version, name: plugin.name, displayName: plugin.displayName, description: plugin.description, repository: plugin.repository,
   skillCount: skills.length, agentCount: agents.length, commit: report.repos.hatsu.head, readAt: sources.readAt,

@@ -19,9 +19,39 @@ export function isValidSkillName(name) {
   return typeof name === 'string' && SKILL_NAME_RE.test(name);
 }
 
+/** True when an entry declares a pendingSource property (valid or not). */
+export function hasPendingSourceKey(entry) {
+  return Boolean(entry && typeof entry === 'object' && Object.hasOwn(entry, 'pendingSource'));
+}
+
 /** True only for an entry explicitly marked as waiting on an upstream Hatsu PR. */
 export function isPendingSourceEntry(entry) {
   return Boolean(entry && typeof entry.pendingSource === 'string' && PENDING_SOURCE_RE.test(entry.pendingSource));
+}
+
+/**
+ * Validate pendingSource markers offline in both directions against the pinned roster:
+ * - A marked entry must hold one zheref/hatsu PR URL and MUST be absent from the pinned source.
+ * - An entry present in the pinned source MUST NOT carry pendingSource.
+ * - An unmarked entry absent from the pinned source is stale and rejected.
+ */
+export function validatePendingSourceRoster(entries, pinnedNames) {
+  const pinned = new Set(pinnedNames);
+  const errors = [];
+  for (const [name, entry] of Object.entries(entries ?? {})) {
+    const hasKey = hasPendingSourceKey(entry);
+    const inPin = pinned.has(name);
+    if (hasKey && !isPendingSourceEntry(entry)) {
+      errors.push(`${name}: pendingSource must be the URL of one specific zheref/hatsu pull request`);
+    }
+    if (hasKey && inPin) {
+      errors.push(`${name}: present in the pinned source and must not carry pendingSource`);
+    }
+    if (!hasKey && !inPin) {
+      errors.push(`${name}: absent from the pinned source without a valid pendingSource marker`);
+    }
+  }
+  return errors;
 }
 
 /** Extract all declared Kurapika work-mode natures from a SKILL.md Nature line. */
