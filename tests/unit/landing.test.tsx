@@ -120,15 +120,30 @@ describe('QuickStartFragment', () => {
     expect(screen.getByText(`nen bootstrap · ${nenDependency.pinnedRef}`)).toBeInTheDocument();
     expect(screen.getByText(`hatsu nen/contract.json · dependency.minimum ${nenDependency.minimum} · pinned_ref ${nenDependency.pinnedRef} · ${nenDependency.source}`)).toBeInTheDocument();
   });
-  it('follows a rebuilt Hatsu Nen contract on the caption and the contract line independently', async () => {
-    const data = buildStaticData();
-    data.nenDependency = { ...data.nenDependency, minimum: '2.0', pinnedRef: 'v2.3.4' };
+  it('follows a rebuilt Hatsu Nen contract on the caption, the contract line and the bootstrap --ref independently', async () => {
+    const collected = buildStaticData();
+    const collectedRef = collected.nenDependency.pinnedRef;
+    const collectedMinimum = collected.nenDependency.minimum;
+    const fixtureRef = collectedRef === 'v0.0.0-fixture' ? 'v0.0.0-fixture-alt' : 'v0.0.0-fixture';
+    const fixtureMinimum = collectedMinimum === '0.0-fixture' ? '0.0-fixture-alt' : '0.0-fixture';
+    const data = collected;
+    data.nenDependency = { ...collected.nenDependency, minimum: fixtureMinimum, pinnedRef: fixtureRef };
+    const bootstrapCode = `curl -fsSL https://raw.githubusercontent.com/zheref/nen/${fixtureRef}/bootstrap/nen.sh -o nen-bootstrap.sh\nbash nen-bootstrap.sh --ref ${fixtureRef}`;
+    data.allSnippet.nodes = data.allSnippet.nodes.map((node) => (
+      node.key === 'nen-bootstrap'
+        ? { ...node, code: bootstrapCode, html: `<pre><code>${bootstrapCode}</code></pre>`, source: `nen:README.md § Install, with the ref hatsu pins (nen/contract.json dependency.pinned_ref = ${fixtureRef})` }
+        : node
+    ));
     await mockStaticQuery(data);
     try {
       render(<QuickStartFragment />);
-      expect(screen.getByText('nen bootstrap · v2.3.4')).toBeInTheDocument();
-      expect(screen.getByText('hatsu nen/contract.json · dependency.minimum 2.0 · pinned_ref v2.3.4 · ' + data.nenDependency.source)).toBeInTheDocument();
-      expect(screen.queryByText(`nen bootstrap · ${buildStaticData().nenDependency.pinnedRef}`)).not.toBeInTheDocument();
+      const caption = screen.getByText(`nen bootstrap · ${fixtureRef}`);
+      expect(caption).toBeInTheDocument();
+      expect(screen.getByText(`hatsu nen/contract.json · dependency.minimum ${fixtureMinimum} · pinned_ref ${fixtureRef} · ${data.nenDependency.source}`)).toBeInTheDocument();
+      expect(screen.queryByText(`nen bootstrap · ${collectedRef}`)).not.toBeInTheDocument();
+      const figure = caption.closest('figure');
+      expect(figure).toHaveTextContent(`--ref ${fixtureRef}`);
+      expect(figure).not.toHaveTextContent(`--ref ${collectedRef}`);
     } finally {
       await mockStaticQuery();
     }
