@@ -14,6 +14,7 @@ describe('VersionsFragment', () => {
       const label = within(region).getByText(labels[repo.name as keyof typeof labels]);
       expect(label.nextElementSibling).toHaveTextContent(`v${repo.version.replace(/^v/, '')}`);
     }
+    expect(within(region).getByText('Nen').nextElementSibling).toHaveTextContent('v1.0.0');
     expect(within(region).getAllByRole('definition')).toHaveLength(3);
   });
 
@@ -24,7 +25,7 @@ describe('VersionsFragment', () => {
   });
 
   it.each([
-    ['0.168.0', '0.31.0', 'v0.13'],
+    ['0.188.8', '1.0.0', 'v0.13'],
     ['v1.2.3', '2.3.4', 'v3.4.5'],
   ])('follows rebuilt source versions %s / %s / %s without copy edits', async (hatsu, nen, handbooks) => {
     const data = buildStaticData();

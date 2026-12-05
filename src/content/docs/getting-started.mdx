@@ -69,6 +69,18 @@ The latest Nen release, from Nen's own README:
 
 <Snippet id="nen-bootstrap-latest" showSource />
 
+### Nen v1.0.0 upgrade note
+
+[Nen v1.0.0](https://github.com/zheref/nen/releases/tag/v1.0.0) is now the latest published CLI (shown in the `nen-bootstrap-latest` snippet above) and moves the compatibility floor to `1.0`. A Nen 1.0 binary refuses 0.x pins and `/v0.x` consumer configuration IDs — including today's still-pinned Hatsu v0.188.8 contract (`dependency.minimum` `0.31`, `pinned_ref` `v0.31.0`). Keep using the Hatsu-pinned `v0.31.0` bootstrap above with Hatsu v0.188.8, and do not upgrade Hatsu to 1.0 until a published Hatsu release moves its pin.
+
+For repositories upgrading directly to Nen 1.0:
+
+1. Add `"$schema": "nen.gates/v1"` beside `"version": 1` in `nen/gates.json` and land that change on the existing 0.x pin first.
+2. On that base, open one repin PR that sets `dependency.minimum` to `"1.0"`, sets `dependency.pinned_ref` to `"v1.0.0"`, refreshes the bootstrap pins, and updates the remaining Nen `$schema` values (`nen/contract.json`, `nen/workflow.json`, `nen/decisions.json` plus its versioned `contract` field if present, and any prose lint rules file) to their `/v1` IDs. Verify with `nen shu tools` and `nen schema check` using the 1.0 binary.
+3. Account for the 1.0 CLI requirements: Git 2.45 or later for `nen tag cut` and post-cut `nen release preflight --expect-tag-at` (older Git fails closed), Git 2.44 or later for `nen release compare`, `nen wc ahead` and PR worktree dry runs, and `--previous-tag` required on `nen tag cut` in both `marker` and `release` modes (passing the previous release tag; omitting it exits 2).
+
+See the [Nen v1.0.0 notes](../nen-reference/#v100-notes) for `nen surface marker`, breaking verb details, and the 1.0 major-only stability rule.
+
 ## 4. The first request, and what happens next
 
 A request runs the loop in an isolated effort worktree and commits locally; nothing is pushed. When you decide the branch goes up, call the push phase; then the PR phase runs review, impacted tests, coverage and opens one PR, and the readiness watch drives it to Ready. The merge is yours, in GitHub. The [Concepts](/docs/concepts/) page explains the loop and the gates; the [Hatsu guide](/docs/hatsu-guide/) lists every skill.

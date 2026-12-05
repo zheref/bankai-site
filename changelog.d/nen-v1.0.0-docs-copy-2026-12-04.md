@@ -1,0 +1,5 @@
+### Changed
+
+- Pin the site's Nen source to published `v1.0.0` (`07024648`), refreshing the generated versions, changelog excerpt (14 of 78 bullet lines), verb index and latest-Nen bootstrap snippet while keeping Hatsu (`v0.188.8`) and handbooks (`v0.13`) pins untouched.
+- Document the Nen v1.0.0 upgrade notes in `nen-reference.mdx`, `getting-started.mdx` and `concepts.mdx`: the `1.0` compatibility floor and 0.x/`/v0.x` refusal, `/v1` schema IDs, the two-step `nen/gates.json` `$schema` addition, Git 2.45+ and 2.44+ requirements, required `nen tag cut --previous-tag`, `nen surface marker`, breaking verb changes, and the 1.0 major-only stability rule. Keep Hatsu-contract surfaces on Hatsu v0.188.8's `0.31` / `v0.31.0` pin and warn that a 1.0 binary refuses it until a later Hatsu release repins.
+- Refresh the landing update FAQ in `src/i18n/en.json` to state that Nen v1.0.0 is the latest published CLI, a 1.0 binary refuses 0.x pins, and Hatsu v0.188.8 still pins `0.31`, and update landing version tests accordingly.

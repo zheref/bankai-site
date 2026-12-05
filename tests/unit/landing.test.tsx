@@ -116,8 +116,8 @@ describe('QuickStartFragment', () => {
   });
   it('shows the Nen bootstrap at the pinned ref from hatsu nen/contract.json', () => {
     render(<QuickStartFragment />);
-    expect(screen.getAllByText(/v0\.\d+\.\d+/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/pinned_ref v0\.\d+\.\d+/)).toBeInTheDocument();
+    expect(screen.getAllByText(/v0\.31\.0/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/dependency\.minimum 0\.31 · pinned_ref v0\.31\.0/)).toBeInTheDocument();
   });
 });
 
@@ -135,10 +135,11 @@ describe('OssVsCloudFragment, SupportFragment, FaqFragment', () => {
     expect(screen.getByTestId('sponsor-button')).toHaveAttribute('href', 'https://github.com/sponsors/zheref');
     expect(screen.getByTestId('sponsor-wall')).toHaveTextContent('No sponsors yet');
   });
-  it('renders the nine FAQ entries including the current port-rulings migration', () => {
+  it('renders the nine FAQ entries including the current port-rulings migration and Nen v1.0.0 split-pin note', () => {
     render(<FaqFragment />);
     expect(document.querySelectorAll('details > summary')).toHaveLength(9);
     expect(screen.getByText(/own key or subscription on the surface you run/)).toBeInTheDocument();
+    expect(screen.getByText(/Nen v1\.0\.0 is now the latest published CLI and a 1\.0 binary refuses 0\.x pins, while Hatsu v0\.188\.8 still pins 0\.31/)).toBeInTheDocument();
     expect(screen.getByText('What happened to the port-rulings skill?')).toBeInTheDocument();
     expect(screen.getByText(/The old hatsu:bankai-rule command no longer resolves/)).toHaveTextContent('hatsu:kido <from> to <to> [ruling <text>]');
   });
@@ -150,7 +151,7 @@ describe('Layout and pages', () => {
     expect(screen.getByText('Skip to content')).toHaveAttribute('href', '#main');
     expect(screen.getByRole('main')).toHaveTextContent('body');
     expect(document.querySelectorAll('#main')).toHaveLength(1);
-    expect(screen.getByText(/hatsu 0\.\d+\.\d+ · nen 0\.\d+\.\d+/)).toBeInTheDocument();
+    expect(screen.getByText(/hatsu 0\.\d+\.\d+ · nen \d+\.\d+\.\d+/)).toBeInTheDocument();
   });
   it('renders the landing page with every section id the nav and the screenshots use', () => {
     const { container } = render(<IndexPage {...pageProps} />);
