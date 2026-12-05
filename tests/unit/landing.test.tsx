@@ -102,6 +102,50 @@ describe('ArchitectureFragment', () => {
   });
 });
 
+
+/** Complete token after a flag, up to whitespace or the end of the string. */
+function completeFlagArgument(text: string, flag: string): string | null {
+  const escaped = flag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const matches = [...text.matchAll(new RegExp(`${escaped}[ \\t]+(\\S+)`, 'g'))];
+  return matches.at(-1)?.[1] ?? null;
+}
+
+function fixtureFor(collectedRef: string, collectedMinimum: string) {
+  return {
+    fixtureRef: collectedRef === 'v0.0.0-fixture' ? 'v0.0.0-fixture-alt' : 'v0.0.0-fixture',
+    fixtureMinimum: collectedMinimum === '0.0-fixture' ? '0.0-fixture-alt' : '0.0-fixture',
+  };
+}
+
+function rebuildBootstrapSnippet(data: ReturnType<typeof buildStaticData>, fixtureRef: string, fixtureMinimum: string) {
+  data.nenDependency = { ...data.nenDependency, minimum: fixtureMinimum, pinnedRef: fixtureRef };
+  const bootstrapCode = `curl -fsSL https://raw.githubusercontent.com/zheref/nen/${fixtureRef}/bootstrap/nen.sh -o nen-bootstrap.sh\nbash nen-bootstrap.sh --ref ${fixtureRef}`;
+  data.allSnippet.nodes = data.allSnippet.nodes.map((node) => (
+    node.key === 'nen-bootstrap'
+      ? { ...node, code: bootstrapCode, html: `<pre><code>${bootstrapCode}</code></pre>`, source: `nen:README.md § Install, with the ref hatsu pins (nen/contract.json dependency.pinned_ref = ${fixtureRef})` }
+      : node
+  ));
+  return data;
+}
+
+function expectRebuiltQuickStart(collectedRef: string, collectedMinimum: string, fixtureRef: string, fixtureMinimum: string, source: string) {
+  const caption = screen.getByText(`nen bootstrap · ${fixtureRef}`);
+  const captionToken = caption.textContent?.trim().match(/^nen bootstrap · (\S+)$/)?.[1] ?? null;
+  expect(captionToken).toBe(fixtureRef);
+  expect(captionToken).not.toBe(collectedRef);
+  const contract = screen.getByText(`hatsu nen/contract.json · dependency.minimum ${fixtureMinimum} · pinned_ref ${fixtureRef} · ${source}`);
+  const pins = contract.textContent?.match(/dependency\.minimum (\S+) · pinned_ref (\S+)/);
+  expect(pins?.[1]).toBe(fixtureMinimum);
+  expect(pins?.[2]).toBe(fixtureRef);
+  expect(pins?.[1]).not.toBe(collectedMinimum);
+  expect(pins?.[2]).not.toBe(collectedRef);
+  const figure = caption.closest('figure');
+  expect(figure).not.toBeNull();
+  const renderedRef = completeFlagArgument(figure?.textContent ?? '', '--ref');
+  expect(renderedRef).toBe(fixtureRef);
+  expect(renderedRef).not.toBe(collectedRef);
+}
+
 describe('QuickStartFragment', () => {
   it('renders one tab per surface and the Claude Code install first', () => {
     render(<QuickStartFragment />);
@@ -117,33 +161,40 @@ describe('QuickStartFragment', () => {
   it('shows the Nen bootstrap at the pinned ref from hatsu nen/contract.json', () => {
     const { nenDependency } = buildStaticData();
     render(<QuickStartFragment />);
-    expect(screen.getByText(`nen bootstrap · ${nenDependency.pinnedRef}`)).toBeInTheDocument();
-    expect(screen.getByText(`hatsu nen/contract.json · dependency.minimum ${nenDependency.minimum} · pinned_ref ${nenDependency.pinnedRef} · ${nenDependency.source}`)).toBeInTheDocument();
+    const caption = screen.getByText(`nen bootstrap · ${nenDependency.pinnedRef}`);
+    expect(caption.textContent?.trim().match(/^nen bootstrap · (\S+)$/)?.[1]).toBe(nenDependency.pinnedRef);
+    const contract = screen.getByText(`hatsu nen/contract.json · dependency.minimum ${nenDependency.minimum} · pinned_ref ${nenDependency.pinnedRef} · ${nenDependency.source}`);
+    const pins = contract.textContent?.match(/dependency\.minimum (\S+) · pinned_ref (\S+)/);
+    expect(pins?.[1]).toBe(nenDependency.minimum);
+    expect(pins?.[2]).toBe(nenDependency.pinnedRef);
+    const figure = caption.closest('figure');
+    expect(completeFlagArgument(figure?.textContent ?? '', '--ref')).toBe(nenDependency.pinnedRef);
   });
   it('follows a rebuilt Hatsu Nen contract on the caption, the contract line and the bootstrap --ref independently', async () => {
     const collected = buildStaticData();
     const collectedRef = collected.nenDependency.pinnedRef;
     const collectedMinimum = collected.nenDependency.minimum;
-    const fixtureRef = collectedRef === 'v0.0.0-fixture' ? 'v0.0.0-fixture-alt' : 'v0.0.0-fixture';
-    const fixtureMinimum = collectedMinimum === '0.0-fixture' ? '0.0-fixture-alt' : '0.0-fixture';
-    const data = collected;
-    data.nenDependency = { ...collected.nenDependency, minimum: fixtureMinimum, pinnedRef: fixtureRef };
-    const bootstrapCode = `curl -fsSL https://raw.githubusercontent.com/zheref/nen/${fixtureRef}/bootstrap/nen.sh -o nen-bootstrap.sh\nbash nen-bootstrap.sh --ref ${fixtureRef}`;
-    data.allSnippet.nodes = data.allSnippet.nodes.map((node) => (
-      node.key === 'nen-bootstrap'
-        ? { ...node, code: bootstrapCode, html: `<pre><code>${bootstrapCode}</code></pre>`, source: `nen:README.md § Install, with the ref hatsu pins (nen/contract.json dependency.pinned_ref = ${fixtureRef})` }
-        : node
-    ));
+    const { fixtureRef, fixtureMinimum } = fixtureFor(collectedRef, collectedMinimum);
+    const data = rebuildBootstrapSnippet(collected, fixtureRef, fixtureMinimum);
     await mockStaticQuery(data);
     try {
       render(<QuickStartFragment />);
-      const caption = screen.getByText(`nen bootstrap · ${fixtureRef}`);
-      expect(caption).toBeInTheDocument();
-      expect(screen.getByText(`hatsu nen/contract.json · dependency.minimum ${fixtureMinimum} · pinned_ref ${fixtureRef} · ${data.nenDependency.source}`)).toBeInTheDocument();
-      expect(screen.queryByText(`nen bootstrap · ${collectedRef}`)).not.toBeInTheDocument();
-      const figure = caption.closest('figure');
-      expect(figure).toHaveTextContent(`--ref ${fixtureRef}`);
-      expect(figure).not.toHaveTextContent(`--ref ${collectedRef}`);
+      expectRebuiltQuickStart(collectedRef, collectedMinimum, fixtureRef, fixtureMinimum, data.nenDependency.source);
+    } finally {
+      await mockStaticQuery();
+    }
+  });
+  it('uses the -alt fixture when the collected pin is already the default fixture ref', async () => {
+    const collectedRef = 'v0.0.0-fixture';
+    const collectedMinimum = '0.0-fixture';
+    const { fixtureRef, fixtureMinimum } = fixtureFor(collectedRef, collectedMinimum);
+    expect(fixtureRef).toBe('v0.0.0-fixture-alt');
+    expect(fixtureMinimum).toBe('0.0-fixture-alt');
+    const data = rebuildBootstrapSnippet(buildStaticData(), fixtureRef, fixtureMinimum);
+    await mockStaticQuery(data);
+    try {
+      render(<QuickStartFragment />);
+      expectRebuiltQuickStart(collectedRef, collectedMinimum, fixtureRef, fixtureMinimum, data.nenDependency.source);
     } finally {
       await mockStaticQuery();
     }
