@@ -103,11 +103,35 @@ describe('ArchitectureFragment', () => {
 });
 
 
-/** Complete token after a flag, up to whitespace or the end of the string. */
-function completeFlagArgument(text: string, flag: string): string | null {
+/** Live flag arguments in a shell command: uncommented lines only, standalone flags only. */
+function uncommentedCommandLines(command: string): string[] {
+  return command.split(/\n/).flatMap((line) => {
+    const trimmed = line.trimStart();
+    if (!trimmed || trimmed.startsWith('#')) return [];
+    const comment = line.search(/\s#/);
+    const live = (comment === -1 ? line : line.slice(0, comment)).trimEnd();
+    return live ? [live] : [];
+  });
+}
+
+function commandFlagArguments(command: string, flag: string): string[] {
   const escaped = flag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const matches = [...text.matchAll(new RegExp(`${escaped}[ \\t]+(\\S+)`, 'g'))];
-  return matches.at(-1)?.[1] ?? null;
+  const pattern = new RegExp(`(?:^|[\\s])${escaped}[ \\t]+(\\S+)`, 'g');
+  const args: string[] = [];
+  for (const line of uncommentedCommandLines(command)) {
+    for (const match of line.matchAll(pattern)) {
+      if (match[1] !== undefined) args.push(match[1]);
+    }
+  }
+  return args;
+}
+
+function expectSingleFlagArgument(command: string, flag: string, expected: string) {
+  expect(commandFlagArguments(command, flag)).toEqual([expected]);
+}
+
+function bootstrapCommand(figure: Element | null): string {
+  return figure?.querySelector('code')?.textContent ?? '';
 }
 
 function fixtureFor(collectedRef: string, collectedMinimum: string) {
@@ -141,9 +165,7 @@ function expectRebuiltQuickStart(collectedRef: string, collectedMinimum: string,
   expect(pins?.[2]).not.toBe(collectedRef);
   const figure = caption.closest('figure');
   expect(figure).not.toBeNull();
-  const renderedRef = completeFlagArgument(figure?.textContent ?? '', '--ref');
-  expect(renderedRef).toBe(fixtureRef);
-  expect(renderedRef).not.toBe(collectedRef);
+  expectSingleFlagArgument(bootstrapCommand(figure), '--ref', fixtureRef);
 }
 
 describe('QuickStartFragment', () => {
@@ -168,7 +190,7 @@ describe('QuickStartFragment', () => {
     expect(pins?.[1]).toBe(nenDependency.minimum);
     expect(pins?.[2]).toBe(nenDependency.pinnedRef);
     const figure = caption.closest('figure');
-    expect(completeFlagArgument(figure?.textContent ?? '', '--ref')).toBe(nenDependency.pinnedRef);
+    expectSingleFlagArgument(bootstrapCommand(figure), '--ref', nenDependency.pinnedRef);
   });
   it('follows a rebuilt Hatsu Nen contract on the caption, the contract line and the bootstrap --ref independently', async () => {
     const collected = buildStaticData();
@@ -198,6 +220,19 @@ describe('QuickStartFragment', () => {
     } finally {
       await mockStaticQuery();
     }
+  });
+  it('catches an earlier wrong --ref when a later commented --ref would satisfy a last-match helper', () => {
+    const expected = 'v0.0.0-fixture-alt';
+    const command = [
+      'bash nen-bootstrap.sh --ref v0.0.0-wrong',
+      '# example: --ref v0.0.0-fixture-alt',
+    ].join('\n');
+    expect(commandFlagArguments(command, '--ref')).toEqual(['v0.0.0-wrong']);
+    expect(commandFlagArguments(command, '--ref')).not.toEqual([expected]);
+    expect(() => expectSingleFlagArgument(command, '--ref', expected)).toThrow();
+    const trailing = 'bash nen-bootstrap.sh --ref v0.0.0-fixture # example: --ref v0.0.0-fixture-alt';
+    expect(commandFlagArguments(trailing, '--ref')).toEqual(['v0.0.0-fixture']);
+    expect(commandFlagArguments('echo foo--ref v0.0.0-fixture-alt', '--ref')).toEqual([]);
   });
 });
 
