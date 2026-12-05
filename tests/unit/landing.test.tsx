@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { generated } from '../helpers/generated';
-import { mockStaticQuery } from '../helpers/staticQuery';
+import { buildStaticData, mockStaticQuery } from '../helpers/staticQuery';
 import names from '@/data/names.json';
 import { HeroFragment } from '@/features/landing/HeroFragment';
 import { ProblemFragment } from '@/features/landing/ProblemFragment';
@@ -102,6 +102,72 @@ describe('ArchitectureFragment', () => {
   });
 });
 
+
+/** Live flag arguments in a shell command: uncommented lines only, standalone flags only. */
+function uncommentedCommandLines(command: string): string[] {
+  return command.split(/\n/).flatMap((line) => {
+    const trimmed = line.trimStart();
+    if (!trimmed || trimmed.startsWith('#')) return [];
+    const comment = line.search(/\s#/);
+    const live = (comment === -1 ? line : line.slice(0, comment)).trimEnd();
+    return live ? [live] : [];
+  });
+}
+
+function commandFlagArguments(command: string, flag: string): string[] {
+  const escaped = flag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?:^|[\\s])${escaped}[ \\t]+(\\S+)`, 'g');
+  const args: string[] = [];
+  for (const line of uncommentedCommandLines(command)) {
+    for (const match of line.matchAll(pattern)) {
+      if (match[1] !== undefined) args.push(match[1]);
+    }
+  }
+  return args;
+}
+
+function expectSingleFlagArgument(command: string, flag: string, expected: string) {
+  expect(commandFlagArguments(command, flag)).toEqual([expected]);
+}
+
+function bootstrapCommand(figure: Element | null): string {
+  return figure?.querySelector('code')?.textContent ?? '';
+}
+
+function fixtureFor(collectedRef: string, collectedMinimum: string) {
+  return {
+    fixtureRef: collectedRef === 'v0.0.0-fixture' ? 'v0.0.0-fixture-alt' : 'v0.0.0-fixture',
+    fixtureMinimum: collectedMinimum === '0.0-fixture' ? '0.0-fixture-alt' : '0.0-fixture',
+  };
+}
+
+function rebuildBootstrapSnippet(data: ReturnType<typeof buildStaticData>, fixtureRef: string, fixtureMinimum: string) {
+  data.nenDependency = { ...data.nenDependency, minimum: fixtureMinimum, pinnedRef: fixtureRef };
+  const bootstrapCode = `curl -fsSL https://raw.githubusercontent.com/zheref/nen/${fixtureRef}/bootstrap/nen.sh -o nen-bootstrap.sh\nbash nen-bootstrap.sh --ref ${fixtureRef}`;
+  data.allSnippet.nodes = data.allSnippet.nodes.map((node) => (
+    node.key === 'nen-bootstrap'
+      ? { ...node, code: bootstrapCode, html: `<pre><code>${bootstrapCode}</code></pre>`, source: `nen:README.md § Install, with the ref hatsu pins (nen/contract.json dependency.pinned_ref = ${fixtureRef})` }
+      : node
+  ));
+  return data;
+}
+
+function expectRebuiltQuickStart(collectedRef: string, collectedMinimum: string, fixtureRef: string, fixtureMinimum: string, source: string) {
+  const caption = screen.getByText(`nen bootstrap · ${fixtureRef}`);
+  const captionToken = caption.textContent?.trim().match(/^nen bootstrap · (\S+)$/)?.[1] ?? null;
+  expect(captionToken).toBe(fixtureRef);
+  expect(captionToken).not.toBe(collectedRef);
+  const contract = screen.getByText(`hatsu nen/contract.json · dependency.minimum ${fixtureMinimum} · pinned_ref ${fixtureRef} · ${source}`);
+  const pins = contract.textContent?.match(/dependency\.minimum (\S+) · pinned_ref (\S+)/);
+  expect(pins?.[1]).toBe(fixtureMinimum);
+  expect(pins?.[2]).toBe(fixtureRef);
+  expect(pins?.[1]).not.toBe(collectedMinimum);
+  expect(pins?.[2]).not.toBe(collectedRef);
+  const figure = caption.closest('figure');
+  expect(figure).not.toBeNull();
+  expectSingleFlagArgument(bootstrapCommand(figure), '--ref', fixtureRef);
+}
+
 describe('QuickStartFragment', () => {
   it('renders one tab per surface and the Claude Code install first', () => {
     render(<QuickStartFragment />);
@@ -115,9 +181,58 @@ describe('QuickStartFragment', () => {
     expect(screen.getByRole('tabpanel')).toHaveTextContent('$hatsu:ten');
   });
   it('shows the Nen bootstrap at the pinned ref from hatsu nen/contract.json', () => {
+    const { nenDependency } = buildStaticData();
     render(<QuickStartFragment />);
-    expect(screen.getAllByText(/v0\.\d+\.\d+/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/pinned_ref v0\.\d+\.\d+/)).toBeInTheDocument();
+    const caption = screen.getByText(`nen bootstrap · ${nenDependency.pinnedRef}`);
+    expect(caption.textContent?.trim().match(/^nen bootstrap · (\S+)$/)?.[1]).toBe(nenDependency.pinnedRef);
+    const contract = screen.getByText(`hatsu nen/contract.json · dependency.minimum ${nenDependency.minimum} · pinned_ref ${nenDependency.pinnedRef} · ${nenDependency.source}`);
+    const pins = contract.textContent?.match(/dependency\.minimum (\S+) · pinned_ref (\S+)/);
+    expect(pins?.[1]).toBe(nenDependency.minimum);
+    expect(pins?.[2]).toBe(nenDependency.pinnedRef);
+    const figure = caption.closest('figure');
+    expectSingleFlagArgument(bootstrapCommand(figure), '--ref', nenDependency.pinnedRef);
+  });
+  it('follows a rebuilt Hatsu Nen contract on the caption, the contract line and the bootstrap --ref independently', async () => {
+    const collected = buildStaticData();
+    const collectedRef = collected.nenDependency.pinnedRef;
+    const collectedMinimum = collected.nenDependency.minimum;
+    const { fixtureRef, fixtureMinimum } = fixtureFor(collectedRef, collectedMinimum);
+    const data = rebuildBootstrapSnippet(collected, fixtureRef, fixtureMinimum);
+    await mockStaticQuery(data);
+    try {
+      render(<QuickStartFragment />);
+      expectRebuiltQuickStart(collectedRef, collectedMinimum, fixtureRef, fixtureMinimum, data.nenDependency.source);
+    } finally {
+      await mockStaticQuery();
+    }
+  });
+  it('uses the -alt fixture when the collected pin is already the default fixture ref', async () => {
+    const collectedRef = 'v0.0.0-fixture';
+    const collectedMinimum = '0.0-fixture';
+    const { fixtureRef, fixtureMinimum } = fixtureFor(collectedRef, collectedMinimum);
+    expect(fixtureRef).toBe('v0.0.0-fixture-alt');
+    expect(fixtureMinimum).toBe('0.0-fixture-alt');
+    const data = rebuildBootstrapSnippet(buildStaticData(), fixtureRef, fixtureMinimum);
+    await mockStaticQuery(data);
+    try {
+      render(<QuickStartFragment />);
+      expectRebuiltQuickStart(collectedRef, collectedMinimum, fixtureRef, fixtureMinimum, data.nenDependency.source);
+    } finally {
+      await mockStaticQuery();
+    }
+  });
+  it('catches an earlier wrong --ref when a later commented --ref would satisfy a last-match helper', () => {
+    const expected = 'v0.0.0-fixture-alt';
+    const command = [
+      'bash nen-bootstrap.sh --ref v0.0.0-wrong',
+      '# example: --ref v0.0.0-fixture-alt',
+    ].join('\n');
+    expect(commandFlagArguments(command, '--ref')).toEqual(['v0.0.0-wrong']);
+    expect(commandFlagArguments(command, '--ref')).not.toEqual([expected]);
+    expect(() => expectSingleFlagArgument(command, '--ref', expected)).toThrow();
+    const trailing = 'bash nen-bootstrap.sh --ref v0.0.0-fixture # example: --ref v0.0.0-fixture-alt';
+    expect(commandFlagArguments(trailing, '--ref')).toEqual(['v0.0.0-fixture']);
+    expect(commandFlagArguments('echo foo--ref v0.0.0-fixture-alt', '--ref')).toEqual([]);
   });
 });
 
@@ -135,10 +250,11 @@ describe('OssVsCloudFragment, SupportFragment, FaqFragment', () => {
     expect(screen.getByTestId('sponsor-button')).toHaveAttribute('href', 'https://github.com/sponsors/zheref');
     expect(screen.getByTestId('sponsor-wall')).toHaveTextContent('No sponsors yet');
   });
-  it('renders the nine FAQ entries including the current port-rulings migration', () => {
+  it('renders the nine FAQ entries including the current port-rulings migration and Nen v1.0.0 split-pin note', () => {
     render(<FaqFragment />);
     expect(document.querySelectorAll('details > summary')).toHaveLength(9);
     expect(screen.getByText(/own key or subscription on the surface you run/)).toBeInTheDocument();
+    expect(screen.getByText(/Nen v1\.0\.0 is now the latest published CLI and a 1\.0 binary refuses 0\.x pins, while Hatsu v0\.188\.8 still pins 0\.31/)).toBeInTheDocument();
     expect(screen.getByText('What happened to the port-rulings skill?')).toBeInTheDocument();
     expect(screen.getByText(/The old hatsu:bankai-rule command no longer resolves/)).toHaveTextContent('hatsu:kido <from> to <to> [ruling <text>]');
   });
@@ -150,7 +266,7 @@ describe('Layout and pages', () => {
     expect(screen.getByText('Skip to content')).toHaveAttribute('href', '#main');
     expect(screen.getByRole('main')).toHaveTextContent('body');
     expect(document.querySelectorAll('#main')).toHaveLength(1);
-    expect(screen.getByText(/hatsu 0\.\d+\.\d+ · nen 0\.\d+\.\d+/)).toBeInTheDocument();
+    expect(screen.getByText(/hatsu 0\.\d+\.\d+ · nen \d+\.\d+\.\d+/)).toBeInTheDocument();
   });
   it('renders the landing page with every section id the nav and the screenshots use', () => {
     const { container } = render(<IndexPage {...pageProps} />);
