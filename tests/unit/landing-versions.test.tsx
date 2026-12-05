@@ -14,7 +14,6 @@ describe('VersionsFragment', () => {
       const label = within(region).getByText(labels[repo.name as keyof typeof labels]);
       expect(label.nextElementSibling).toHaveTextContent(`v${repo.version.replace(/^v/, '')}`);
     }
-    expect(within(region).getByText('Nen').nextElementSibling).toHaveTextContent('v1.0.0');
     expect(within(region).getAllByRole('definition')).toHaveLength(3);
   });
 

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { generated } from '../helpers/generated';
-import { mockStaticQuery } from '../helpers/staticQuery';
+import { buildStaticData, mockStaticQuery } from '../helpers/staticQuery';
 import names from '@/data/names.json';
 import { HeroFragment } from '@/features/landing/HeroFragment';
 import { ProblemFragment } from '@/features/landing/ProblemFragment';
@@ -115,9 +115,23 @@ describe('QuickStartFragment', () => {
     expect(screen.getByRole('tabpanel')).toHaveTextContent('$hatsu:ten');
   });
   it('shows the Nen bootstrap at the pinned ref from hatsu nen/contract.json', () => {
+    const { nenDependency } = buildStaticData();
     render(<QuickStartFragment />);
-    expect(screen.getAllByText(/v0\.31\.0/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/dependency\.minimum 0\.31 · pinned_ref v0\.31\.0/)).toBeInTheDocument();
+    expect(screen.getByText(`nen bootstrap · ${nenDependency.pinnedRef}`)).toBeInTheDocument();
+    expect(screen.getByText(`hatsu nen/contract.json · dependency.minimum ${nenDependency.minimum} · pinned_ref ${nenDependency.pinnedRef} · ${nenDependency.source}`)).toBeInTheDocument();
+  });
+  it('follows a rebuilt Hatsu Nen contract on the caption and the contract line independently', async () => {
+    const data = buildStaticData();
+    data.nenDependency = { ...data.nenDependency, minimum: '2.0', pinnedRef: 'v2.3.4' };
+    await mockStaticQuery(data);
+    try {
+      render(<QuickStartFragment />);
+      expect(screen.getByText('nen bootstrap · v2.3.4')).toBeInTheDocument();
+      expect(screen.getByText('hatsu nen/contract.json · dependency.minimum 2.0 · pinned_ref v2.3.4 · ' + data.nenDependency.source)).toBeInTheDocument();
+      expect(screen.queryByText(`nen bootstrap · ${buildStaticData().nenDependency.pinnedRef}`)).not.toBeInTheDocument();
+    } finally {
+      await mockStaticQuery();
+    }
   });
 });
 
