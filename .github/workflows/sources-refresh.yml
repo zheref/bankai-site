@@ -37,13 +37,13 @@ jobs:
       summary: ${{ steps.check.outputs.summary }}
       base: ${{ steps.base.outputs.sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
       - id: base
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
       - run: cp sources.json "${RUNNER_TEMP}/before-sources.json"
@@ -122,7 +122,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.detect.outputs.base }}
           persist-credentials: false
@@ -130,7 +130,7 @@ jobs:
         with:
           name: prepared-sources
           path: ${{ runner.temp }}/prepared
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
       - name: fetch release evidence without changing the authoring baseline
@@ -205,7 +205,7 @@ jobs:
       summary: ${{ needs.detect.outputs.summary }}
       base: ${{ needs.detect.outputs.base }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.detect.outputs.base }}
           persist-credentials: false
@@ -218,7 +218,7 @@ jobs:
         with:
           name: authored-content
           path: ${{ runner.temp }}/authored
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
       - if: needs.detect.outputs.content == 'true'
@@ -229,7 +229,7 @@ jobs:
           node scripts/sources/verify-repin.mjs sources.json "${RUNNER_TEMP}/prepared/sources.json"
           node scripts/sources/content-bundle.mjs apply "${RUNNER_TEMP}/prepared/content-plan.json" "${RUNNER_TEMP}/prepared/content-bundle.json"
           cp "${RUNNER_TEMP}/prepared/sources.json" sources.json
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
       - name: prove the complete proposal
         run: |
@@ -251,7 +251,7 @@ jobs:
     steps:
       # The exact commit prove read. Credentials persist for this job's push only; nothing here installs or
       # runs a dependency.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.prove.outputs.base }}
           persist-credentials: true
@@ -265,7 +265,7 @@ jobs:
         with:
           name: authored-content
           path: ${{ runner.temp }}/authored
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
       - if: needs.detect.outputs.content == 'true'
