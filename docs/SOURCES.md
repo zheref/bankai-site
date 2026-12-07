@@ -135,3 +135,7 @@ retention policy). They cite that run rather than repeatedly spend authoring or 
 retries after credentials/content are repaired; a new base or new release also permits a new attempt.
 After artifact expiry or deletion, an automatic retry can occur. The failed run names the planned content
 still owed. No model credential is needed on the pin-only path.
+
+## Hatsu 1.x · 2026-12-06
+
+The [published release](https://github.com/zheref/hatsu/releases/tag/v1.0.3) supplies the version, changelog and skill roster. Its [dependency declaration](https://github.com/zheref/hatsu/blob/2b6901ab764e08aaab697a81b9461ad692ff9d25/nen/contract.json) supplies the exact bootstrap build and minimum. The [upgrade guide](https://github.com/zheref/hatsu/blob/c6d91fdbb660b67c2aa0fb1ebd46b9187040c1b4/docs/UPGRADING-TO-1.md) documents migration, shared machines, compatibility and rollback.

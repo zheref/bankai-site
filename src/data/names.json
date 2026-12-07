@@ -583,12 +583,11 @@
       "gate": "G2"
     },
     "book": {
-      "alias": "find rule or skill",
+      "alias": "Find a rule or skill",
       "aliasSource": "derived",
       "group": "backlog",
-      "description": "Find where a governing rule is declared, discover Hatsu skills for a task, or explain a named skill with examples. Read-only.",
-      "gate": "none",
-      "pendingSource": "https://github.com/zheref/hatsu/pull/650"
+      "description": "Find a governing rule, choose a skill for a task or see how to use a skill without running it.",
+      "gate": "none"
     }
   },
   "plainWordSkills": [
