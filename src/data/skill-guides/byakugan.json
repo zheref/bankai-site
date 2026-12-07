@@ -1,0 +1,29 @@
+{
+  "name": "byakugan",
+  "whenToUse": "The tests have passed and you need to see whether they exercised the lines this pull request changed.",
+  "invocation": "hatsu:byakugan [against <base>]",
+  "arguments": [
+    {
+      "token": "against <base>",
+      "required": false,
+      "description": "Branch or ref to compare with. Omit it to use the configured base."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Measure the changed files",
+      "command": "hatsu:byakugan against main",
+      "outcome": "Capture instrumented coverage and compare the touched files with main to see which lines still lack a test.",
+      "sourceRef": "claude/skills/byakugan/SKILL.md#L99"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "kotoamatsukami",
+      "reason": "The project-wide unit, UI and integration suites the change can affect."
+    }
+  ],
+  "limits": [
+    "Coverage is separate from lint and the impacted test suites."
+  ]
+}

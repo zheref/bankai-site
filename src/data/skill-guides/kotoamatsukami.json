@@ -1,0 +1,34 @@
+{
+  "name": "kotoamatsukami",
+  "whenToUse": "You need regression evidence across the parts of a project affected by a branch.",
+  "invocation": "hatsu:kotoamatsukami [on <lane>] [against <base>]",
+  "arguments": [
+    {
+      "token": "on <lane>",
+      "required": false,
+      "description": "Select a lane from the project declaration for this run."
+    },
+    {
+      "token": "against <base>",
+      "required": false,
+      "description": "Branch or ref to compare with. Omit it to use the configured base."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Retest the web app",
+      "command": "hatsu:kotoamatsukami on web against main",
+      "outcome": "Identify the unit, UI and integration suites that a change from main affects in the web lane. Run them and record the results.",
+      "sourceRef": "claude/skills/kotoamatsukami/SKILL.md#L101"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "byakugan",
+      "reason": "Coverage capture and touched-file measurement against the declared ladder."
+    }
+  ],
+  "limits": [
+    "Use the project’s declared suites. Coverage measurement happens separately."
+  ]
+}

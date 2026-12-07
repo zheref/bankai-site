@@ -85,7 +85,7 @@ describe('production build (SHOW_PRICING unset)', () => {
     expect(page).toContain('$2,500');
     expect(page).toContain('data-tbd="true"');
   });
-  it('keeps #skill-<name> anchors on the Hatsu guide, emits dedicated skill pages for batch 1, and renders no pendingSource entry anywhere (cards, pages, routes, nav, search, sitemap)', () => {
+  it('keeps #skill-<name> anchors on the Hatsu guide, emits dedicated skill pages for every pinned skill, and renders no pendingSource entry anywhere (cards, pages, routes, nav, search, sitemap)', () => {
     const guide = html('docs/hatsu-guide/index.html');
     const searchIndex = JSON.parse(html('search-index.json')) as { entries: Array<{ id: string; title: string; text: string; url: string; kind: string }> };
     const sitemaps = readdirSync(pub).filter((f) => /^sitemap.*\.xml$/.test(f)).map((f) => ({ name: f, body: html(f) }));
@@ -93,7 +93,7 @@ describe('production build (SHOW_PRICING unset)', () => {
     const htmlPages = walk(pub).filter((p) => p.endsWith('.html')).map((p) => ({ path: p, links: navAndFooterLinks(readFileSync(p, 'utf8')) }));
     expect(htmlPages.length).toBeGreaterThan(5);
 
-    const batch1 = ['en', 'direct', 'build', 'classify', 'cleanup', 'tenkai', 'getsuga', 'bakuryuha', 'okiro', 'kuchiyose'];
+    const published = Object.entries(names.skills).filter(([, entry]) => !hasPendingSourceKey(entry)).map(([name]) => name);
     for (const [name, entry] of Object.entries(names.skills)) {
       if (hasPendingSourceKey(entry)) {
         expect(isPendingSourceEntry(entry), `${name} valid pendingSource PR URL`).toBe(true);
@@ -126,7 +126,7 @@ describe('production build (SHOW_PRICING unset)', () => {
         }
       }
     }
-    for (const name of batch1) {
+    for (const name of published) {
       const page = html(`docs/hatsu-guide/skills/${name}/index.html`);
       expect(page).toContain(`data-skill-page="${name}"`);
       expect(page).toContain(`/docs/hatsu-guide/#skill-${name}`);

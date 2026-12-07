@@ -1,0 +1,29 @@
+{
+  "name": "jutaisho",
+  "whenToUse": "A completed turn or pending human decision deserves a notification at the appropriate level.",
+  "invocation": "hatsu:jutaisho [at <gate>]",
+  "arguments": [
+    {
+      "token": "at <gate>",
+      "required": false,
+      "description": "The decision point reached by this work."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Signal a decision",
+      "command": "hatsu:jutaisho at G2",
+      "outcome": "At the end of work that reached G2, use the notification level for that decision so the maintainer knows to return.",
+      "sourceRef": "claude/skills/jutaisho/SKILL.md#L25"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "rikugan",
+      "reason": "The final state of a just-completed workflow as one page. Read-only."
+    }
+  ],
+  "limits": [
+    "A turn with no work stays silent. A notification never supplies approval."
+  ]
+}

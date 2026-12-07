@@ -1,0 +1,39 @@
+{
+  "name": "kokusen",
+  "whenToUse": "A coherent change is ready for a local checkpoint and you want the required checks to run before staging.",
+  "invocation": "hatsu:kokusen [against <base>] [--type <type>] [--scope <scope>]",
+  "arguments": [
+    {
+      "token": "against <base>",
+      "required": false,
+      "description": "Branch or ref to compare with. Omit it to use the configured base."
+    },
+    {
+      "token": "--type <type>",
+      "required": false,
+      "description": "Select a conventional commit type such as fix, feat, docs or test."
+    },
+    {
+      "token": "--scope <scope>",
+      "required": false,
+      "description": "The component name to include in the commit subject."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Checkpoint a search fix",
+      "command": "hatsu:kokusen against main --type fix --scope search",
+      "outcome": "Check the changes relative to main, run the required checks and make a local fix commit scoped to search.",
+      "sourceRef": "claude/skills/kokusen/SKILL.md#L41"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "aka",
+      "reason": "Push, yours to call: lint, squash the unpushed commits, catch up, push."
+    }
+  ],
+  "limits": [
+    "A failing required check stops the commit. Publication is a separate step."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "kagutsuchi",
+  "whenToUse": "Testers need a build on a configured staging destination before the production decision.",
+  "invocation": "hatsu:kagutsuchi [<target>]",
+  "arguments": [
+    {
+      "token": "<target>",
+      "required": false,
+      "description": "A destination or launch target declared for this project."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Send a build to staging",
+      "command": "hatsu:kagutsuchi staging",
+      "outcome": "Resolve the declared staging destination and run its non-production delivery command.",
+      "sourceRef": "claude/skills/kagutsuchi/SKILL.md#L29"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "mugetsu",
+      "reason": "Publish one release to one production destination, on your own go only."
+    }
+  ],
+  "limits": [
+    "Production destinations require a separate publication decision."
+  ]
+}

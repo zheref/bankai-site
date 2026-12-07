@@ -1,0 +1,29 @@
+{
+  "name": "kage-bunshin",
+  "whenToUse": "You have an exact list of issue URLs and want those issues delivered in sequence or with bounded parallel work.",
+  "invocation": "hatsu:kage-bunshin <url> [<url> ...] --sequential | --parallel [--cap <n>]",
+  "arguments": [
+    {
+      "token": "<url> [<url> ...] --sequential | --parallel [--cap <n>]",
+      "required": true,
+      "description": "One or more GitHub issue URLs. Use --sequential for the listed order or --parallel with an optional --cap for concurrent work."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Deliver only the chosen issue",
+      "command": "hatsu:kage-bunshin https://github.com/example/app/issues/42 --sequential",
+      "outcome": "Work through issue 42 in the example repository without adding other issues from the backlog.",
+      "sourceRef": "claude/skills/kage-bunshin/SKILL.md#L27"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "build",
+      "reason": "One issue to a delivery PR standing at its human gate."
+    }
+  ],
+  "limits": [
+    "Supply issue URLs and select sequential or parallel execution. A parallel run can take an explicit cap."
+  ]
+}

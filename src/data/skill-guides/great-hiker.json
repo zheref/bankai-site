@@ -1,0 +1,34 @@
+{
+  "name": "great-hiker",
+  "whenToUse": "A governing rule or the checks that enforce it need to change together.",
+  "invocation": "hatsu:great-hiker <request> [--effort <level>]",
+  "arguments": [
+    {
+      "token": "<request>",
+      "required": true,
+      "description": "State the change you want and how you will recognize success."
+    },
+    {
+      "token": "--effort <level>",
+      "required": false,
+      "description": "Choose low, medium or high effort."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Clarify the governing text",
+      "command": "hatsu:great-hiker Clarify the release checklist --effort high",
+      "outcome": "Locate the release checklist, check related rules and prepare a consistent change to the source text and its supporting checks.",
+      "sourceRef": "claude/skills/great-hiker/SKILL.md#L17"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "book",
+      "reason": "Find a governing rule, choose a skill for a task or see how to use a skill without running it."
+    }
+  ],
+  "limits": [
+    "A bare invocation asks which work to do. The separate evolution sweep needs an explicit request."
+  ]
+}

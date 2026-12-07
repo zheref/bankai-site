@@ -1,0 +1,29 @@
+{
+  "name": "black-voice",
+  "whenToUse": "A feature has landed and you want evidence that a user can complete the original acceptance scenarios.",
+  "invocation": "hatsu:black-voice [<CODE>#<PR>]",
+  "arguments": [
+    {
+      "token": "<CODE>#<PR>",
+      "required": false,
+      "description": "Registered project code followed by the number of the pull request."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Verify a merged feature",
+      "command": "hatsu:black-voice HA#660",
+      "outcome": "Read the merged pull request and the issues it closed, then check the delivered behavior against the recorded acceptance criteria.",
+      "sourceRef": "claude/skills/black-voice/SKILL.md#L23"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "pr-state",
+      "reason": "One PR's readiness as the deterministic verdict, quoted conjunct by conjunct. Read-only."
+    }
+  ],
+  "limits": [
+    "This is post-merge validation. Use the readiness check for an open pull request."
+  ]
+}

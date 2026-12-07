@@ -1,0 +1,29 @@
+{
+  "name": "murasaki",
+  "whenToUse": "A published branch has fallen behind and you need to preserve its review history while catching up.",
+  "invocation": "hatsu:murasaki [from <base>]",
+  "arguments": [
+    {
+      "token": "from <base>",
+      "required": false,
+      "description": "Branch or ref to compare with. Omit it to use the configured base."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Refresh an open pull request",
+      "command": "hatsu:murasaki from main",
+      "outcome": "Merge main into the published branch and repeat the iteration checks. Identify changed source or tests before pushing again.",
+      "sourceRef": "claude/skills/murasaki/SKILL.md#L117"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "kotoamatsukami",
+      "reason": "The project-wide unit, UI and integration suites the change can affect."
+    }
+  ],
+  "limits": [
+    "Changes to source or tests require refreshed test and coverage evidence before publication."
+  ]
+}

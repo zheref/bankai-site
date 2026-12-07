@@ -194,7 +194,9 @@ export function SkillDetailFragment({
                   ) : null}
                 </div>
                 <p className="mt-3 text-sm">{ex.outcome}</p>
-                <p className="mt-1 font-mono text-xs text-muted">source: {ex.sourceRef}</p>
+                <p className="mt-1 font-mono text-xs text-muted">source: {sourceUrl ? (
+                  <a href={sourceUrl + (ex.sourceRef.match(/#L[1-9]\d*$/)?.[0] ?? '')} rel="noopener">{ex.sourceRef}</a>
+                ) : ex.sourceRef}</p>
               </div>
             ))}
           </div>

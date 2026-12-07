@@ -1,0 +1,39 @@
+{
+  "name": "izanagi",
+  "whenToUse": "Reaching a measurable result takes repeated changes and you can specify a maximum number of attempts.",
+  "invocation": "hatsu:izanagi <task> until <condition> up to <N>",
+  "arguments": [
+    {
+      "token": "<task>",
+      "required": true,
+      "description": "The action to repeat."
+    },
+    {
+      "token": "until <condition>",
+      "required": true,
+      "description": "An observable result that ends the loop."
+    },
+    {
+      "token": "up to <N>",
+      "required": true,
+      "description": "Maximum number of attempts."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Bound a repair loop",
+      "command": "hatsu:izanagi fix the failing test until the suite passes up to 3",
+      "outcome": "Try up to three rounds of fixing the failing test and checking the suite. Stop sooner when it passes.",
+      "sourceRef": "claude/skills/izanagi/SKILL.md#L34"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "izanami",
+      "reason": "Repeat a read-only task until a condition holds."
+    }
+  ],
+  "limits": [
+    "The action requires an explicit cap. A request to watch without making changes belongs to izanami."
+  ]
+}

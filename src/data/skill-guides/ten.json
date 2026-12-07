@@ -1,0 +1,29 @@
+{
+  "name": "ten",
+  "whenToUse": "You want to check which plugin and dependency versions will govern the next operation.",
+  "invocation": "hatsu:ten [<phase>]",
+  "arguments": [
+    {
+      "token": "<phase>",
+      "required": false,
+      "description": "The skill whose prerequisites should be checked."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Check prerequisites for a turn",
+      "command": "hatsu:ten ren",
+      "outcome": "Identify the active plugin and its Nen contract. Check the requirements for ren before editing a project.",
+      "sourceRef": "claude/skills/ten/SKILL.md#L3"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "breath",
+      "reason": "Once per effort: fetch, fast-forward the base, cut the branch, prove the checks on the fresh tip."
+    }
+  ],
+  "limits": [
+    "An incompatible dependency stops the phase until its version and configuration agree."
+  ]
+}

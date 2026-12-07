@@ -1,0 +1,29 @@
+{
+  "name": "senkei",
+  "whenToUse": "You need to understand the relationship between a product’s epics, ongoing integrations and open pull requests.",
+  "invocation": "hatsu:senkei <repo>",
+  "arguments": [
+    {
+      "token": "<repo>",
+      "required": true,
+      "description": "Registered repository to work on."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Map the product backlog",
+      "command": "hatsu:senkei APP",
+      "outcome": "For a registered consumer named APP, list its open epics, integration branches and pull requests and classify the work.",
+      "sourceRef": "claude/skills/senkei/SKILL.md#L33"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "backlog-state",
+      "reason": "The backlog as one gate-oriented table. Read-only."
+    }
+  ],
+  "limits": [
+    "Use a consumer repository. Missing declarations must be resolved before the inventory can be trusted."
+  ]
+}

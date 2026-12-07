@@ -1,0 +1,29 @@
+{
+  "name": "breath",
+  "whenToUse": "You are starting or resuming an effort and need to confirm that edits will stay in its own checkout.",
+  "invocation": "hatsu:breath [<descriptor>]",
+  "arguments": [
+    {
+      "token": "<descriptor>",
+      "required": false,
+      "description": "Short branch name for the effort. Omit it to derive one from the request."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Start an isolated fix",
+      "command": "hatsu:breath search-focus",
+      "outcome": "Bind the search-focus effort to its own checkout and verify the prerequisites before editing the search page.",
+      "sourceRef": "claude/skills/breath/SKILL.md#L29"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "ten",
+      "reason": "Verify and bind the pinned Nen on the host and place this surface's copy; the first step of every session."
+    }
+  ],
+  "limits": [
+    "Resuming an effort rechecks isolation without repeating the entire first-time warm-up."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "sharingan",
+  "whenToUse": "An open pull request needs changes, replies or further verification before its next human decision.",
+  "invocation": "hatsu:sharingan <CODE>#<PR> [to <gate>]",
+  "arguments": [
+    {
+      "token": "<CODE>#<PR>",
+      "required": false,
+      "description": "Registered project code followed by the number of the pull request."
+    },
+    {
+      "token": "to <gate>",
+      "required": false,
+      "description": "Request G2 or G4. The project rules are checked independently."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Resolve blockers on an open pull request",
+      "command": "hatsu:sharingan HA#661 to G4",
+      "outcome": "Check the derived gate for Hatsu pull request 661, address review findings and verify the remaining checks.",
+      "sourceRef": "claude/skills/sharingan/SKILL.md#L18"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "pr-state",
+      "reason": "One PR's readiness as the deterministic verdict, quoted conjunct by conjunct. Read-only."
+    }
+  ],
+  "limits": [
+    "The declared rules determine the gate. A typed gate cannot override them or authorize merging."
+  ]
+}

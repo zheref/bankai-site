@@ -53,7 +53,7 @@ describe('release content planning', () => {
     ]);
     expect(changedSkillGuides('hatsu', ['claude/skills/okiro/SKILL.md'], '')).toEqual([]);
     expect(changedSkillGuides('nen', ['claude/skills/okiro/SKILL.md'], '- Unrelated repo.')).toEqual([]);
-    expect(changedSkillGuides('hatsu', ['claude/skills/ren/SKILL.md'], '- No guide file yet.')).toEqual([]);
+    expect(changedSkillGuides('hatsu', ['claude/skills/not-yet-pinned/SKILL.md'], '- No guide file yet.')).toEqual([]);
   });
   it('does not spend authoring on machinery-only releases', () => {
     expect(changedPages('hatsu', ['scripts/internal.mts', '.claude-plugin/plugin.json'], '- Fix internal check.')).toEqual([]);

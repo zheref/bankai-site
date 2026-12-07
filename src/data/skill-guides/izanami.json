@@ -1,0 +1,34 @@
+{
+  "name": "izanami",
+  "whenToUse": "Another process is running and you want to observe a particular outcome without intervening.",
+  "invocation": "hatsu:izanami <task> until <condition>",
+  "arguments": [
+    {
+      "token": "<task>",
+      "required": true,
+      "description": "A read-only check to repeat."
+    },
+    {
+      "token": "until <condition>",
+      "required": true,
+      "description": "An observable result that ends the loop."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Watch a build",
+      "command": "hatsu:izanami check PR 42 until all checks finish",
+      "outcome": "Read the status of pull request 42 until the last job finishes. A failed check is still a completed check.",
+      "sourceRef": "claude/skills/izanami/SKILL.md#L31"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "izanagi",
+      "reason": "Repeat an acting task until a condition holds, under a mandatory cap."
+    }
+  ],
+  "limits": [
+    "Watching never retries a job or changes the branch."
+  ]
+}

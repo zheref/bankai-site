@@ -1,0 +1,34 @@
+{
+  "name": "ren",
+  "whenToUse": "You are starting ordinary development work and want a verified local result before deciding whether to share it.",
+  "invocation": "hatsu:ren <request> [--profile <profile>]",
+  "arguments": [
+    {
+      "token": "<request>",
+      "required": true,
+      "description": "State the change you want and how you will recognize success."
+    },
+    {
+      "token": "--profile <profile>",
+      "required": false,
+      "description": "Select fast, standard or thorough."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Fix a shortcut in isolation",
+      "command": "hatsu:ren Repair the search keyboard shortcut --profile standard",
+      "outcome": "Start a worktree for the shortcut fix, implement it, run the declared checks and commit locally.",
+      "sourceRef": "claude/skills/ren/SKILL.md#L42"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "aka",
+      "reason": "Push, yours to call: lint, squash the unpushed commits, catch up, push."
+    }
+  ],
+  "limits": [
+    "The default loop stops after local work. Sending the branch requires a separate instruction."
+  ]
+}
