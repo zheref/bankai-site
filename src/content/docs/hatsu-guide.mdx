@@ -14,7 +14,7 @@ Hatsu is the governance harness: a plugin of skills and agents for Claude Code, 
 
 [Hatsu v1.0.3](https://github.com/zheref/hatsu/releases/tag/v1.0.3) moves to Nen 1.x and public `/v1` identifiers. Follow the [upgrade steps](../getting-started/#hatsu-1x-upgrade-note) before refreshing a 0.x consumer.
 
-Try `hatsu:book HR-122` to look up a rule or `hatsu:book izanami` to see how a skill works. Both are read-only. The [goal guide](https://github.com/zheref/hatsu/blob/v1.0.3/docs/using/goals.md) shows how to record a fixed scope and check it with Nen. You can also [read the changelog](../changelog/#hatsu).
+Try `hatsu:book HR-122` to look up a rule or `hatsu:book izanami` to see how a skill works. Both are read-only. The [goal guide](https://github.com/zheref/hatsu/blob/2b6901ab764e08aaab697a81b9461ad692ff9d25/docs/using/goals.md) shows how to record a fixed scope and check it with Nen. The [site changelog](../changelog/#hatsu) includes all 10 bullet lines for v1.0.3. Read the [full release section](https://github.com/zheref/hatsu/blob/2b6901ab764e08aaab697a81b9461ad692ff9d25/CHANGELOG.md) for the surrounding explanations.
 
 ## v0.188.8 notes
 
@@ -36,7 +36,7 @@ Seven skills decide their bare invocation before calling `nen parse`: `ao`, `bya
 - Bare `hatsu:great-hiker` now asks which work you want; it previously started the evolution duty.
 - The other five keep their existing bare-call behaviour without passing an empty line to the parser.
 
-Hatsu v0.188.8 used Nen v0.31.0. The 1.x parser rejects an empty line.
+Hatsu v0.188.8 used Nen v0.31.0. In [Nen v1.0.0](https://github.com/zheref/nen/releases/tag/v1.0.0), passing an empty `--line` to a grammar that starts with a required literal exits 2.
 
 ### Preview and delivery records
 
