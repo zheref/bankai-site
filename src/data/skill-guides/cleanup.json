@@ -1,0 +1,49 @@
+{
+  "name": "cleanup",
+  "whenToUse": "Use cleanup after every PR in a sitting has merged and you have declared the sitting satisfied (or whenever you invoke hatsu:cleanup directly) to clear leftover worktrees, merged local branches, remote heads, transient reports, and stale caches. Shizuku inventories everything first, separates deterministic facts from proposed judgments and plan-only billed items, and removes only the rows you pick.",
+  "arguments": [
+    {
+      "token": "for <scope>",
+      "required": false,
+      "description": "Narrow or widen the inventory: omit (or pass bare for) for this sitting plus prior leftovers; pass for <CODE>#<N> or for <branch> for a single effort; pass for all for every leftover."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Inventory and clean up this sitting plus prior leftovers",
+      "command": "hatsu:cleanup",
+      "outcome": "Shizuku runs Pass 1 (inventory), classifies rows through cleanup_plan_guard.mts into Deterministic (D1…), Proposed (P1…), and Named plan-only (N1…), asks one picker (A deterministic · B deterministic + ticked proposed · C none), executes only picked rows with pre-delete re-checks, and reports bytes freed.",
+      "sourceRef": "claude/skills/cleanup/SKILL.md#L19"
+    },
+    {
+      "title": "Scope cleanup to one effort or every leftover",
+      "command": "hatsu:cleanup for <CODE>#<N>\nhatsu:cleanup for all",
+      "outcome": "Writes the cleanup marker under <core>/.nen/cleanup/<CODE>-<N>.json or <core>/.nen/cleanup/all.json, presents only matching rows in the picker, and remembers unpicked rows in declined.jsonl.",
+      "sourceRef": "claude/skills/cleanup/SKILL.md#L19"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "en",
+      "reason": "Once en's PR merges and you declare the sitting satisfied, the caller offers cleanup in the wrap-up picker."
+    },
+    {
+      "name": "third-hand",
+      "reason": "Optional companion offered beside cleanup in the wrap-up picker to harvest process friction."
+    },
+    {
+      "name": "build",
+      "reason": "Offers cleanup at Phase 6 once the delivered PR is merged and the sitting is satisfied."
+    },
+    {
+      "name": "amenotejikara",
+      "reason": "Lists and swaps worktrees into core during development; cleanup removes them once merged."
+    }
+  ],
+  "limits": [
+    "Never deletes anything before your picker answer, and never deletes the trunk branch, an open PR's branch/base, or core's .nen/ ledgers.",
+    "Never discards an uninspected or dirty tree deterministically; dirty worktrees and unknown owners are always proposed.",
+    "Billed resources (runners, releases, Actions caches/artifacts) are plan-only (named) and never deleted by cleanup.",
+    "The saved cleanup plan uses hatsu.cleanup.plan/v1. Confirm the chosen rows before applying it."
+  ]
+}

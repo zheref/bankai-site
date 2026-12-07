@@ -58,6 +58,12 @@ Internal codenames inside repository prose are replaced by the configured Cloud 
 | GitHub Sponsors URL | the build prompt (`https://github.com/sponsors/zheref`) |
 | Disclaimer, full and short | the build prompt, the Build spec and the asset README (identical wording) |
 
+### Pending sources
+
+The Hatsu v1.0.3 roster includes book. It renders as a published skill and carries no pending marker. All ten first-batch guides were checked against their pinned SKILL.md files. Seven parser calls were replayed with Nen v1.0.0, including the nested izanagi call from the en guide. Their line references use the collected Hatsu commit.
+
+A names.json pendingSource value is the URL of one specific zheref/hatsu pull request; the marked entry must be absent from the pinned source and must not render anywhere (pages, cards, nav, search, sitemap); when the pin later contains the skill the marker is removed in that repin PR; if that upstream PR closes unmerged or the skill ships under another name, drop the entry in the next bankai-site PR.
+
 ### Nen v0.31.0 copy verification — 2026-11-25
 
 These citations cover the new release notes only; the 2026-11-04 verification table above remains a historical record.
@@ -120,7 +126,7 @@ A fresh read-only proof job reconstructs and validates the content bundle using 
 unit tests and the build suite. The dependency-free landing job validates again, commits pins and authored
 content separately, and updates the existing proposal branch. Only `src/data/names.json` and existing
 `src/content/docs/*.mdx` pages are admitted; traversal, symlinks, binaries, executable files, oversized
-bundles and missing names/dispositions are refused. Only the maintainer merges; the normal quality and
+bundles and missing names/dispositions are refused. Curated `src/data/skill-guides/*.json` files impacted by a `SKILL.md` release change are recorded in `content-plan.json` under `skillGuides` for manual review; automated workflow authoring does not mutate them. Only the maintainer merges; the normal quality and
 Nen lanes still run on the proposal branch. Both proof and landing read the original detect/author
 artifacts in separate directories; the build runner forwards no publication bytes. Authored pages are
 restricted to inert prose: metadata, static component lines and link-bearing lines stay byte-identical.
@@ -138,3 +144,7 @@ still owed. No model credential is needed on the pin-only path.
 The reference links to the Hatsu roster, workflow and process rulebooks under `docs/` at the collected Hatsu commit. The handbooks and Hatsu source pins move independently.
 
 The reference page uses editorial labels for navigation, search, page descriptions and links. Stack labels and rule prefixes summarize the first family table in the pinned handbooks README and each stack’s architecture guide. The short descriptions of MIGRATION, PUBLIC-REDACTION and the handbook indexes summarize those files at the same commit. The three Hatsu link descriptions summarize the opening sections of its roster, workflow and process documents at the plugin commit. The full handbook text comes from the pinned Markdown files.
+
+## Hatsu 1.x · 2026-12-06
+
+The [published release](https://github.com/zheref/hatsu/releases/tag/v1.0.3) supplies the version, changelog and skill roster. Its [dependency declaration](https://github.com/zheref/hatsu/blob/2b6901ab764e08aaab697a81b9461ad692ff9d25/nen/contract.json) supplies the exact bootstrap build and minimum. The separately reviewed [upgrade guide](https://github.com/zheref/hatsu/blob/c6d91fdbb660b67c2aa0fb1ebd46b9187040c1b4/docs/UPGRADING-TO-1.md) documents migration, shared machines, compatibility and rollback. [Hatsu PR #660](https://github.com/zheref/hatsu/pull/660) merged that guide after v1.0.3 was published. Its merge commit is the authority for this hand-written advice. The v1.0.3 source tree has no copy of that file, so it is outside the collector’s reads. The build continues to use only the published release for software, versions and generated content.

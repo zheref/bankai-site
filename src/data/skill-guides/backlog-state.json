@@ -1,0 +1,34 @@
+{
+  "name": "backlog-state",
+  "whenToUse": "You want a quick answer to which issues have active pull requests and which still need a decision.",
+  "invocation": "hatsu:backlog-state <repo>[@<selector>]",
+  "arguments": [
+    {
+      "token": "<repo>",
+      "required": true,
+      "description": "Registered repository. For a status report, use context for the current discussion or all for the full list."
+    },
+    {
+      "token": "@<selector>",
+      "required": false,
+      "description": "Filter by gate, severity or label."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Check what needs a decision",
+      "command": "hatsu:backlog-state context",
+      "outcome": "Build a table for the issues and pull requests named in this conversation and show who can move each one forward.",
+      "sourceRef": "claude/skills/backlog-state/SKILL.md#L38"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "backlog-board",
+      "reason": "The same sweep as a rendered board page. Read-only."
+    }
+  ],
+  "limits": [
+    "The report reads the queue without acting on the listed items."
+  ]
+}

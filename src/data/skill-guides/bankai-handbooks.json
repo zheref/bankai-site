@@ -1,0 +1,23 @@
+{
+  "name": "bankai-handbooks",
+  "whenToUse": "You are reviewing a change and need to cite the governing handbook for this repository’s stack.",
+  "invocation": "hatsu:bankai-handbooks",
+  "arguments": [],
+  "examples": [
+    {
+      "title": "Find the right rules for a web change",
+      "command": "hatsu:bankai-handbooks",
+      "outcome": "Read the project scenario and resolve the common handbooks plus the matching stack handbook. For a React project, check the returned rule prefixes before citing a rule.",
+      "sourceRef": "claude/skills/bankai-handbooks/SKILL.md#L89"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "bankai-quality",
+      "reason": "Which QA and performance tooling a repository's scenario uses."
+    }
+  ],
+  "limits": [
+    "A missing scenario must be resolved before a stack is selected. Read the pinned files before quoting a rule."
+  ]
+}

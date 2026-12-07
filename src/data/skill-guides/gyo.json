@@ -1,0 +1,29 @@
+{
+  "name": "gyo",
+  "whenToUse": "You want the repository’s configured lint result for the current edits or a particular project lane.",
+  "invocation": "hatsu:gyo [on <lane>]",
+  "arguments": [
+    {
+      "token": "on <lane>",
+      "required": false,
+      "description": "Select a lane from the project declaration for this run."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Lint the web lane",
+      "command": "hatsu:gyo on web",
+      "outcome": "Run the lint command declared for the web lane and read its diagnostics before committing.",
+      "sourceRef": "claude/skills/gyo/SKILL.md#L62"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "tsukuyomi",
+      "reason": "The focused tests for the behaviour this turn changed; never the full suite."
+    }
+  ],
+  "limits": [
+    "Lint does not substitute for running tests or measuring coverage."
+  ]
+}

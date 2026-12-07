@@ -1,0 +1,23 @@
+{
+  "name": "mukai",
+  "whenToUse": "Your branch is already on the remote and needs the full set of review and test evidence for a pull request.",
+  "invocation": "hatsu:mukai",
+  "arguments": [],
+  "examples": [
+    {
+      "title": "Prepare the pushed change for review",
+      "command": "hatsu:mukai",
+      "outcome": "Start from the published branch, refresh it, run review, impacted tests and coverage, then open the pull request with its evidence.",
+      "sourceRef": "claude/skills/mukai/SKILL.md#L44"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "en",
+      "reason": "One PR from open to verified Ready and your merge prompt, under an acting-cycle cap."
+    }
+  ],
+  "limits": [
+    "Opening the pull request does not authorize its merge. Check the proposed next step before continuing."
+  ]
+}

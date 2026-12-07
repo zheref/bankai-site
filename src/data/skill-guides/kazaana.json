@@ -1,0 +1,39 @@
+{
+  "name": "kazaana",
+  "whenToUse": "You want the current assistant to handle its portion of a repository’s queue across severity bands.",
+  "invocation": "hatsu:kazaana <repo> [on <line>] [--idle]",
+  "arguments": [
+    {
+      "token": "<repo>",
+      "required": true,
+      "description": "Registered repository to work on."
+    },
+    {
+      "token": "on <line>",
+      "required": false,
+      "description": "Limit work to the selected delivery line."
+    },
+    {
+      "token": "--idle",
+      "required": false,
+      "description": "Use the idle-work mode for this run."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Deliver the surface queue",
+      "command": "hatsu:kazaana HA",
+      "outcome": "Classify the Hatsu backlog and process the work assigned to this surface in severity order.",
+      "sourceRef": "claude/skills/kazaana/SKILL.md#L26"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "futon",
+      "reason": "One selector of the backlog to PRs, then the typed next step once every PR is merged."
+    }
+  ],
+  "limits": [
+    "Work assigned to a different surface stays with that surface."
+  ]
+}

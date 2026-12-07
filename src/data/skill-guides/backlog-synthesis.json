@@ -1,0 +1,34 @@
+{
+  "name": "backlog-synthesis",
+  "whenToUse": "Several reports appear to describe the same fault and you need a consolidation plan before closing any of them.",
+  "invocation": "hatsu:backlog-synthesis <severity> [<repo>]",
+  "arguments": [
+    {
+      "token": "<severity>",
+      "required": true,
+      "description": "Select critical, high, medium, low or all."
+    },
+    {
+      "token": "<repo>",
+      "required": false,
+      "description": "Registered repository. For a status report, use context for the current discussion or all for the full list."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Consolidate duplicate reports",
+      "command": "hatsu:backlog-synthesis high HA",
+      "outcome": "Compare high-severity Hatsu issues, group reports with a shared cause and propose which issue should hold the combined work.",
+      "sourceRef": "claude/skills/backlog-synthesis/SKILL.md#L40"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "backlog-state",
+      "reason": "The backlog as one gate-oriented table. Read-only."
+    }
+  ],
+  "limits": [
+    "Review the proposed groups before any issue is changed or closed."
+  ]
+}

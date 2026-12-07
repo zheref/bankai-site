@@ -19,7 +19,7 @@ describe('VersionsFragment', () => {
 
   it('explains the build-time data and links to the changelog', () => {
     render(<VersionsFragment />);
-    expect(screen.getByText('Read from the repositories at build time.')).toBeInTheDocument();
+    expect(screen.getByText('Hatsu and Nen work together on 1.x. These versions come from the repositories at build time.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Changelog' })).toHaveAttribute('href', '/docs/changelog/');
   });
 

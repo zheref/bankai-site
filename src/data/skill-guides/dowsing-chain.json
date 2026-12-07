@@ -1,0 +1,44 @@
+{
+  "name": "dowsing-chain",
+  "whenToUse": "Several applications implement the same product and you need a private specification grounded in their current code.",
+  "invocation": "hatsu:dowsing-chain <repos> [--family <name>] [--scope <slugs>] [--dry-run]",
+  "arguments": [
+    {
+      "token": "<repos>",
+      "required": true,
+      "description": "Comma-separated codes for the sibling repositories to inspect."
+    },
+    {
+      "token": "--family <name>",
+      "required": false,
+      "description": "A short slug for the product family."
+    },
+    {
+      "token": "--scope <slugs>",
+      "required": false,
+      "description": "Comma-separated list of capabilities to capture."
+    },
+    {
+      "token": "--dry-run",
+      "required": false,
+      "description": "Show the proposed work without applying it."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Preview a family inventory",
+      "command": "hatsu:dowsing-chain APP,WEB --family sample --dry-run",
+      "outcome": "For registered sibling projects APP and WEB, preview the scope of a shared private specification before proposing changes.",
+      "sourceRef": "claude/skills/dowsing-chain/SKILL.md#L29"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "kamui",
+      "reason": "One issue or shipped PR written as the product family's spec, then port issues per sibling you pick."
+    }
+  ],
+  "limits": [
+    "The specification repository must already be private and registered. Never publish private member names in a public repository."
+  ]
+}

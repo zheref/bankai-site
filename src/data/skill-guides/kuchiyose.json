@@ -1,0 +1,63 @@
+{
+  "name": "kuchiyose",
+  "whenToUse": "Use kuchiyose to install a CI reviewers tier on an already-adopted Hatsu consumer repository as one version-controlled pull request, print the day-one maintainer ceremony (GitHub Apps, secrets, and required-checks ruleset), and verify whether each reviewer lane is live through nen pr ready. The repository must pass hatsu:tenkai diagnose before kuchiyose installs anything.",
+  "arguments": [
+    {
+      "token": "tier <tier>",
+      "required": false,
+      "description": "Name of the installable CI tier from the provider's pinned catalogue (for example tier reviewers). Must include the literal keyword tier; a bare tier word is refused and asked inline."
+    },
+    {
+      "token": "--repo <path>",
+      "required": false,
+      "description": "Path to the target consumer repository; defaults to the checkout the session is standing in."
+    },
+    {
+      "token": "--dry-run",
+      "required": false,
+      "description": "Reads the provider catalogue at the proved tag commit, collects rulings, renders into scratch, and prints the ceremony without writing to the target repository or GitHub."
+    },
+    {
+      "token": "verify [--repo <path>] [--pr <n>]",
+      "required": false,
+      "description": "Verifies live reviewer-lane evidence on PR #n (or the newest open PR) via nen pr ready --json, reporting posted, completed-without-review, no-run, or in-flight per lane."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Preview installing the reviewers CI tier without mutating the repository",
+      "command": "hatsu:kuchiyose tier reviewers --dry-run\nnen parse kuchiyose --grammar \"[tier <tier>] [--repo <path>] [--dry-run]\" --line=\"tier reviewers --dry-run\"",
+      "outcome": "Verifies tenkai_adopt.sh diagnose exits 0 on core, resolves the provider's pinned release tag commit, validates the tier catalogue, asks per-consumer rulings in one picker, renders into scratch, and prints the maintainer ceremony without editing the repo.",
+      "sourceRef": "claude/skills/kuchiyose/SKILL.md#L38"
+    },
+    {
+      "title": "Verify whether installed reviewer lanes are live on an open pull request",
+      "command": "hatsu:kuchiyose verify --pr <n>\n\"$hatsu_root/scripts/gh_token_env.sh\" nen pr ready <n> --gh-repo <slug> --gates <g> --json > <scratch>/ready.json",
+      "outcome": "Reads each lane's event-run state from nen pr ready --json (never from check-run colour alone) and reports whether each lane is live, waiting on App/secret ceremony steps, or missing a caller trigger.",
+      "sourceRef": "claude/skills/kuchiyose/SKILL.md#L38"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "tenkai",
+      "reason": "Must exit 0 on the consumer's core checkout before kuchiyose will install any CI tier."
+    },
+    {
+      "name": "mukai",
+      "reason": "Opens the consumer's CI-tier installation pull request through shibari at the declaration gate."
+    },
+    {
+      "name": "en",
+      "reason": "Drives the installation pull request to verified Ready at G2 (consumer) or G4 (canon)."
+    },
+    {
+      "name": "jusshin",
+      "reason": "Raises and verifies self-hosted GitHub Actions runners when a consumer uses private runner pools."
+    }
+  ],
+  "limits": [
+    "Never installs on an unadopted repository, at an unproved branch/tag, or without the provider's pinned catalogue.",
+    "Never creates a GitHub App, sets a secret or variable, runs claude setup-token, or applies a repository ruleset — those ceremony steps are printed for you to run in your own terminal.",
+    "Never opens the provider registry update PR before the consumer's install PR has merged, and never merges any PR itself."
+  ]
+}

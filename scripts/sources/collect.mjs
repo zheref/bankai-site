@@ -20,6 +20,8 @@ import {
 } from './lib.mjs';
 import { collectHandbooks } from './handbooks.mjs';
 
+import { parseSkillMarkdown, loadSkillGuides, buildSkillDoc, isValidSkillName, hasPendingSourceKey } from './skill-docs.mjs';
+
 const sources = readSources();
 const names = JSON.parse(readFileSync(resolve(siteRoot, 'src/data/names.json'), 'utf8'));
 const tokens = JSON.parse(readFileSync(resolve(siteRoot, 'src/brand/tokens.json'), 'utf8'));
@@ -50,6 +52,12 @@ const write = (file, data) => {
   writeFileSync(resolve(generatedDir, file), JSON.stringify(deepRedact(data, file, report, CLOUD_LABEL), null, 2) + '\n');
 };
 
+// ---------------------------------------------------------------- highlighted snippets (shiki, build time, no runtime JS)
+const highlighter = await createHighlighter({ themes: ['github-dark-default', 'github-light'], langs: ['bash', 'json', 'text'] });
+// tabindex on the <pre>: it is the scroll region, so keyboard users can reach it (axe scrollable-region-focusable).
+const focusablePre = { pre(node) { node.properties.tabindex = '0'; } };
+const hl = (code, lang = 'bash') => highlighter.codeToHtml(code, { lang, themes: { dark: 'github-dark-default', light: 'github-light' }, defaultColor: false, transformers: [focusablePre] });
+
 // ---------------------------------------------------------------- hatsu
 const hatsu = bind('hatsu');
 const plugin = JSON.parse(read(hatsu, '.claude-plugin/plugin.json'));
@@ -59,7 +67,10 @@ const workflow = JSON.parse(read(hatsu, 'nen/workflow.json'));
 
 const skillDirs = readdirSync(resolve(hatsu, 'claude/skills'), { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(resolve(hatsu, 'claude/skills', d.name, 'SKILL.md')))
-  .map((d) => d.name)
+  .map((d) => {
+    if (!isValidSkillName(d.name)) throw new Error(`hatsu: invalid skill directory name ${JSON.stringify(d.name)}`);
+    return d.name;
+  })
   .sort();
 const agentFiles = plugin.agents.map((p) => basename(p, '.md'));
 
@@ -91,17 +102,23 @@ for (const t of tables(wfSection)) {
   for (const r of t.rows) workflows.push({ workflow: strip(r[0]), start: r[1], prerequisites: r[2], runs: r[3] });
 }
 
+const skillGuides = loadSkillGuides(resolve(siteRoot, 'src/data/skill-guides'), skillDirs);
 const skills = skillDirs.map((name) => {
-  const fm = frontmatter(read(hatsu, `claude/skills/${name}/SKILL.md`));
+  const skillMd = read(hatsu, `claude/skills/${name}/SKILL.md`);
+  const fm = frontmatter(skillMd);
   const n = names.skills[name];
   const row = readmeRows[name];
-  const wf = workflows.filter((w) => new RegExp(`\`${name}\\b`).test(w.start));
+  const escaped = name.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+  const wf = workflows.filter((w) => new RegExp(`\`${escaped}\\b`).test(w.start));
+  const parsed = deepRedact(parseSkillMarkdown(skillMd, name, skillDirs), `hatsu.skill.${name}`, report, CLOUD_LABEL);
+  const guide = skillGuides[name] ? deepRedact(skillGuides[name], `skill-guides/${name}.json`, report, CLOUD_LABEL) : null;
   return {
     name, alias: n?.alias ?? null, aliasSource: n?.aliasSource ?? null, description: n?.description ?? null, gate: n?.gate ?? null,
     group: n?.group ?? row?.group ?? null, frontmatterDescription: fm.description ?? '',
     meaningHtml: row ? inlineHtml(row.meaning) : null, stepsHtml: row ? inlineHtml(row.steps) : null, calledByHtml: row ? inlineHtml(row.calledBy) : null,
     prerequisitesHtml: wf.map((w) => inlineHtml(w.prerequisites)), runsHtml: wf.map((w) => inlineHtml(w.runs)), workflowNames: wf.map((w) => w.workflow),
     inNamesMap: Boolean(n), inReadme: Boolean(row), path: `claude/skills/${name}/SKILL.md`,
+    hasPage: Boolean(guide), skillDoc: guide ? buildSkillDoc(parsed, guide, hl) : null,
   };
 });
 
@@ -159,6 +176,11 @@ const contractSummary = { file: 'nen/contract.json', keys: Object.keys(contract)
 
 const unmapped = [...skills.filter((x) => !x.inNamesMap).map((x) => `skill ${x.name}`), ...agents.filter((x) => !x.inNamesMap).map((x) => `agent ${x.name}`)];
 if (unmapped.length) throw new Error(`src/data/names.json lacks ${unmapped.join(', ')}: every skill and agent in the hatsu repository needs a code name, alias and description before the site builds.`);
+const stalePending = [
+  ...skills.filter((x) => hasPendingSourceKey(names.skills[x.name])).map((x) => `skill ${x.name}`),
+  ...agents.filter((x) => hasPendingSourceKey(names.agents[x.name])).map((x) => `agent ${x.name}`),
+];
+if (stalePending.length) throw new Error(`src/data/names.json still marks pinned ${stalePending.join(', ')} with pendingSource: remove the marker in this repin PR.`);
 write('hatsu.json', {
   version: plugin.version, name: plugin.name, displayName: plugin.displayName, description: plugin.description, repository: plugin.repository,
   skillCount: skills.length, agentCount: agents.length, commit: report.repos.hatsu.head, readAt: sources.readAt,
@@ -242,11 +264,7 @@ const changelogEntries = { hatsu: changelog(read(hatsu, 'CHANGELOG.md'), 'hatsu'
 for (const [name, entries] of Object.entries(changelogEntries)) nonEmpty(`${name} CHANGELOG release sections`, entries);
 write('changelog.json', { entries: [...changelogEntries.hatsu, ...changelogEntries.nen, ...changelogEntries.handbooks] });
 
-// ---------------------------------------------------------------- highlighted snippets (shiki, build time, no runtime JS)
-const highlighter = await createHighlighter({ themes: ['github-dark-default', 'github-light'], langs: ['bash', 'json', 'text'] });
-// tabindex on the <pre>: it is the scroll region, so keyboard users can reach it (axe scrollable-region-focusable).
-const focusablePre = { pre(node) { node.properties.tabindex = '0'; } };
-const hl = (code, lang = 'bash') => highlighter.codeToHtml(code, { lang, themes: { dark: 'github-dark-default', light: 'github-light' }, defaultColor: false, transformers: [focusablePre] });
+// ---------------------------------------------------------------- snippets
 const snippets = {};
 for (const s of quickstart) {
   snippets[`install-${s.id}`] = { lang: 'bash', code: s.setupBlocks[0]?.code ?? s.rows.install, html: hl(s.setupBlocks[0]?.code ?? s.rows.install), source: `hatsu:${s.guide} § 2 · Setup` };

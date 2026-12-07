@@ -1,0 +1,29 @@
+{
+  "name": "mugetsu",
+  "whenToUse": "The release and production destination have been approved and you are ready to publish.",
+  "invocation": "hatsu:mugetsu [<target>]",
+  "arguments": [
+    {
+      "token": "<target>",
+      "required": false,
+      "description": "A destination or launch target declared for this project."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Publish an approved release",
+      "command": "hatsu:mugetsu production",
+      "outcome": "For a project with a destination named production, verify the release candidate and follow the declared publication steps for that destination.",
+      "sourceRef": "claude/skills/mugetsu/SKILL.md#L107"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "kagutsuchi",
+      "reason": "A build to a declared non-production destination, behind a freshness gate."
+    }
+  ],
+  "limits": [
+    "Only run after explicit approval for the release and destination. A staging upload belongs to kagutsuchi."
+  ]
+}

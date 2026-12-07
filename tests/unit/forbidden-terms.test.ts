@@ -12,8 +12,9 @@ describe('internal codenames never reach the site', () => {
       expect(text.match(forbiddenPattern), f).toBeNull();
     }
   });
-  it('are absent from the copy, the names map, the brand data and the docs sources', () => {
-    const files = ['src/i18n/en.json', 'src/data/names.json', 'src/brand/tokens.json', 'src/brand/positioning.md', 'site.config.ts', ...readdirSync(resolve(root, 'src/content/docs')).map((f) => `src/content/docs/${f}`)];
+  it('are absent from the copy, the names map, the brand data, the skill guides and the docs sources', () => {
+    const skillGuides = readdirSync(resolve(root, 'src/data/skill-guides')).filter((f) => f.endsWith('.json')).map((f) => `src/data/skill-guides/${f}`);
+    const files = ['src/i18n/en.json', 'src/data/names.json', 'src/brand/tokens.json', 'src/brand/positioning.md', 'site.config.ts', ...skillGuides, ...readdirSync(resolve(root, 'src/content/docs')).map((f) => `src/content/docs/${f}`)];
     for (const f of files) expect(readFileSync(resolve(root, f), 'utf8').match(forbiddenPattern), f).toBeNull();
     expect(JSON.stringify(en).match(forbiddenPattern)).toBeNull();
   });

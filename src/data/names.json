@@ -1,5 +1,5 @@
 {
-  "$comment": "The one names map: every Hatsu skill and agent with its code name (as the repository spells it), a plain alias and a one-line description. Aliases marked aliasSource 'D4' come from the Naming section D4 of the Craft build-prompt document (2026-11-04); 'derived' aliases are the site's plain-English reading of the hatsu README's Meaning column and are flagged for review. Code names stay as the OSS spells them (Sergio's call); the shibari → musubi rename is PROPOSED only. A build-time test fails when a skill or agent in the hatsu repository is missing here. Descriptions are the site's own one-liners; the repository's frontmatter is rendered beside them on the docs pages.",
+  "$comment": "The one names map: every Hatsu skill and agent with its code name (as the repository spells it), a plain alias and a one-line description. Aliases marked aliasSource 'D4' come from the Naming section D4 of the Craft build-prompt document (2026-11-04); 'derived' aliases are the site's plain-English reading of the hatsu README's Meaning column and are flagged for review. Code names stay as the OSS spells them (Sergio's call); the shibari → musubi rename is PROPOSED only. A build-time test fails when a skill or agent in the hatsu repository is missing here. Descriptions are the site's own one-liners; the repository's frontmatter is rendered beside them on the docs pages. See docs/SOURCES.md#pending-sources for the pendingSource policy.",
   "proposedRenames": [
     {
       "from": "shibari",
@@ -578,8 +578,16 @@
     "senkaimon": {
       "alias": "Review PRs on a device",
       "aliasSource": "derived",
+      "group": "backlog",
       "description": "Try open pull requests on a declared device, one at a time, before the maintainer chooses merge or revision.",
       "gate": "G2"
+    },
+    "book": {
+      "alias": "Find a rule or skill",
+      "aliasSource": "derived",
+      "group": "backlog",
+      "description": "Find a governing rule, choose a skill for a task or see how to use a skill without running it.",
+      "gate": "none"
     }
   },
   "plainWordSkills": [
@@ -592,7 +600,8 @@
     "limbo",
     "en",
     "ten",
-    "ao"
+    "ao",
+    "book"
   ],
   "$plainWordSkills": "Code names that are also ordinary English words; the commercial-page check skips them because they occur in plain prose (and 'en' is the html lang attribute)."
 }

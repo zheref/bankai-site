@@ -1,0 +1,29 @@
+{
+  "name": "pr-state",
+  "whenToUse": "You want to understand a pull request’s status before deciding whether to intervene.",
+  "invocation": "hatsu:pr-state <CODE>#<N>",
+  "arguments": [
+    {
+      "token": "<CODE>#<N>",
+      "required": true,
+      "description": "Registered project code followed by the number of the pull request."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Inspect one open pull request",
+      "command": "hatsu:pr-state HA#661",
+      "outcome": "Read the readiness verdict for Hatsu pull request 661 and identify the checks or decisions still outstanding.",
+      "sourceRef": "claude/skills/pr-state/SKILL.md#L48"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "sharingan",
+      "reason": "Drive one PR to readiness at its gate and stop there; never merges, never votes."
+    }
+  ],
+  "limits": [
+    "This inspection never edits the branch, posts a review or merges."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "backlog-loop",
+  "whenToUse": "You have authority to work the entire actionable backlog and want to prioritize the most severe issues.",
+  "invocation": "hatsu:backlog-loop <repo_code>",
+  "arguments": [
+    {
+      "token": "<repo_code>",
+      "required": true,
+      "description": "Use the repository code registered in nen/repos.json."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Work through a repository queue",
+      "command": "hatsu:backlog-loop HA",
+      "outcome": "Start with actionable Hatsu issues of the highest severity and bring each resulting pull request to its approval step.",
+      "sourceRef": "claude/skills/backlog-loop/SKILL.md#L28"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "backlog-state",
+      "reason": "The backlog as one gate-oriented table. Read-only."
+    }
+  ],
+  "limits": [
+    "An empty queue of actionable issues can still contain work waiting for a decision."
+  ]
+}

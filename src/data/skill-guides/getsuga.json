@@ -1,0 +1,60 @@
+{
+  "name": "getsuga",
+  "whenToUse": "Use getsuga when delivery work has landed on the trunk and you are ready to cut a release tag end to end. It checks all release preconditions through nen release preflight, builds the release unit via susanoo, folds changelog collation into one release-proposal PR (merged autonomously inside § 3a's five bounded gates when release.proposalMerge is self, otherwise handed to you), cuts the post-merge tag at the pinned commit, and runs the CON-22 consumer repin fan-out.",
+  "arguments": [
+    {
+      "token": "<hash | branch-name | main | last-commit | checkout>",
+      "required": false,
+      "description": "Optional cut point override. When omitted, defaults to re-fetched origin/<branch.base> from nen/workflow.json (plain main when undeclared). An off-main target is driven to main first; a dirty checkout is refused and handed to hatsu:tensho."
+    },
+    {
+      "token": "<vX.Y.Z | X.Y.Z>",
+      "required": false,
+      "description": "A version-shaped token (normalized with a leading v) names the tag to cut while keeping the default trunk cut point. Refused if the tag already exists or disagrees with the manifest and changelog version."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Cut a release tag from the configured trunk default",
+      "command": "hatsu:getsuga\nnen release resolve-target --repo <path to the checkout> --token main --trunk <branch.base>",
+      "output": "cut point: origin/main (configuration default: nen/workflow.json branch.base = main)",
+      "outcome": "Resolves the re-fetched trunk tip, runs nen release preflight (checking RELEASE_HOLD, open criticals, live chores, changelog fragments, and tag availability), opens and drives the folded release-proposal PR through en, merges it within § 3a's bounds, cuts the post-merge tag, and runs CON-22 fan-out.",
+      "sourceRef": "claude/skills/getsuga/SKILL.md#L102"
+    },
+    {
+      "title": "Cut a specific version tag explicitly",
+      "command": "hatsu:getsuga 0.47.0",
+      "output": "tag: v0.47.0 (from the token) · cut point: origin/main (configuration default: nen/workflow.json branch.base = main)",
+      "outcome": "Normalizes 0.47.0 to v0.47.0, verifies refs/tags/v0.47.0 does not already exist, confirms the manifest and top CHANGELOG.md section agree with v0.47.0, and proceeds with the release workflow.",
+      "sourceRef": "claude/skills/getsuga/SKILL.md#L102"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "susanoo",
+      "reason": "Builds the lane's declared archive locally as the release unit inside getsuga."
+    },
+    {
+      "name": "en",
+      "reason": "Drives getsuga's release-proposal PR to verified Ready and hands the quoted verdict back for § 3a's bounded merge."
+    },
+    {
+      "name": "mugetsu",
+      "reason": "Publishes a cut release to a production destination at G3 on your typed go; getsuga never publishes."
+    },
+    {
+      "name": "kagutsuchi",
+      "reason": "Sends a build to a non-production destination after tagging or from trunk."
+    },
+    {
+      "name": "futon",
+      "reason": "Can chain getsuga via then tag or then tag+fanout once every PR in a backlog band merges."
+    }
+  ],
+  "limits": [
+    "Never publishes a release to production (that is mugetsu at G3) and never uploads to non-production (kagutsuchi).",
+    "Merges only its own release-proposal PR inside § 3a's five bounded gates via nen pr merge --release-unit, never a delivery PR.",
+    "Never tags a commit unreachable from origin/<branch.base> and never re-cuts an existing tag.",
+    "With Nen 1.x, use Git 2.45 or later and a full clone. The cut requires --previous-tag in both release and marker modes. The configured trunk must be the remote default branch."
+  ]
+}

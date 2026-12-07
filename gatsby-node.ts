@@ -15,8 +15,11 @@ export const createSchemaCustomization: GatsbyNode['createSchemaCustomization'] 
 
 export const createPages: GatsbyNode['createPages'] = async ({ graphql, actions, reporter }) => {
   const { createPage } = actions;
-  const result = await graphql<{ allMdx: { nodes: DocNode[] } }>(`
-    query DocPages { allMdx(sort: { frontmatter: { order: ASC } }) { nodes { id frontmatter { slug title description order section data } internal { contentFilePath } excerpt(pruneLength: 240) } } }
+  const result = await graphql<{ allMdx: { nodes: DocNode[] }; allHatsuSkill: { nodes: Array<{ name: string; hasPage: boolean | null }> } }>(`
+    query DocPages {
+      allMdx(sort: { frontmatter: { order: ASC } }) { nodes { id frontmatter { slug title description order section data } internal { contentFilePath } excerpt(pruneLength: 240) } }
+      allHatsuSkill(filter: { hasPage: { eq: true } }, sort: { order: ASC }) { nodes { name hasPage } }
+    }
   `);
   if (result.errors || !result.data) { reporter.panicOnBuild('docs query failed', result.errors); return; }
   const template = path.resolve('src/templates/DocPage.tsx');
@@ -53,6 +56,15 @@ export const createPages: GatsbyNode['createPages'] = async ({ graphql, actions,
     });
   }
   reporter.info(`handbooks reference: created index + ${hbResult.data.allHandbookDoc.nodes.length} generated page(s)`);
+
+  const skillTemplate = path.resolve('src/templates/SkillPage.tsx');
+  for (const skill of result.data.allHatsuSkill.nodes) {
+    createPage({
+      path: `/docs/hatsu-guide/skills/${skill.name}/`,
+      component: skillTemplate,
+      context: { name: skill.name },
+    });
+  }
   // The pricing page exists only when SHOW_PRICING=true (local and preview builds); production never creates it.
   if (siteConfig.pricing.enabled) {
     createPage({ path: siteConfig.pricing.path, component: path.resolve('src/templates/PricingPage.tsx'), context: {} });
@@ -66,14 +78,14 @@ export const createPages: GatsbyNode['createPages'] = async ({ graphql, actions,
 export const onPostBuild: GatsbyNode['onPostBuild'] = async ({ graphql, reporter }) => {
   const result = await graphql<{
     allMdx: { nodes: DocNode[] };
-    allHatsuSkill: { nodes: Array<{ name: string; alias: string | null; description: string | null }> };
+    allHatsuSkill: { nodes: Array<{ name: string; alias: string | null; description: string | null; hasPage: boolean | null }> };
     allHatsuAgent: { nodes: Array<{ name: string; alias: string | null; description: string | null }> };
     allNenVerb: { nodes: Array<{ verb: string; purposeHtml: string | null }> };
     allHandbookDoc: { nodes: Array<{ slug: string; path: string; title: string; sectionLabel: string; excerpt: string | null }> };
   }>(`
     query SearchIndex {
       allMdx { nodes { id frontmatter { slug title description } internal { contentFilePath } excerpt(pruneLength: 400) } }
-      allHatsuSkill { nodes { name alias description } }
+      allHatsuSkill { nodes { name alias description hasPage } }
       allHatsuAgent { nodes { name alias description } }
       allNenVerb { nodes { verb purposeHtml } }
       allHandbookDoc(sort: { order: ASC }) { nodes { slug path title sectionLabel excerpt } }
@@ -83,7 +95,7 @@ export const onPostBuild: GatsbyNode['onPostBuild'] = async ({ graphql, reporter
   const strip = (s: string | null | undefined) => (s ?? '').replace(/<[^>]+>/g, '');
   const entries = [
     ...result.data.allMdx.nodes.map((n) => ({ id: `doc:${n.frontmatter.slug}`, title: n.frontmatter.title, text: `${n.frontmatter.description ?? ''} ${n.excerpt}`, url: `/docs/${n.frontmatter.slug}/`.replace('/docs/index/', '/docs/'), kind: 'page' })),
-    ...result.data.allHatsuSkill.nodes.map((n) => ({ id: `skill:${n.name}`, title: `${n.name} · ${n.alias ?? ''}`, text: strip(n.description), url: `/docs/hatsu-guide/#skill-${n.name}`, kind: 'skill' })),
+    ...result.data.allHatsuSkill.nodes.map((n) => ({ id: `skill:${n.name}`, title: `${n.name} · ${n.alias ?? ''}`, text: strip(n.description), url: n.hasPage ? `/docs/hatsu-guide/skills/${n.name}/` : `/docs/hatsu-guide/#skill-${n.name}`, kind: 'skill' })),
     ...result.data.allHatsuAgent.nodes.map((n) => ({ id: `agent:${n.name}`, title: `${n.name} · ${n.alias ?? ''}`, text: strip(n.description), url: `/docs/hatsu-guide/#agent-${n.name}`, kind: 'agent' })),
     ...result.data.allNenVerb.nodes.map((n) => ({ id: `verb:${n.verb}`, title: n.verb, text: strip(n.purposeHtml), url: `/docs/nen-reference/#verb-${n.verb.replace(/\s+/g, '-')}`, kind: 'verb' })),
     { id: 'doc:handbooks/reference', title: 'Handbooks reference', text: 'Hatsu rulebooks, handbook families, per-stack rule indexes, stack matrix, port rulings, MIGRATION and PUBLIC-REDACTION.', url: '/docs/handbooks/reference/', kind: 'page' },
