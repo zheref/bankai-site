@@ -10,6 +10,11 @@ const pinnedAgents = (JSON.parse(readFileSync('.sources/hatsu/.claude-plugin/plu
 const pinnedSkills = readdirSync('.sources/hatsu/claude/skills', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 
 describe('names.json covers the hatsu repository', () => {
+  it('includes book and the full roster shipped with Hatsu 1.x', () => {
+    expect(hatsu.skills).toContainEqual(expect.objectContaining({ name: 'book', inNamesMap: true }));
+    expect(hatsu.skillCount).toBe(pinnedSkills.length);
+    expect(hatsu.skillCount).toBeGreaterThanOrEqual(63);
+  });
   it('lists every skill directory the repository ships (the collector refuses a build with one missing; this test checks CI)', () => {
     const missing = hatsu.skills.filter((s) => !(s.name in names.skills)).map((s) => s.name);
     expect(missing).toEqual([]);
