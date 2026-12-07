@@ -59,7 +59,7 @@ Internal codenames inside repository prose are replaced by the configured Cloud 
 
 ### Pending sources
 
-The Hatsu v1.0.3 roster includes book. It renders as a published skill and carries no pending marker. The ten guides in the first batch were checked against the pinned SKILL.md files and the Nen v1.0.0 parser. Their line references use the collected Hatsu commit.
+The Hatsu v1.0.3 roster includes book. It renders as a published skill and carries no pending marker. All ten first-batch guides were checked against their pinned SKILL.md files. Seven parser calls were replayed with Nen v1.0.0, including the nested izanagi call from the en guide. Their line references use the collected Hatsu commit.
 
 A names.json pendingSource value is the URL of one specific zheref/hatsu pull request; the marked entry must be absent from the pinned source and must not render anywhere (pages, cards, nav, search, sitemap); when the pin later contains the skill the marker is removed in that repin PR; if that upstream PR closes unmerged or the skill ships under another name, drop the entry in the next bankai-site PR.
 

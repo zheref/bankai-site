@@ -25,6 +25,19 @@ describe('docs data components', () => {
     expect(aka?.querySelector('a')).toHaveAttribute('href', expect.stringContaining('claude/skills/aka/SKILL.md'));
     expect(container.querySelector('[data-skill="shibari"]')).toHaveTextContent('Proposed: musubi');
   });
+  it('keeps the skill source accessible when a release omits optional workflow metadata', () => {
+    const skill = {
+      name: 'book', group: 'backlog', alias: 'Find a rule or skill', path: 'claude/skills/book/SKILL.md',
+      description: 'Look up a rule', frontmatterDescription: 'Read-only lookup',
+      gate: null, meaningHtml: null, stepsHtml: null, prerequisitesHtml: null, calledByHtml: null,
+    };
+    const fixture = { ...data, allHatsuSkill: { nodes: [skill] } };
+    const { container } = render(<DocsDataContext.Provider value={fixture as unknown as DocsData}><SkillCatalogue /></DocsDataContext.Provider>);
+    expect(container.querySelectorAll('[data-skill]')).toHaveLength(1);
+    expect(container.querySelector('#group-session')).toBeNull();
+    expect(container.querySelector('#skill-book dt')).toBeNull();
+    expect(screen.getByRole('link', { name: skill.path })).toHaveAttribute('href', expect.stringContaining(skill.path));
+  });
   // Counts are read against the collected data, never typed: a release that adds an agent or a mode must not
   // fail the release-driven refresh (.github/workflows/sources-refresh.yml) on a stale literal.
   it('renders the lead agent with every mode and every other agent with aliases', () => {
