@@ -78,6 +78,11 @@ test.describe('docs', () => {
     await expect(aka).toContainText('push');
     await expect(page.locator('[data-agent="nobunaga"]')).toContainText('Code Reviewer');
     await axeCheck(page, 'hatsu guide');
+    await page.getByTestId('skill-page-link-en').click();
+    await expect(page).toHaveURL(/\/docs\/hatsu-guide\/skills\/en\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('en');
+    await expect(page.getByTestId('back-to-guide-top')).toHaveAttribute('href', '/docs/hatsu-guide/#skill-en');
+    await axeCheck(page, 'skill page en');
   });
   test('services page renders its h1 and passes axe', async ({ page }) => {
     await page.goto('/services/');

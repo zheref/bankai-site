@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /** Read-only release/content impact plan. Upstream text is evidence, never executable instructions. */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, appendFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, appendFileSync, readdirSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { siteRoot, frontmatter, read } from './lib.mjs';
+import { hasPendingSourceKey, isPendingSourceEntry } from './skill-docs.mjs';
 
 // The handwritten claims' upstream dependencies. Generated-only pages need no author.
 export const dependencies = {
@@ -27,14 +28,24 @@ export function missingNames(names, skills, agents) {
 export function planNames(names, skills, agents) {
   const roster = { skills: skills.map(({ name }) => name).sort(), agents: agents.map(({ name }) => name).sort() };
   const missing = missingNames(names, skills, agents);
-  const removed = Object.entries(roster).flatMap(([kind, live]) => Object.keys(names[kind] ?? {}).filter((name) => !live.includes(name)).map((name) => ({ kind, name })));
+  const removed = Object.entries(roster).flatMap(([kind, live]) => Object.entries(names[kind] ?? {}).filter(([name, entry]) => !live.includes(name) && !isPendingSourceEntry(entry)).map(([name]) => ({ kind, name })));
+  const stalePending = Object.entries(roster).flatMap(([kind, live]) => live.filter((name) => hasPendingSourceKey(names[kind]?.[name])).map((name) => ({ kind, name })));
   const characterNamesChanged = JSON.stringify([...(names.characterNames ?? [])].sort()) !== JSON.stringify(roster.agents);
-  return { roster, missing, removed, characterNamesChanged };
+  return { roster, missing, removed, stalePending, characterNamesChanged };
 }
 export function changedPages(repo, paths, changelog) {
   if (!changelog.trim()) return [];
   return Object.entries(dependencies).filter(([, repos]) => paths.some((p) => (repos[repo] ?? []).some((prefix) => p.startsWith(prefix))))
     .map(([page]) => ({ path: `src/content/docs/${page}`, repo, changelog }));
+}
+export function changedSkillGuides(repo, paths, changelog, { root = siteRoot } = {}) {
+  if (repo !== 'hatsu' || !changelog.trim()) return [];
+  const guidesDir = resolve(root, 'src/data/skill-guides');
+  if (!existsSync(guidesDir)) return [];
+  const guides = readdirSync(guidesDir).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
+  return guides
+    .filter((name) => paths.some((p) => p.startsWith(`claude/skills/${name}/`)))
+    .map((name) => ({ path: `src/data/skill-guides/${name}.json`, skill: name, repo, changelog }));
 }
 export function planContent(before, after, { root = siteRoot } = {}) {
   const names = JSON.parse(readFileSync(resolve(root, 'src/data/names.json'), 'utf8'));
@@ -45,6 +56,7 @@ export function planContent(before, after, { root = siteRoot } = {}) {
   const agents = plugin.agents.map((p) => entry('agents', basename(p)));
   const namePlan = planNames(names, skills, agents);
   const pages = [];
+  const skillGuides = [];
   const releases = [];
   for (const [repo, now] of Object.entries(after.repos)) {
     const was = before.repos[repo];
@@ -57,14 +69,15 @@ export function planContent(before, after, { root = siteRoot } = {}) {
     const url = `${now.url}/blob/${now.commit}/CHANGELOG.md`;
     releases.push({ repo, ref: now.ref, commit: now.commit, url, changelog });
     pages.push(...changedPages(repo, paths, changelog).map((p) => ({ ...p, url })));
+    skillGuides.push(...changedSkillGuides(repo, paths, changelog, { root }).map((g) => ({ ...g, url })));
   }
-  return { version: 1, needed: namePlan.missing.length > 0 || namePlan.removed.length > 0 || namePlan.characterNamesChanged || pages.length > 0, ...namePlan, pages, releases };
+  return { version: 1, needed: namePlan.missing.length > 0 || namePlan.removed.length > 0 || namePlan.stalePending.length > 0 || namePlan.characterNamesChanged || pages.length > 0, ...namePlan, pages, skillGuides, releases };
 }
 export function main([beforePath, outputPath] = []) {
   if (!beforePath || !outputPath) throw new Error('usage: content-plan.mjs <old-sources.json> <plan.json>');
   const plan = planContent(JSON.parse(readFileSync(beforePath, 'utf8')), JSON.parse(readFileSync(resolve(siteRoot, 'sources.json'), 'utf8')));
   writeFileSync(outputPath, JSON.stringify(plan, null, 2) + '\n');
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `needed=${plan.needed}\n`);
-  console.log(JSON.stringify({ missing: plan.missing, pages: plan.pages.map((p) => p.path), needed: plan.needed }));
+  console.log(JSON.stringify({ missing: plan.missing, stalePending: plan.stalePending, pages: plan.pages.map((p) => p.path), skillGuides: plan.skillGuides.map((g) => g.path), needed: plan.needed }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main(process.argv.slice(2));
