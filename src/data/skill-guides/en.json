@@ -14,13 +14,13 @@
       "command": "hatsu:en on HA#41\nnen parse izanagi \"take HA-PR-#41 to its human gate until it is Ready up to 20\"",
       "output": "task: take HA-PR-#41 to its human gate\nuntil: it is Ready\ncap: 20",
       "outcome": "Parses the PR reference HA#41, claims the mandatory acting-cycle cap (default 20 from monitor.maxCycles), runs the landing report, Sharingan drive, conditional Murasaki catch-up, and observation loop until nen pr ready reports Ready, then rings the bell at the human merge gate.",
-      "sourceRef": "claude/skills/en/SKILL.md §§ 1–2 (verified live against nen parse en and nen parse izanagi)"
+      "sourceRef": "claude/skills/en/SKILL.md#L48"
     },
     {
       "title": "Human merge handoff command emitted at Ready (main-bound and non-Futon PRs)",
       "command": "gh pr merge <N> --repo <owner/name> <allowed method flag> --match-head-commit <judged head>",
       "outcome": "On the human-handoff path (every PR targeting main or without a verified Futon delivery record), once nen pr ready exits 0, body-check and Development links pass, and GitHub's merge gate is CLEAN or HAS_HOOKS, en prints this head-pinned command for you to run outside the session (substituting the repository's allowed --merge, --squash, or --rebase flag) rather than running the merge itself. The sole bounded exception in § 5 is a recorded Futon-owned stacked delivery PR targeting a non-main branch, which en may merge through nen pr merge --delivery after ownership and readiness gates pass.",
-      "sourceRef": "claude/skills/en/SKILL.md § 5"
+      "sourceRef": "claude/skills/en/SKILL.md#L405"
     }
   ],
   "relatedSkills": [

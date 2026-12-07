@@ -24,7 +24,7 @@ sources.json ──► scripts/sources/fetch.mjs ──► .sources/<repo>  (or 
          src/pages, src/templates, src/content/docs/*.mdx ──► public/
 ```
 
-`src/data/names.json` is the only hand-authored map; a test fails when the repository has a skill or agent it lacks. A names.json pendingSource value is the URL of one specific zheref/hatsu pull request; the marked entry must be absent from the pinned source and must not render anywhere (pages, cards, nav, search, sitemap); when the pin later contains the skill the marker is removed in that repin PR; if that upstream PR closes unmerged or the skill ships under another name, drop the entry in the next bankai-site PR.
+`src/data/names.json` is the only hand-authored map; a test fails when the repository has a skill or agent it lacks. See the [pending source policy](SOURCES.md#pending-sources). Hatsu v1.0.3 includes book, which renders as a normal skill.
 
 ## Flags and config
 

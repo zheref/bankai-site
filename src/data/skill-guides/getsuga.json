@@ -19,14 +19,14 @@
       "command": "hatsu:getsuga\nnen release resolve-target --repo <path to the checkout> --token main --trunk <branch.base>",
       "output": "cut point: origin/main (configuration default: nen/workflow.json branch.base = main)",
       "outcome": "Resolves the re-fetched trunk tip, runs nen release preflight (checking RELEASE_HOLD, open criticals, live chores, changelog fragments, and tag availability), opens and drives the folded release-proposal PR through en, merges it within § 3a's bounds, cuts the post-merge tag, and runs CON-22 fan-out.",
-      "sourceRef": "claude/skills/getsuga/SKILL.md §§ 1–4"
+      "sourceRef": "claude/skills/getsuga/SKILL.md#L102"
     },
     {
       "title": "Cut a specific version tag explicitly",
       "command": "hatsu:getsuga 0.47.0",
       "output": "tag: v0.47.0 (from the token) · cut point: origin/main (configuration default: nen/workflow.json branch.base = main)",
       "outcome": "Normalizes 0.47.0 to v0.47.0, verifies refs/tags/v0.47.0 does not already exist, confirms the manifest and top CHANGELOG.md section agree with v0.47.0, and proceeds with the release workflow.",
-      "sourceRef": "claude/skills/getsuga/SKILL.md § 1"
+      "sourceRef": "claude/skills/getsuga/SKILL.md#L102"
     }
   ],
   "relatedSkills": [
@@ -54,6 +54,7 @@
   "limits": [
     "Never publishes a release to production (that is mugetsu at G3) and never uploads to non-production (kagutsuchi).",
     "Merges only its own release-proposal PR inside § 3a's five bounded gates via nen pr merge --release-unit, never a delivery PR.",
-    "Never tags a commit unreachable from origin/<branch.base> and never re-cuts an existing tag."
+    "Never tags a commit unreachable from origin/<branch.base> and never re-cuts an existing tag.",
+    "With Nen 1.x, use Git 2.45 or later and a full clone. The cut requires --previous-tag in both release and marker modes. The configured trunk must be the remote default branch."
   ]
 }

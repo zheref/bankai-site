@@ -28,13 +28,13 @@
       "title": "Resolve an issue and inspect its dated routing evidence",
       "command": "hatsu:direct <CODE>#<N>\nnen direct resolve --registry \"$hatsu_root/contracts/direct.registry.json\" \\\n  --taxonomy \"$hatsu_root/contracts/classify.taxonomy.json\" --repo <checkout> \\\n  --lang <a,b> --job <c,d> --kind <kind> --role <role> --labels <the issue's labels> --json",
       "outcome": "Reads the issue's lang/ and job/ labels, runs nen direct resolve to select primary, cross-pool fallback, and recommended picks with effort dial, then loads dated price, cost-per-task, and served evidence through scripts/direct_matrix_doc.mts.",
-      "sourceRef": "claude/skills/direct/SKILL.md §§ 1–4"
+      "sourceRef": "claude/skills/direct/SKILL.md#L24"
     },
     {
       "title": "Sweep all open classified issues in a repository",
       "command": "hatsu:direct backlog",
       "outcome": "Reads open classified issues with nen classify status --open --json, prints one summary table of primary/fallback/recommended/effort picks, and asks one batch picker before applying any model/<line> label or marker comment under direct.publish.",
-      "sourceRef": "claude/skills/direct/SKILL.md §§ 1, 8"
+      "sourceRef": "claude/skills/direct/SKILL.md#L24"
     }
   ],
   "relatedSkills": [
@@ -58,6 +58,7 @@
   "limits": [
     "Never names a model version from memory: quotes live lookup with URL and date, or the dated registry snapshot.",
     "Never blocks build, ren, or file on a mismatch, and never asks about a mismatch twice in one run.",
-    "Publishes model/<line> labels or comments only where the repository's default-branch nen/workflow.json opts in via direct.publish."
+    "Publishes model/<line> labels or comments only where the repository's default-branch nen/workflow.json opts in via direct.publish.",
+    "A bare call routes the current effort. Enter backlog explicitly to request a sweep."
   ]
 }

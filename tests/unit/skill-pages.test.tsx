@@ -126,6 +126,8 @@ describe('SkillCatalogue anchors and page links', () => {
     for (const skill of skills) {
       const card = container.querySelector(`#skill-${skill.name}`);
       expect(card, `#skill-${skill.name}`).not.toBeNull();
+      const pin = data.allSourceRepo.nodes.find((repo) => repo.name === 'hatsu')!.commit;
+      expect(card?.querySelector(`a[href*="/blob/${pin}/claude/skills/${skill.name}/SKILL.md"]`)).not.toBeNull();
     }
     for (const name of BATCH1_SKILLS) {
       const link = screen.getByTestId(`skill-page-link-${name}`);
