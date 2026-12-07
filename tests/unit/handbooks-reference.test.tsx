@@ -302,6 +302,12 @@ describe('HandbooksReferencePage and HandbookDocPage templates', () => {
     expect(screen.getByTestId('reference-stack-matrix')).toHaveTextContent('handbooks/stack-matrix.md');
     expect(screen.getByTestId('reference-ports')).toHaveTextContent('handbooks/ports/INDEX.md');
     expect(within(screen.getByTestId('reference-ports')).getAllByRole('row')).toHaveLength(7); // 1 header + 6 pairs
+    const hatsu = buildStaticData().allSourceRepo.nodes.find((source) => source.name === 'hatsu')!;
+    const rulebooks = within(screen.getByTestId('reference-hatsu'));
+    for (const file of ['ROSTER.md', 'WORKFLOW.md', 'PROCESS.md']) {
+      expect(existsSync(join(repoDir('hatsu'), 'docs', file))).toBe(true);
+      expect(rulebooks.getByRole('link', { name: `docs/${file}` })).toHaveAttribute('href', `https://github.com/zheref/hatsu/blob/${hatsu.commit}/docs/${file}`);
+    }
     expect(screen.getByTestId('reference-meta')).toHaveTextContent('MIGRATION.md');
     expect(screen.getByTestId('reference-meta')).toHaveTextContent('docs/PUBLIC-REDACTION.md');
     expect(screen.queryByTestId('handbooks-missing-notice')).toBeNull();

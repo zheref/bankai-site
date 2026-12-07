@@ -9,7 +9,7 @@
       "commit": "f84ce4702cee99921c7e43d50483c0c9699bb53f",
       "version": "0.188.8",
       "versionFrom": ".claude-plugin/plugin.json#version",
-      "reads": ["README.md", "docs/using/*.md", "docs/WORKFLOW.md", "docs/config/README.md", "claude/skills/*/SKILL.md", "claude/agents/*.md", ".claude-plugin/plugin.json", "nen/contract.json", "nen/workflow.json", "CHANGELOG.md"]
+      "reads": ["README.md", "docs/using/*.md", "docs/WORKFLOW.md", "docs/ROSTER.md", "docs/PROCESS.md", "docs/config/README.md", "claude/skills/*/SKILL.md", "claude/agents/*.md", ".claude-plugin/plugin.json", "nen/contract.json", "nen/workflow.json", "CHANGELOG.md"]
     },
     "nen": {
       "url": "https://github.com/zheref/nen",

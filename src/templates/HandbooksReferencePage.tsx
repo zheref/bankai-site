@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { graphql, Link, type HeadFC, type PageProps } from 'gatsby';
 import { siteConfig } from '@config';
-import { Layout } from '@/features/shell/Layout';
+import { Layout, useSourceVersions } from '@/features/shell/Layout';
 import { Seo } from '@/features/shell/Seo';
 import { DOCS_NAV, docPath } from '@/features/docs/DocsNav';
 import { DocsSearch } from '@/features/docs/Search';
@@ -91,6 +91,7 @@ const REF_BASE = '/docs/handbooks/reference';
 const refDocPath = (slug: string) => `${REF_BASE}/${slug}/`;
 
 const HandbooksReferencePage: React.FC<PageProps<HandbooksReferenceData>> = ({ data }) => {
+  const { hatsu } = useSourceVersions();
   const ref = data.handbooksReference;
   const repoUrl = ref.repoUrl || siteConfig.github.handbooks;
   const families = data.allHandbookFamily.nodes;
@@ -105,6 +106,7 @@ const HandbooksReferencePage: React.FC<PageProps<HandbooksReferenceData>> = ({ d
     { url: '#stack-rules', title: 'Per-stack rules' },
     { url: '#stack-matrix', title: 'Stack matrix' },
     { url: '#ports', title: 'Port rulings' },
+    { url: '#hatsu-rulebooks', title: 'Hatsu rulebooks' },
     { url: '#provenance-and-redaction', title: 'Provenance & redaction' },
   ];
 
@@ -387,6 +389,24 @@ const HandbooksReferencePage: React.FC<PageProps<HandbooksReferenceData>> = ({ d
                 <code>handbooks/ports/</code> — {ports?.reason ?? 'Not in this pinned release yet'}.
               </p>
             )}
+          </section>
+
+          <section id="hatsu-rulebooks" className="scroll-mt-24" data-testid="reference-hatsu">
+            <h2>Hatsu rulebooks</h2>
+            <p>Read the rules that govern a session in Hatsu v{hatsu.version}.</p>
+            <ul>
+              {[
+                ['ROSTER.md', 'Look up the roles and rulings behind a decision.'],
+                ['WORKFLOW.md', 'Follow a change from the first request to the merge decision.'],
+                ['PROCESS.md', 'Check the procedures each role follows while working on a change.'],
+              ].map(([file, purpose]) => (
+                <li key={file}>
+                  <a href={`${siteConfig.github.hatsu}/blob/${hatsu.commit}/docs/${file}`} rel="noopener">
+                    <code>docs/{file}</code>
+                  </a>{' '}{purpose}
+                </li>
+              ))}
+            </ul>
           </section>
 
           <section id="provenance-and-redaction" className="scroll-mt-24" data-testid="reference-meta">

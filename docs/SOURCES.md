@@ -134,3 +134,5 @@ retention policy). They cite that run rather than repeatedly spend authoring or 
 retries after credentials/content are repaired; a new base or new release also permits a new attempt.
 After artifact expiry or deletion, an automatic retry can occur. The failed run names the planned content
 still owed. No model credential is needed on the pin-only path.
+
+The reference links to the Hatsu roster, workflow and process rulebooks under `docs/` at the collected Hatsu commit. The handbooks and Hatsu source pins move independently.
