@@ -155,10 +155,11 @@ describe('DocsSearch and DocsNav', () => {
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(input).toHaveValue('');
   });
-  it('maps the nine docs pages to their paths', () => {
-    expect(DOCS_NAV).toHaveLength(9);
+  it('maps the ten docs pages to their paths', () => {
+    expect(DOCS_NAV).toHaveLength(10);
     expect(docPath('index')).toBe('/docs/');
     expect(docPath('concepts')).toBe('/docs/concepts/');
+    expect(docPath('handbooks/reference')).toBe('/docs/handbooks/reference/');
   });
 });
 
@@ -169,7 +170,7 @@ describe('DocPage template', () => {
     render(<DocPage {...props(pageData, <p>mdx body</p>)} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Concepts');
     expect(screen.getByText('mdx body')).toBeInTheDocument();
-    expect(screen.getByTestId('docs-nav').querySelectorAll('a')).toHaveLength(9);
+    expect(screen.getByTestId('docs-nav').querySelectorAll('a')).toHaveLength(10);
     expect(screen.getByRole('link', { name: 'The loop' })).toHaveAttribute('href', '#the-loop');
   });
   it('omits the table of contents when the page has no headings', () => {

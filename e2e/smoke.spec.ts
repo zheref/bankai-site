@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { generated } from '../tests/helpers/generated';
+import { DOCS_NAV } from '../src/features/docs/DocsNav';
 
 const axeCheck = async (page: import('@playwright/test').Page, name: string) => {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -70,7 +71,8 @@ test.describe('docs', () => {
   test('docs nav reaches every page and the hatsu guide renders code name plus alias', async ({ page }) => {
     await page.goto('/docs/');
     const nav = page.getByTestId('docs-nav');
-    await expect(nav.getByRole('link')).toHaveCount(9);
+    await expect(nav.getByRole('link')).toHaveCount(DOCS_NAV.length);
+    await expect(nav.getByRole('link', { name: 'Handbooks reference', exact: true })).toHaveAttribute('href', '/docs/handbooks/reference/');
     await nav.getByRole('link', { name: 'Hatsu guide' }).click();
     await expect(page).toHaveURL(/\/docs\/hatsu-guide\/$/);
     const aka = page.locator('[data-skill="aka"]');
@@ -83,6 +85,17 @@ test.describe('docs', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('en');
     await expect(page.getByTestId('back-to-guide-top')).toHaveAttribute('href', '/docs/hatsu-guide/#skill-en');
     await axeCheck(page, 'skill page en');
+  });
+  test('handbooks reference and generated rule pages render and pass axe', async ({ page }) => {
+    await page.goto('/docs/handbooks/reference/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Handbooks reference');
+    const handbooks = generated<{ referenceStacks: Array<{ id: string }> }>('handbooks.json');
+    await expect(page.getByTestId('reference-stacks').locator('[data-stack]')).toHaveCount(handbooks.referenceStacks.length);
+    await axeCheck(page, 'handbooks reference');
+    await page.getByRole('link', { name: '00-overview.md' }).click();
+    await expect(page).toHaveURL(/\/docs\/handbooks\/reference\/stacks\/swiftui-tca-uzf-v2\/rules\/00-overview\/$/);
+    await expect(page.getByRole('link', { name: 'View source on GitHub' })).toBeVisible();
+    await axeCheck(page, 'handbooks rule page');
   });
   test('services page renders its h1 and passes axe', async ({ page }) => {
     await page.goto('/services/');
