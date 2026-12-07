@@ -1,0 +1,29 @@
+{
+  "name": "ao",
+  "whenToUse": "The base branch has advanced since you started work and your branch needs those changes.",
+  "invocation": "hatsu:ao [from <base>]",
+  "arguments": [
+    {
+      "token": "from <base>",
+      "required": false,
+      "description": "Branch or ref to compare with. Omit it to use the configured base."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Catch up with main",
+      "command": "hatsu:ao from main",
+      "outcome": "Bring main into the effort branch. A published branch gets a merge commit if it has diverged.",
+      "sourceRef": "claude/skills/ao/SKILL.md#L51"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "murasaki",
+      "reason": "Bring a published branch up to date with its base and rerun the checks before any push."
+    }
+  ],
+  "limits": [
+    "An unpublished branch may be rebased. A conflict that changes the meaning of the work needs a human decision."
+  ]
+}

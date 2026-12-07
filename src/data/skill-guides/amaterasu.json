@@ -1,0 +1,29 @@
+{
+  "name": "amaterasu",
+  "whenToUse": "You need to see a running app on a configured device or web server.",
+  "invocation": "hatsu:amaterasu [<target>]",
+  "arguments": [
+    {
+      "token": "<target>",
+      "required": false,
+      "description": "A destination or launch target declared for this project."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Run the web app",
+      "command": "hatsu:amaterasu web",
+      "outcome": "Build and open the launch target named web in the project declaration.",
+      "sourceRef": "claude/skills/amaterasu/SKILL.md#L24"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "jujutsu",
+      "reason": "Pair a device and register it as a launch target through a PR."
+    }
+  ],
+  "limits": [
+    "An ordinary isolated worktree turn defers the launch. Previewing a selected checkout takes an explicit request."
+  ]
+}

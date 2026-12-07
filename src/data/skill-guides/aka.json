@@ -1,0 +1,23 @@
+{
+  "name": "aka",
+  "whenToUse": "The local commits are ready to share and you want to check the branch before it reaches the remote.",
+  "invocation": "hatsu:aka",
+  "arguments": [],
+  "examples": [
+    {
+      "title": "Publish a reviewed branch",
+      "command": "hatsu:aka",
+      "outcome": "Lint the working tree, catch up with the base, then push the branch for review.",
+      "sourceRef": "claude/skills/aka/SKILL.md#L120"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "mukai",
+      "reason": "The whole PR side in order: review, tests, coverage, evidence, one PR, then the offer of en."
+    }
+  ],
+  "limits": [
+    "Published history stays intact. Only local, unpublished commits can be squashed."
+  ]
+}

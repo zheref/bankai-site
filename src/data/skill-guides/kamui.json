@@ -1,0 +1,34 @@
+{
+  "name": "kamui",
+  "whenToUse": "A single issue or shipped pull request should become part of a product’s maintained specification.",
+  "invocation": "hatsu:kamui <CODE>-IS-#<N> | <CODE>-PR-#<N> [--dry-run]",
+  "arguments": [
+    {
+      "token": "<CODE>-IS-#<N> | <CODE>-PR-#<N>",
+      "required": true,
+      "description": "Use IS for an issue and PR for a shipped pull request. Include the project code and number."
+    },
+    {
+      "token": "--dry-run",
+      "required": false,
+      "description": "Show the proposed work without applying it."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Preview a specification update",
+      "command": "hatsu:kamui APP-PR-#42 --dry-run",
+      "outcome": "Check how the delivered change in APP pull request 42 would be recorded in the project specification.",
+      "sourceRef": "claude/skills/kamui/SKILL.md#L33"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "dowsing-chain",
+      "reason": "A product family's repositories read into one living spec, landed in waves."
+    }
+  ],
+  "limits": [
+    "Use the IS form for an issue. A pull request must already have shipped before it can document delivered behavior."
+  ]
+}

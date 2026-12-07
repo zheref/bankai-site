@@ -1,0 +1,34 @@
+{
+  "name": "spiritual-message",
+  "whenToUse": "You want to inspect the scope and evidence of one turn or present a completed delivery.",
+  "invocation": "hatsu:spiritual-message [as <mode>] [against <base>]",
+  "arguments": [
+    {
+      "token": "as <mode>",
+      "required": false,
+      "description": "Choose turn for one sitting or landing for the delivery report."
+    },
+    {
+      "token": "against <base>",
+      "required": false,
+      "description": "Branch or ref to compare with. Omit it to use the configured base."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Explain one turn",
+      "command": "hatsu:spiritual-message as turn against main",
+      "outcome": "Summarize the current work relative to main and show the changes and verification results in a report.",
+      "sourceRef": "claude/skills/spiritual-message/SKILL.md#L27"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "rikugan",
+      "reason": "The final state of a just-completed workflow as one page. Read-only."
+    }
+  ],
+  "limits": [
+    "A turn report describes one sitting. Use the landing form to present the broader delivery."
+  ]
+}

@@ -87,3 +87,19 @@ describe('incomplete skill metadata', () => {
     expect(() => render(<DocsDataContext.Provider value={fixture as unknown as DocsData}><SkillCatalogue /></DocsDataContext.Provider>)).toThrow(/collected Hatsu commit/);
   });
 });
+
+it('links a section citation to the original file and preserves an unfamiliar skill group', () => {
+  const en = (data.allHatsuSkill.nodes as unknown as SkillNode[]).find((s) => s.name === 'en')!;
+  const section = 'claude/skills/en/SKILL.md § 1';
+  const skill = {
+    ...en, group: 'New group',
+    skillDoc: { ...en.skillDoc!, examples: [{ ...en.skillDoc!.examples[0]!, sourceRef: section }] },
+  };
+  render(
+    <DocsDataContext.Provider value={data as unknown as DocsData}>
+      <SkillDetailFragment skill={skill} sourceRef="v1.0.3" skillIndex={{}} />
+    </DocsDataContext.Provider>,
+  );
+  expect(screen.getByText('New group')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: section })).toHaveAttribute('href', 'https://github.com/zheref/hatsu/blob/v1.0.3/claude/skills/en/SKILL.md');
+});

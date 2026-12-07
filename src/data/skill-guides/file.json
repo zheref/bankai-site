@@ -1,0 +1,29 @@
+{
+  "name": "file",
+  "whenToUse": "You can describe the problem and want one actionable issue in the right repository.",
+  "invocation": "hatsu:file [<problem> <repo>]",
+  "arguments": [
+    {
+      "token": "<problem> <repo>",
+      "required": false,
+      "description": "Describe the problem and name its repository. Omit both to use the current discussion."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Report a documentation bug",
+      "command": "hatsu:file Broken links in the upgrade guide HA",
+      "outcome": "Check the Hatsu backlog for an existing report, then prepare the missing details and labels for one issue.",
+      "sourceRef": "claude/skills/file/SKILL.md#L54"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "classify",
+      "reason": "The two label axes, language and job, on an issue, a set, a backlog or an inline effort."
+    }
+  ],
+  "limits": [
+    "A matching report takes precedence over creating a duplicate."
+  ]
+}

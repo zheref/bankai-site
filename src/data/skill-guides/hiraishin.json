@@ -1,0 +1,39 @@
+{
+  "name": "hiraishin",
+  "whenToUse": "A feature has landed in one app and you want to adapt it to one other member of the same product family.",
+  "invocation": "hatsu:hiraishin <CODE>-PR-#<N> [to <CODE>] [--dry-run]",
+  "arguments": [
+    {
+      "token": "<CODE>-PR-#<N>",
+      "required": true,
+      "description": "Registered project code followed by the number of the pull request."
+    },
+    {
+      "token": "to <CODE>",
+      "required": false,
+      "description": "The registered code of the receiving sibling."
+    },
+    {
+      "token": "--dry-run",
+      "required": false,
+      "description": "Show the proposed work without applying it."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Preview a port",
+      "command": "hatsu:hiraishin APP-PR-#42 to WEB --dry-run",
+      "outcome": "For registered siblings APP and WEB, inspect merged pull request 42 and preview how its changes map to WEB.",
+      "sourceRef": "claude/skills/hiraishin/SKILL.md#L29"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "kido",
+      "reason": "Record how a source stack's rule maps to a target stack in the handbooks' ports file, one PR per run."
+    }
+  ],
+  "limits": [
+    "The source must be merged into its base. Each run targets a single sibling."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "hanten",
+  "whenToUse": "You want someone to challenge the implementation while it is still easy to change the branch.",
+  "invocation": "hatsu:hanten [for <scope>] [against <base>]",
+  "arguments": [
+    {
+      "token": "for <scope>",
+      "required": false,
+      "description": "Limit the review to the area you want to examine."
+    },
+    {
+      "token": "against <base>",
+      "required": false,
+      "description": "Branch or ref to compare with. Omit it to use the configured base."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Review a change before its PR",
+      "command": "hatsu:hanten against main",
+      "outcome": "Inspect the branch against main and identify problems in the affected areas before opening a pull request.",
+      "sourceRef": "claude/skills/hanten/SKILL.md#L13"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "mukai",
+      "reason": "The whole PR side in order: review, tests, coverage, evidence, one PR, then the offer of en."
+    }
+  ],
+  "limits": [
+    "A pre-PR review cannot approve a later pull request on behalf of a reviewer."
+  ]
+}

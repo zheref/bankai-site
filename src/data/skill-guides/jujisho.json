@@ -1,0 +1,23 @@
+{
+  "name": "jujisho",
+  "whenToUse": "Two concerns share one working copy and reviewing them together would obscure the changes.",
+  "invocation": "hatsu:jujisho",
+  "arguments": [],
+  "examples": [
+    {
+      "title": "Separate two unrelated changes",
+      "command": "hatsu:jujisho",
+      "outcome": "Inspect a working copy containing a bug fix and a documentation update, then split the approved concerns into separate branches and pull requests.",
+      "sourceRef": "claude/skills/jujisho/SKILL.md#L60"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "tensho",
+      "reason": "A dirty working copy into one PR standing at its gate."
+    }
+  ],
+  "limits": [
+    "One run can produce at most two stacked changes. Review how the files are grouped first."
+  ]
+}

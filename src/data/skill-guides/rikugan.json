@@ -1,0 +1,34 @@
+{
+  "name": "rikugan",
+  "whenToUse": "You need a dated summary of what finished or a register of decisions that are still open.",
+  "invocation": "hatsu:rikugan [for <subject>] [as <format>]",
+  "arguments": [
+    {
+      "token": "for <subject>",
+      "required": false,
+      "description": "A repository slug or a list of pull request references."
+    },
+    {
+      "token": "as <format>",
+      "required": false,
+      "description": "Select final for a summary or register for a table of open work."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Review repository status",
+      "command": "hatsu:rikugan for zheref/hatsu as register",
+      "outcome": "Render a dated register for the Hatsu repository so the remaining decisions can be read together.",
+      "sourceRef": "claude/skills/rikugan/SKILL.md#L35"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "pr-state",
+      "reason": "One PR's readiness as the deterministic verdict, quoted conjunct by conjunct. Read-only."
+    }
+  ],
+  "limits": [
+    "The report describes current evidence. It does not advance a pull request."
+  ]
+}

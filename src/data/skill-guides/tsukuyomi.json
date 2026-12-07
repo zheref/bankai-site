@@ -1,0 +1,34 @@
+{
+  "name": "tsukuyomi",
+  "whenToUse": "You want rapid feedback on the behavior just changed before running wider regression suites.",
+  "invocation": "hatsu:tsukuyomi [against <base>] [--lane <lane>]",
+  "arguments": [
+    {
+      "token": "against <base>",
+      "required": false,
+      "description": "Branch or ref to compare with. Omit it to use the configured base."
+    },
+    {
+      "token": "--lane <lane>",
+      "required": false,
+      "description": "Select a lane from the project declaration for this run."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Exercise the changed behavior",
+      "command": "hatsu:tsukuyomi against main --lane web",
+      "outcome": "Identify the behavior changed from main and run the web lane’s focused tests before a checkpoint.",
+      "sourceRef": "claude/skills/tsukuyomi/SKILL.md#L112"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "kotoamatsukami",
+      "reason": "The project-wide unit, UI and integration suites the change can affect."
+    }
+  ],
+  "limits": [
+    "This check excludes project-wide regression and coverage. A failing test must be investigated."
+  ]
+}

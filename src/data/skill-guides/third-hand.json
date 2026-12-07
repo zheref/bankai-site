@@ -1,0 +1,29 @@
+{
+  "name": "third-hand",
+  "whenToUse": "The work is ending and you want to turn recurring process problems into a small set of concrete improvements.",
+  "invocation": "hatsu:third-hand [on <CODE>#<N>]",
+  "arguments": [
+    {
+      "token": "on <CODE>#<N>",
+      "required": false,
+      "description": "Registered project code followed by the number of the pull request."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Capture friction at wrap-up",
+      "command": "hatsu:third-hand on HA#660",
+      "outcome": "Review the sitting around Hatsu pull request 660 and propose up to three distinct improvements to the process.",
+      "sourceRef": "claude/skills/third-hand/SKILL.md#L100"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "cleanup",
+      "reason": "What a finished effort left behind, inventoried and removed only as you picked."
+    }
+  ],
+  "limits": [
+    "Only selected proposals are filed. The wrap-up does not implement them."
+  ]
+}
