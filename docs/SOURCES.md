@@ -60,7 +60,7 @@ Internal codenames inside repository prose are replaced by the configured Cloud 
 
 ### Pending sources
 
-The Hatsu v1.0.3 roster includes book. It renders as a published skill and carries no pending marker. All ten first-batch guides were checked against their pinned SKILL.md files. Seven parser calls were replayed with Nen v1.0.0, including the nested izanagi call from the en guide. Their line references use the collected Hatsu commit.
+The Hatsu v1.0.3 roster includes book. It renders as a published skill and carries no pending marker. All ten first-batch guides were checked against their pinned SKILL.md files. Seven parser calls were replayed with Nen v1.0.0, including the nested izanagi call from the en guide. The remaining 53 guides were checked against each skill’s own source. Across all 63 guides the tests use the collected Hatsu commit for the link and verify that every cited source line is nonblank and follows the closing frontmatter delimiter. The generated pages were also checked for all 72 links when these guides first shipped.
 
 A names.json pendingSource value is the URL of one specific zheref/hatsu pull request; the marked entry must be absent from the pinned source and must not render anywhere (pages, cards, nav, search, sitemap); when the pin later contains the skill the marker is removed in that repin PR; if that upstream PR closes unmerged or the skill ships under another name, drop the entry in the next bankai-site PR.
 
@@ -148,3 +148,9 @@ The reference page uses editorial labels for navigation, search, page descriptio
 ## Hatsu 1.x · 2026-12-06
 
 The [published release](https://github.com/zheref/hatsu/releases/tag/v1.0.3) supplies the version, changelog and skill roster. Its [dependency declaration](https://github.com/zheref/hatsu/blob/2b6901ab764e08aaab697a81b9461ad692ff9d25/nen/contract.json) supplies the exact bootstrap build and minimum. The separately reviewed [upgrade guide](https://github.com/zheref/hatsu/blob/c6d91fdbb660b67c2aa0fb1ebd46b9187040c1b4/docs/UPGRADING-TO-1.md) documents migration, shared machines, compatibility and rollback. [Hatsu PR #660](https://github.com/zheref/hatsu/pull/660) merged that guide after v1.0.3 was published. Its merge commit is the authority for this hand-written advice. The v1.0.3 source tree has no copy of that file, so it is outside the collector’s reads. The build continues to use only the published release for software, versions and generated content.
+
+### Stable sources for Hatsu v1.0.4 and Nen v1.1.0
+
+The [Hatsu release notes](https://github.com/zheref/hatsu/blob/c66bf80605d50f3972e73259f6f0579e524262a1/CHANGELOG.md), [dependency declaration](https://github.com/zheref/hatsu/blob/c66bf80605d50f3972e73259f6f0579e524262a1/nen/contract.json) and [upgrade guide](https://github.com/zheref/hatsu/blob/c66bf80605d50f3972e73259f6f0579e524262a1/docs/UPGRADING-TO-1.md) cover the installation pin, compatible minimum and workflow changes. The release changes the ao and tenkai source files. Their cited example lines still match. Tenkai’s guide now explains the need to review the workflow itself.
+
+The [Nen release notes](https://github.com/zheref/nen/blob/d907a6a61d16c298e96c6abbd91d39d27590169f/CHANGELOG.md) cover the Git 2.45 requirement, report desk and review checks. The initial 1.0 migration remains a two-step change for 0.x consumers.
