@@ -69,7 +69,7 @@ describe('docs data components', () => {
   });
   it('renders the versions, the pin and the source stamp, and a Name with a proposed rename', () => {
     const { container } = render(<Docs><><Versions /><NenPin /><SourceStamp /><Name code="shibari" alias="PR body and open" proposed="musubi" /></></Docs>);
-    expect(container.textContent).toMatch(/Hatsu plugin v0\.\d+/);
+    expect(container.textContent).toMatch(/Hatsu plugin v1\.\d+/);
     expect(container.textContent).toContain('dependency.pinned_ref');
     expect(container.textContent).toMatch(/Read from the repositories at commit/);
     expect(screen.getByText(/Proposed: musubi/)).toBeInTheDocument();

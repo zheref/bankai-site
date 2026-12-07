@@ -10,6 +10,12 @@ Hatsu is the governance harness: a plugin of skills and agents for Claude Code, 
 
 <SourceStamp />
 
+## v1.0.3 notes
+
+[Hatsu v1.0.3](https://github.com/zheref/hatsu/releases/tag/v1.0.3) moves to Nen 1.x and public `/v1` identifiers. Follow the [upgrade steps](../getting-started/#hatsu-1x-upgrade-note) before refreshing a 0.x consumer.
+
+Try `hatsu:book HR-122` to look up a rule or `hatsu:book izanami` to see how a skill works. Both are read-only. The [goal guide](https://github.com/zheref/hatsu/blob/v1.0.3/docs/using/goals.md) shows how to record a fixed scope and check it with Nen. You can also [read the changelog](../changelog/#hatsu).
+
 ## v0.188.8 notes
 
 The [published release](https://github.com/zheref/hatsu/releases/tag/v0.188.8) changes the port-rulings command, adopts Nen's 0.31 floor and makes bare skill calls explicit before parsing.
@@ -30,13 +36,13 @@ Seven skills decide their bare invocation before calling `nen parse`: `ao`, `bya
 - Bare `hatsu:great-hiker` now asks which work you want; it previously started the evolution duty.
 - The other five keep their existing bare-call behaviour without passing an empty line to the parser.
 
-This release still pins Nen v0.31.0. These caller changes also prepare for a later Nen release's empty-line refusal; they do not mean that later parser behaviour is in this pin.
+Hatsu v0.188.8 used Nen v0.31.0. The 1.x parser rejects an empty line.
 
 ### Preview and delivery records
 
 An explicit local-preview request lets `amaterasu` launch directly from your selected checkout or worktree, including uncommitted edits, without swapping the core checkout. Ordinary `ren` worktree turns still defer the launch. Occupied ports, devices and active sessions are refused without disturbing the existing session.
 
-Hatsu's PR-body Delivery ledger now keeps the Drive line visible and collapses the per-role table until you open it. Existing bodies are left as written until Hatsu next edits and re-renders them. See [Tiers and phases](../tiers-and-phases/#recorded-prompts-and-resume) for prompt receipts and resume records, and [Getting started](../getting-started/#hatsu-v01888-upgrade-note) for the Nen floor and Codex instruction split. The [collected changelog](../changelog/) is an excerpt: 14 of the 43 bullets for v0.188.8. Read the [full changelog at the pinned release](https://github.com/zheref/hatsu/blob/v0.188.8/CHANGELOG.md) for omitted guidance, including adoption guards, permission checks and Direct's dated model-cost evidence.
+Hatsu's PR-body Delivery ledger now keeps the Drive line visible and collapses the per-role table until you open it. Existing bodies are left as written until Hatsu next edits and re-renders them. See [Tiers and phases](../tiers-and-phases/#recorded-prompts-and-resume) for prompt receipts and resume records, and [Getting started](../getting-started/#hatsu-v01888-upgrade-note) for the Nen floor and Codex instruction split. See the [archived v0.188.8 changelog](https://github.com/zheref/hatsu/blob/v0.188.8/CHANGELOG.md) for the complete list of changes in that version.
 
 ### Rolling back a consumer
 

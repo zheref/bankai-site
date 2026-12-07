@@ -580,6 +580,13 @@
       "aliasSource": "derived",
       "description": "Try open pull requests on a declared device, one at a time, before the maintainer chooses merge or revision.",
       "gate": "G2"
+    },
+    "book": {
+      "alias": "Find a rule or skill",
+      "aliasSource": "derived",
+      "group": "backlog",
+      "description": "Find a governing rule, choose a skill for a task or see how to use a skill without running it.",
+      "gate": "none"
     }
   },
   "plainWordSkills": [
@@ -592,7 +599,8 @@
     "limbo",
     "en",
     "ten",
-    "ao"
+    "ao",
+    "book"
   ],
   "$plainWordSkills": "Code names that are also ordinary English words; the commercial-page check skips them because they occur in plain prose (and 'en' is the html lang attribute)."
 }
