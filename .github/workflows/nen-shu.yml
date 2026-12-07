@@ -41,15 +41,21 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # Update the ref and trusted script checksum together. The verified
-      # bootstrap checks the binary against the release manifest.
+      # The script commit and both digests match the published Hatsu v1.0.4 dependency contract.
+      # The bootstrap uses the release tag for asset discovery. This Ubuntu x64 job also checks
+      # the returned binary against the pinned linux-x64 digest before any step executes it.
       - name: nen
         env:
           NEN_REF: v1.1.0
+          NEN_COMMIT: d907a6a61d16c298e96c6abbd91d39d27590169f
+          NEN_SCRIPT_SHA256: abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70
+          NEN_BINARY_SHA256: 55c3fa0dd2fbc481f30d76d2a85c141fd2e2e8de9de857447729f16acb01b016
         run: |
-          curl -fsSL "https://raw.githubusercontent.com/zheref/nen/${NEN_REF}/bootstrap/nen.sh" -o nen-bootstrap.sh
-          echo "abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70  nen-bootstrap.sh" | sha256sum --check -
+          curl -fsSL "https://raw.githubusercontent.com/zheref/nen/${NEN_COMMIT}/bootstrap/nen.sh" -o nen-bootstrap.sh
+          printf '%s  %s\n' "${NEN_SCRIPT_SHA256}" nen-bootstrap.sh | sha256sum --check -
           nen_bin=$(bash nen-bootstrap.sh --ref "${NEN_REF}")
+          printf '%s  %s\n' "${NEN_BINARY_SHA256}" "${nen_bin}" | sha256sum --check -
+          test -x "${nen_bin}"
           echo "NEN=${nen_bin}" >> "${GITHUB_ENV}"
 
       # Read-only: reports what this runner has against what the declaration
