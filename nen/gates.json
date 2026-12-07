@@ -1,4 +1,5 @@
 {
+  "$schema": "nen.gates/v1",
   "version": 1,
   "$comment": "Readiness gate for zheref/bankai-site (declared 2026-11-04 on the first delivery PR). Copilot supplies the sole automated review round, as in zheref/hatsu: approval_policy review-round-only makes the empty approval set legal and deliberate; the maintainer's human merge decision stays outside this verdict (G2). The entry is kind bot so nen/workflow.json \u2192 aiReviewers optional waives the round mechanically once this file is at the PR base and the default branch tip (nen 0.26+, HR-333); it binds on the PR that adds it.",
   "reviewers": [
