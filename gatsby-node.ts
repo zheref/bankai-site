@@ -106,7 +106,13 @@ export const onPostBuild: GatsbyNode['onPostBuild'] = async ({ graphql, reporter
   reporter.info(`search index: ${entries.length} entries`);
 };
 
-export const onCreateWebpackConfig: GatsbyNode['onCreateWebpackConfig'] = ({ actions, stage }) => {
+export const onCreateWebpackConfig: GatsbyNode['onCreateWebpackConfig'] = ({ actions, stage, getConfig }) => {
+  if (stage === 'develop') {
+    const config = getConfig();
+    // Gatsby's legacy ESLint plugin is incompatible with this project's ESLint 9 setup; use pnpm lint instead.
+    config.plugins = config.plugins?.filter((plugin: { constructor?: { name?: string } }) => plugin?.constructor?.name !== 'ESLintWebpackPlugin');
+    actions.replaceWebpackConfig(config);
+  }
   actions.setWebpackConfig({
     resolve: {
       alias: {
