@@ -72,6 +72,7 @@ test.describe('docs', () => {
     await page.goto('/docs/');
     const nav = page.getByTestId('docs-nav');
     await expect(nav.getByRole('link')).toHaveCount(DOCS_NAV.length);
+    await expect(nav.getByRole('link', { name: 'Handbooks reference', exact: true })).toHaveAttribute('href', '/docs/handbooks/reference/');
     await nav.getByRole('link', { name: 'Hatsu guide' }).click();
     await expect(page).toHaveURL(/\/docs\/hatsu-guide\/$/);
     const aka = page.locator('[data-skill="aka"]');
@@ -83,7 +84,8 @@ test.describe('docs', () => {
   test('handbooks reference and generated rule pages render and pass axe', async ({ page }) => {
     await page.goto('/docs/handbooks/reference/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Handbooks reference');
-    await expect(page.getByTestId('reference-stacks').locator('[data-stack]')).toHaveCount(4);
+    const handbooks = generated<{ referenceStacks: Array<{ id: string }> }>('handbooks.json');
+    await expect(page.getByTestId('reference-stacks').locator('[data-stack]')).toHaveCount(handbooks.referenceStacks.length);
     await axeCheck(page, 'handbooks reference');
     await page.getByRole('link', { name: '00-overview.md' }).click();
     await expect(page).toHaveURL(/\/docs\/handbooks\/reference\/stacks\/swiftui-tca-uzf-v2\/rules\/00-overview\/$/);

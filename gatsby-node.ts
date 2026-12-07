@@ -86,7 +86,7 @@ export const onPostBuild: GatsbyNode['onPostBuild'] = async ({ graphql, reporter
     ...result.data.allHatsuSkill.nodes.map((n) => ({ id: `skill:${n.name}`, title: `${n.name} · ${n.alias ?? ''}`, text: strip(n.description), url: `/docs/hatsu-guide/#skill-${n.name}`, kind: 'skill' })),
     ...result.data.allHatsuAgent.nodes.map((n) => ({ id: `agent:${n.name}`, title: `${n.name} · ${n.alias ?? ''}`, text: strip(n.description), url: `/docs/hatsu-guide/#agent-${n.name}`, kind: 'agent' })),
     ...result.data.allNenVerb.nodes.map((n) => ({ id: `verb:${n.verb}`, title: n.verb, text: strip(n.purposeHtml), url: `/docs/nen-reference/#verb-${n.verb.replace(/\s+/g, '-')}`, kind: 'verb' })),
-    { id: 'doc:handbooks/reference', title: 'Handbooks reference', text: 'All 13 rule families, per-stack rule indexes, stack matrix, port rulings, MIGRATION and PUBLIC-REDACTION.', url: '/docs/handbooks/reference/', kind: 'page' },
+    { id: 'doc:handbooks/reference', title: 'Handbooks reference', text: 'Hatsu rulebooks, handbook families, per-stack rule indexes, stack matrix, port rulings, MIGRATION and PUBLIC-REDACTION.', url: '/docs/handbooks/reference/', kind: 'page' },
     ...result.data.allHandbookDoc.nodes.map((n) => ({ id: `handbook:${n.slug}`, title: `${n.title} · ${n.sectionLabel}`, text: `${n.path} ${n.excerpt ?? ''}`, url: `/docs/handbooks/reference/${n.slug}/`, kind: 'handbook' })),
   ];
   fs.mkdirSync(path.resolve('public'), { recursive: true });

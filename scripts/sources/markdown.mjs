@@ -15,15 +15,8 @@
 import { esc, safeHref } from './lib.mjs';
 
 export function slugifyHeading(text) {
-  return text
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[*_~]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-') || 'section';
+  // Preserve underscores, Unicode letters and each original space in GitHub-style fragment links.
+  return plainText(text).toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replace(/ /g, '-') || 'section';
 }
 
 function plainText(md) {
@@ -251,9 +244,12 @@ export function renderMarkdown(md, { resolveLink = null, stripFirstH1 = true } =
   const usedIds = new Map();
   const nextId = (raw) => {
     const base = slugifyHeading(raw);
-    const n = usedIds.get(base) ?? 0;
-    usedIds.set(base, n + 1);
-    return n === 0 ? base : `${base}-${n}`;
+    let n = usedIds.get(base) ?? 0;
+    let id = base;
+    while (usedIds.has(id)) id = `${base}-${++n}`;
+    usedIds.set(base, n);
+    usedIds.set(id, 0);
+    return id;
   };
 
   let title = null;

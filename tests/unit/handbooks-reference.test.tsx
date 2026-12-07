@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { onTestFinished } from 'vitest';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix, resolve } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
@@ -67,7 +68,7 @@ beforeAll(async () => {
 
 describe('generated handbooks reference completeness', () => {
   it('covers all 13 rule families, every stack file, the stack matrix, all 6 port pairs + INDEX, MIGRATION and PUBLIC-REDACTION', () => {
-    expect(hb.families).toHaveLength(13);
+    expect(hb.families.length).toBeGreaterThanOrEqual(13);
 
     const generatedByPath = new Map(hb.docs.map((d) => [d.path, d]));
     const slugs = hb.docs.map((d) => d.slug);
@@ -105,7 +106,9 @@ describe('generated handbooks reference completeness', () => {
     expect(stackById['react-uzf-v1']?.ruleFiles.length).toBeGreaterThanOrEqual(16);
     expect(stackById['bankai-machinery']?.overviewFiles.map((f) => f.name)).toEqual(expect.arrayContaining(['architecture.md', 'README.md']));
     expect(hb.ports.index?.path).toBe('handbooks/ports/INDEX.md');
-    expect(hb.ports.pairs).toHaveLength(6);
+    expect(hb.ports.pairs.length).toBeGreaterThanOrEqual(6);
+    expect(hb.ports.pairs.map((pair) => pair.path).sort()).toEqual(listMdUnder(hbDir, 'handbooks/ports').filter((file) => !file.endsWith('/INDEX.md')).sort());
+    expect(hb.referenceStacks.map((stack) => stack.id).sort()).toEqual(actualStacks);
     expect(hb.stackMatrix.available).toBe(true);
     expect(hb.stackMatrix.scenarios.length).toBeGreaterThanOrEqual(4);
 
@@ -134,8 +137,30 @@ describe('handbooks collector degrade path', () => {
     expect(stackMatrixDoc?.html).toContain('#stack-swiftui-tca-uzf-v2');
   });
 
+  it('escapes replacement text before rendering and ignores headings in fenced examples', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'hb-filter-'));
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+    mkdirSync(join(dir, 'handbooks'));
+    writeFileSync(join(dir, 'handbooks/VERSION'), 'v0.13');
+    writeFileSync(join(dir, 'README.md'), '| Family | Where | Prefix |\n|---|---|---|\n| UX | handbooks/ux-baseline.md | UX |\n| New | documentation | NEW |');
+    const options = {
+      repoUrl: hb.repoUrl, ref: 'main', commit: hb.commit, readAt: hb.readAt,
+      redactSource: (text: string) => text.replace('Placeholder', '<img src=x onerror=alert(1)>'),
+    };
+    const file = join(dir, 'handbooks/ux-baseline.md');
+    writeFileSync(file, '# Draft');
+    expect(() => collectHandbooks(dir, options)).toThrow(/UX rules/);
+    writeFileSync(file, '```md\n# Example\n```\n# Real title\n\n**UX-1 — Focus.** Placeholder [Ports](ports/).');
+    const page = collectHandbooks(dir, options).docs.find((doc) => doc.path === 'handbooks/ux-baseline.md');
+    expect(page?.title).toBe('Real title');
+    expect(page?.html).toContain('&lt;img');
+    expect(page?.html).not.toContain('<img');
+    expect(page?.html).toContain('#ports');
+  });
+
   it('degrades cleanly without crashing or emitting empty pages when optional files are absent from a pinned tree', () => {
     const dir = mkdtempSync(join(tmpdir(), 'hb-partial-'));
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(join(dir, 'handbooks'), { recursive: true });
     writeFileSync(join(dir, 'handbooks', 'VERSION'), 'v0.10\n');
     writeFileSync(
@@ -170,6 +195,7 @@ describe('handbooks collector degrade path', () => {
 
   it('reports missing expected stack files, missing rules/ directory, and manifest-listed port pairs absent from disk', () => {
     const dir = mkdtempSync(join(tmpdir(), 'hb-partial-stack-'));
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(join(dir, 'handbooks/stacks/swiftui-tca-uzf-v2'), { recursive: true });
     mkdirSync(join(dir, 'handbooks/ports'), { recursive: true });
     writeFileSync(join(dir, 'handbooks/VERSION'), 'v0.12\n');
@@ -247,6 +273,11 @@ describe('markdown renderer (SEC-7 and accessibility)', () => {
     expect(out.html).toContain('<blockquote><p>Quoted note</p></blockquote>');
     expect(out.html).toContain('<ul><li>item one</li><li>item two</li></ul>');
     expect(out.html).toContain('<ol><li>step one</li></ol>');
+    expect(renderMarkdown('Null\u0000byte').html).toContain('Nullbyte');
+    expect(slugifyHeading('SW-4 — Foo_bar')).toBe('sw-4--foo_bar');
+    expect(slugifyHeading('Guía  rápida')).toBe('guía--rápida');
+    expect(renderMarkdown('```md\n# Code\n```\n# Real heading').title).toBe('Real heading');
+    expect(renderMarkdown('## One\n## One-1\n## One').toc.map(({ id }) => id)).toEqual(['one', 'one-1', 'one-2']);
     expect(slugifyHeading('1. Hello `World`!')).toBe('1-hello-world');
     expect(docSlugForPath('handbooks/INDEX.md')).toBe('manifest');
     expect(docSlugForPath('handbooks/stacks/react-uzf-v1/rules/00-architecture-overview.md')).toBe('stacks/react-uzf-v1/rules/00-architecture-overview');
@@ -264,6 +295,7 @@ describe('markdown renderer (SEC-7 and accessibility)', () => {
       '',
       '   ```bash',
       '   echo "hello"',
+      '',
       '   echo "world"',
       '   ```',
     ].join('\n');
@@ -272,7 +304,7 @@ describe('markdown renderer (SEC-7 and accessibility)', () => {
     expect(out.html).toContain('<strong>SW-4 — <code>@MainActor</code> only at the <a href="https://example.com/" rel="noopener">view</a> boundary.</strong>');
     expect(out.html).not.toContain('**SW-4');
     expect(out.html).toContain('<ul><li>Parent item\n<ul><li>Nested bullet one</li><li>Nested bullet two</li></ul></li></ul>');
-    expect(out.html).toContain('<ol><li>Run the capture step:\n<pre tabindex="0"><code class="language-bash">echo &quot;hello&quot;\necho &quot;world&quot;</code></pre></li></ol>');
+    expect(out.html).toContain('<ol><li>Run the capture step:\n<pre tabindex="0"><code class="language-bash">echo &quot;hello&quot;\n\necho &quot;world&quot;</code></pre></li></ol>');
   });
 });
 
@@ -297,11 +329,15 @@ describe('HandbooksReferencePage and HandbookDocPage templates', () => {
   it('renders all 13 rule families, all 4 stacks, stack matrix, 6 port pairs, MIGRATION and PUBLIC-REDACTION', () => {
     render(<HandbooksReferencePage {...({ data: refData } as unknown as Parameters<typeof HandbooksReferencePage>[0])} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Handbooks reference');
-    expect(within(screen.getByTestId('reference-families')).getAllByRole('row')).toHaveLength(14); // 1 header + 13 families
-    expect(screen.getByTestId('reference-stacks').querySelectorAll('[data-stack]')).toHaveLength(4);
+    expect(within(screen.getByTestId('reference-families')).getAllByRole('row')).toHaveLength(hb.families.length + 1);
+    expect(screen.getByTestId('reference-stacks').querySelectorAll('[data-stack]')).toHaveLength(hb.referenceStacks.length);
     expect(screen.getByTestId('reference-stack-matrix')).toHaveTextContent('handbooks/stack-matrix.md');
     expect(screen.getByTestId('reference-ports')).toHaveTextContent('handbooks/ports/INDEX.md');
-    expect(within(screen.getByTestId('reference-ports')).getAllByRole('row')).toHaveLength(7); // 1 header + 6 pairs
+    expect(within(screen.getByTestId('reference-ports')).getAllByRole('row')).toHaveLength(hb.ports.pairs.length + 1);
+  });
+
+  it('links the Hatsu rulebooks to the separately collected plugin commit', () => {
+    render(<HandbooksReferencePage {...({ data: refData } as unknown as Parameters<typeof HandbooksReferencePage>[0])} />);
     const hatsu = buildStaticData().allSourceRepo.nodes.find((source) => source.name === 'hatsu')!;
     const rulebooks = within(screen.getByTestId('reference-hatsu'));
     for (const file of ['ROSTER.md', 'WORKFLOW.md', 'PROCESS.md']) {

@@ -77,12 +77,6 @@ function listSubdirectories(dir, relDir) {
     .sort((a, b) => a.localeCompare(b));
 }
 
-function extractFirstHeading(md, fallback) {
-  const m = md.match(/^#\s+(.+?)\s*#*$/m);
-  if (!m) return fallback;
-  return strip(m[1]);
-}
-
 function extractExcerpt(md, maxLen = 220) {
   const stripped = md
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -103,7 +97,7 @@ function relativeDocHref(fromSlug, toSlug, hash = '') {
   return `${pathPart}${hash}`;
 }
 
-export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt }) {
+export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt, redactSource = (text) => text }) {
   const sourceRef = ref && ref !== 'main' ? ref : commit;
   const sourceBlobUrl = (relPath) => `${repoUrl}/blob/${sourceRef}/${relPath}`;
 
@@ -134,13 +128,15 @@ export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt }) {
 
   function registerDoc(relPath, meta) {
     if (rawDocsByPath.has(relPath)) return rawDocsByPath.get(relPath);
-    const raw = readOptional(hbDir, relPath);
-    if (raw === null) {
+    const source = readOptional(hbDir, relPath);
+    if (source === null) {
       missingFiles.push({ path: relPath, category: meta.category, reason: MISSING_REASON });
       return null;
     }
     const slug = docSlugForPath(relPath);
-    const title = extractFirstHeading(raw, meta.fallbackTitle ?? posix.basename(relPath, '.md'));
+    // Filter source text before escaping HTML. Parse headings with the same fence and comment rules as the page.
+    const raw = redactSource(source, relPath);
+    const title = renderMarkdown(raw).title ?? meta.fallbackTitle ?? posix.basename(relPath, '.md');
     const entry = {
       slug,
       path: relPath,
@@ -393,7 +389,7 @@ export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt }) {
     return {
       slug: doc.slug,
       path: doc.path,
-      title: rendered.title ?? doc.title,
+      title: doc.title,
       category: doc.category,
       stackId: doc.stackId,
       sectionLabel: doc.sectionLabel,

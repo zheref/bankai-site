@@ -136,3 +136,5 @@ After artifact expiry or deletion, an automatic retry can occur. The failed run 
 still owed. No model credential is needed on the pin-only path.
 
 The reference links to the Hatsu roster, workflow and process rulebooks under `docs/` at the collected Hatsu commit. The handbooks and Hatsu source pins move independently.
+
+The reference page uses editorial labels for navigation, search, page descriptions and links. Stack labels and rule prefixes summarize the first family table in the pinned handbooks README and each stack’s architecture guide. The short descriptions of MIGRATION, PUBLIC-REDACTION and the handbook indexes summarize those files at the same commit. The three Hatsu link descriptions summarize the opening sections of its roster, workflow and process documents at the plugin commit. The full handbook text comes from the pinned Markdown files.

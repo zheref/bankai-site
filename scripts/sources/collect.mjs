@@ -5,8 +5,7 @@
  * versions, the pinned Nen bootstrap, every skill and agent, the README's
  * skill tables, the quick-start commands per surface, the gates and model
  * tiers, the Nen verb index, the configuration files, the handbook families
- * and both changelogs. Nothing here is typed by hand: a value the repository
- * does not carry is absent, never invented.
+ * and both changelogs. The handbooks index adds short navigation labels and summaries documented in docs/SOURCES.md.
  *
  * Refuses a checkout whose HEAD is not the commit sources.json pins, unless
  * BANKAI_SOURCES_ALLOW_DRIFT=1 (the report then records the drift).
@@ -17,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { createHighlighter } from 'shiki';
 import {
   readSources, repoDir, read, frontmatter, section, tables, strip, codeBlocks, inlineHtml, generatedDir, siteRoot,
-  deepRedact, bind as bindCheckout, latestTagOf,
+  redact, deepRedact, bind as bindCheckout, latestTagOf,
 } from './lib.mjs';
 import { collectHandbooks } from './handbooks.mjs';
 
@@ -203,6 +202,7 @@ write('nen.json', {
 // ---------------------------------------------------------------- handbooks
 const hb = bind('handbooks');
 const hbData = collectHandbooks(hb, {
+  redactSource: (text, path) => redact(text, path, report, CLOUD_LABEL),
   repoUrl: sources.repos.handbooks.url,
   ref: sources.repos.handbooks.ref,
   commit: report.repos.handbooks.head,
@@ -212,7 +212,11 @@ const hbVersion = hbData.version;
 if (hbData.missingFiles.length) {
   console.warn(`handbooks: ${hbData.missingFiles.length} expected file(s) absent at pinned commit ${report.repos.handbooks.head.slice(0, 12)}: ${hbData.missingFiles.map((m) => m.path).join(', ')}`);
 }
-write('handbooks.json', hbData);
+// Never substitute into HTML, URLs or routing keys. A residual private name fails the build.
+if (JSON.stringify(deepRedact(hbData, 'handbooks.json', report, CLOUD_LABEL)) !== JSON.stringify(hbData)) {
+  throw new Error('Unredacted handbook metadata or markup. Review the pinned source before publishing.');
+}
+writeFileSync(resolve(generatedDir, 'handbooks.json'), JSON.stringify(hbData, null, 2) + '\n');
 
 // ---------------------------------------------------------------- changelogs
 function changelog(text, repo, limit = 12) {
