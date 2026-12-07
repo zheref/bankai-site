@@ -22,6 +22,8 @@ pnpm develop                # http://localhost:8000 (collects sources first)
 SHOW_PRICING=true pnpm develop   # with the hidden pricing page
 ```
 
+Gatsby prints the development URL when it starts; by default it is `http://localhost:8000`. Pass options through pnpm to change it, for example `pnpm develop --host 127.0.0.1 --port 8001`. Leave the command running while browsing, and stop it with Ctrl+C. Run `pnpm lint` separately: Gatsby's built-in development lint integration is disabled because it is incompatible with the project's ESLint version.
+
 ## Verify
 
 ```sh
