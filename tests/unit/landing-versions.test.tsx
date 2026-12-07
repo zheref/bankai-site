@@ -24,7 +24,7 @@ describe('VersionsFragment', () => {
   });
 
   it.each([
-    ['0.168.0', '0.31.0', 'v0.13'],
+    ['0.188.8', '1.0.0', 'v0.13'],
     ['v1.2.3', '2.3.4', 'v3.4.5'],
   ])('follows rebuilt source versions %s / %s / %s without copy edits', async (hatsu, nen, handbooks) => {
     const data = buildStaticData();
