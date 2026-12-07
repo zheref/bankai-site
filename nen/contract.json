@@ -1,5 +1,5 @@
 {
-  "$schema": "nen.contract/v0.1",
+  "$schema": "nen.contract/v1",
   "$comment": "What nen EXECUTES in this repository: one gatsby lane at the root. Every verb runs through pnpm scripts so CI and a Hatsu session run the same argv. The policy half is nen/workflow.json.",
   "project": {
     "lanes": {

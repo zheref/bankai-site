@@ -41,14 +41,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # Pinned by ref. Re-pinning this repository is this one value; the
-      # bootstrap verifies the binary it fetches against the release manifest.
+      # Update the ref and trusted script checksum together. The verified
+      # bootstrap checks the binary against the release manifest.
       - name: nen
         env:
-          NEN_REF: v0.28.0
+          NEN_REF: v1.1.0
         run: |
           curl -fsSL "https://raw.githubusercontent.com/zheref/nen/${NEN_REF}/bootstrap/nen.sh" -o nen-bootstrap.sh
-          echo "NEN=$(bash nen-bootstrap.sh --ref "${NEN_REF}")" >> "${GITHUB_ENV}"
+          echo "abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70  nen-bootstrap.sh" | sha256sum --check -
+          nen_bin=$(bash nen-bootstrap.sh --ref "${NEN_REF}")
+          echo "NEN=${nen_bin}" >> "${GITHUB_ENV}"
 
       # Read-only: reports what this runner has against what the declaration
       # pins, and installs nothing. Exit 5 is "a pinned tool is missing" and
