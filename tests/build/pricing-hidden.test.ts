@@ -3,6 +3,9 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { resolve, join } from 'node:path';
 import { forbiddenPattern } from '../helpers/forbidden';
+import { generated } from '../helpers/generated';
+import type { SkillNode } from '../../src/features/docs/SkillDetailFragment';
+import sources from '../../sources.json';
 import names from '../../src/data/names.json';
 import { hasPendingSourceKey, isPendingSourceEntry } from '../../scripts/sources/skill-docs.mjs';
 
@@ -84,6 +87,16 @@ describe('production build (SHOW_PRICING unset)', () => {
     expect(page).toContain('From');
     expect(page).toContain('$2,500');
     expect(page).toContain('data-tbd="true"');
+  });
+  it('renders each worked example citation at the pinned Hatsu commit in production HTML', () => {
+    const { skills } = generated<{ skills: SkillNode[] }>('hatsu.json');
+    const commit = sources.repos.hatsu.commit;
+    for (const skill of skills.filter(({ hasPage }) => hasPage)) {
+      const page = html(`docs/hatsu-guide/skills/${skill.name}/index.html`);
+      const links = [...page.matchAll(/href="(https:\/\/github\.com\/zheref\/hatsu\/blob\/[^"/]+\/claude\/skills\/[^"/]+\/SKILL\.md#L[0-9]+)"/g)].map((match) => match[1]);
+      const expected = skill.skillDoc?.examples.map(({ sourceRef }) => `https://github.com/zheref/hatsu/blob/${commit}/${sourceRef}`) ?? [];
+      expect(links, skill.name).toEqual(expected);
+    }
   });
   it('keeps #skill-<name> anchors on the Hatsu guide, emits dedicated skill pages for every pinned skill, and renders no pendingSource entry anywhere (cards, pages, routes, nav, search, sitemap)', () => {
     const guide = html('docs/hatsu-guide/index.html');
