@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import { mockStaticQuery, buildStaticData } from '../helpers/staticQuery';
+import { generated } from '../helpers/generated';
 import { DocsDataContext, type DocsData, SkillCatalogue } from '@/features/docs/DocsComponents';
 import { SkillDetailFragment, skillPath, skillCardAnchor, type SkillNode } from '@/features/docs/SkillDetailFragment';
 import { DOCS_NAV } from '@/features/docs/DocsNav';
@@ -11,6 +12,8 @@ import SkillPage, { Head } from '@/templates/SkillPage';
 import { isPendingSourceEntry, isValidSkillName, parseSkillMarkdown, loadSkillGuides, buildSkillDoc } from '../../scripts/sources/skill-docs.mjs';
 
 const data = buildStaticData();
+const hatsuSource = generated<{ repos: { hatsu: { dir: string; head: string; pinned: string } } }>('report.json').repos.hatsu;
+const collectedHatsu = data.allSourceRepo.nodes.find((repo) => repo.name === 'hatsu')!.commit;
 beforeAll(async () => { await mockStaticQuery(data); });
 const Docs = ({ children }: { children: React.ReactNode }) => <DocsDataContext.Provider value={data as unknown as DocsData}>{children}</DocsDataContext.Provider>;
 
@@ -145,12 +148,14 @@ describe('SkillDetailFragment and SkillPage', () => {
   const skillIndex = Object.fromEntries(skills.map((s) => [s.name, { alias: s.alias, hasPage: s.hasPage }]));
 
   it('renders every pinned skill page with arguments, worked examples, related links and guide anchor', () => {
+    expect(hatsuSource.head).toBe(hatsuSource.pinned);
+    expect(hatsuSource.head).toBe(collectedHatsu);
     for (const name of PINNED_SKILLS) {
       const skill = skills.find((s) => s.name === name)!;
       expect(skill.hasPage, name).toBe(true);
       const { unmount } = render(
         <Docs>
-          <SkillDetailFragment skill={skill} sourceRef="v1.0.3" skillIndex={skillIndex} />
+          <SkillDetailFragment skill={skill} sourceRef={collectedHatsu} skillIndex={skillIndex} />
         </Docs>,
       );
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(name);
@@ -162,16 +167,19 @@ describe('SkillDetailFragment and SkillPage', () => {
       expect(screen.getByTestId('skill-limits').querySelectorAll('li').length).toBeGreaterThan(0);
       if (FIRST_BATCH.includes(name) || skill.skillDoc?.nature) expect(screen.getByTestId('skill-nature')).toBeInTheDocument();
       const path = `claude/skills/${name}/SKILL.md`;
-      const source = readFileSync(join('.sources', 'hatsu', path), 'utf8').split(/\r?\n/);
+      const source = readFileSync(join(hatsuSource.dir, path), 'utf8').split(/\r?\n/);
+      expect(source[0]?.trim(), path).toBe('---');
+      const closingLine = source.findIndex((line, index) => index > 0 && line.trim() === '---') + 1;
+      expect(closingLine, path).toBeGreaterThan(1);
       const citations = within(screen.getByTestId('skill-examples')).getAllByRole('link');
       expect(citations).toHaveLength(skill.skillDoc!.examples.length);
       for (const link of citations) {
         const ref = link.textContent ?? '';
         const [file, line] = ref.split('#L');
         expect(file).toBe(path);
-        expect(Number(line)).toBeGreaterThan(4);
+        expect(Number(line), ref).toBeGreaterThan(closingLine);
         expect(source[Number(line) - 1]?.trim(), ref).toBeTruthy();
-        expect(link).toHaveAttribute('href', `https://github.com/zheref/hatsu/blob/v1.0.3/${ref}`);
+        expect(link).toHaveAttribute('href', `https://github.com/zheref/hatsu/blob/${collectedHatsu}/${ref}`);
       }
       expect(screen.getByTestId('related-skills').querySelectorAll('a').length).toBeGreaterThan(0);
       unmount();
@@ -182,7 +190,7 @@ describe('SkillDetailFragment and SkillPage', () => {
 
   it('links related skills directly to their pages', () => {
     const en = skills.find((s) => s.name === 'en')!;
-    render(<Docs><SkillDetailFragment skill={en} sourceRef="v1.0.3" skillIndex={skillIndex} /></Docs>);
+    render(<Docs><SkillDetailFragment skill={en} sourceRef={collectedHatsu} skillIndex={skillIndex} /></Docs>);
     const related = screen.getByTestId('related-skills');
     expect(within(related).getByRole('link', { name: /cleanup/ })).toHaveAttribute('href', skillPath('cleanup'));
     expect(within(related).getByRole('link', { name: /mukai/ })).toHaveAttribute('href', skillPath('mukai'));
@@ -191,7 +199,7 @@ describe('SkillDetailFragment and SkillPage', () => {
   it('keeps a guide anchor when a related skill has no dedicated page', () => {
     const en = skills.find((skill) => skill.name === 'en')!;
     const partial = { ...skillIndex, mukai: { alias: 'Prepare a PR', hasPage: false } };
-    render(<Docs><SkillDetailFragment skill={en} sourceRef="v1.0.3" skillIndex={partial} /></Docs>);
+    render(<Docs><SkillDetailFragment skill={en} sourceRef={collectedHatsu} skillIndex={partial} /></Docs>);
     const links = within(screen.getByTestId('related-skills'));
     expect(links.getByRole('link', { name: /mukai/ })).toHaveAttribute('href', skillCardAnchor('mukai'));
   });
@@ -211,7 +219,7 @@ describe('SkillDetailFragment and SkillPage', () => {
         limits: [],
       },
     };
-    const { container } = render(<Docs><SkillDetailFragment skill={synthetic} sourceRef="v1.0.3" skillIndex={skillIndex} /></Docs>);
+    const { container } = render(<Docs><SkillDetailFragment skill={synthetic} sourceRef={collectedHatsu} skillIndex={skillIndex} /></Docs>);
     expect(screen.getByText('This skill takes no arguments.')).toBeInTheDocument();
     expect(screen.getByTestId('skill-no-examples')).toHaveTextContent('does not include a worked example');
     expect(container.querySelector('#what-runs dl')).toBeNull();
@@ -219,7 +227,7 @@ describe('SkillDetailFragment and SkillPage', () => {
 
   it('throws if SkillDetailFragment receives a skill with no skillDoc', () => {
     const en = skills.find((s) => s.name === 'en')!;
-    expect(() => render(<Docs><SkillDetailFragment skill={{ ...en, skillDoc: null }} sourceRef="v1.0.3" skillIndex={skillIndex} /></Docs>)).toThrow(/missing skillDoc/);
+    expect(() => render(<Docs><SkillDetailFragment skill={{ ...en, skillDoc: null }} sourceRef={collectedHatsu} skillIndex={skillIndex} /></Docs>)).toThrow(/missing skillDoc/);
   });
 
   it('renders SkillPage template with nav, TOC, and SEO Head', () => {

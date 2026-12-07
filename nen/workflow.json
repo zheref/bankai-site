@@ -1,5 +1,5 @@
 {
-  "$schema": "nen.workflow/v0.1",
+  "$schema": "nen.workflow/v1",
   "$comment": "Written by `nen scaffold init`. This file is POLICY -- what the delivery loop's parameters are. What nen EXECUTES lives in nen/contract.json. Every key here is optional and carries the default nen applies when it is absent; delete anything you do not want to state. `nen schema check` validates it.",
   "branch": {
     "template": "{model}/{persona}/{descriptor}",

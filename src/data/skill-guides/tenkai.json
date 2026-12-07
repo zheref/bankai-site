@@ -53,6 +53,7 @@
   "limits": [
     "Diagnose is the default posture: apply never runs implicitly without your confirmation or explicit repair request.",
     "Never overwrites hand-written or foreign files, never invents a colour taxonomy, and never writes Nen-owned scaffold files directly.",
-    "Never merges, pushes, or opens a pull request on its own; adoption PRs land through your normal review and merge gate (G2 in a consumer, G4 in a canon repo)."
+    "Never merges, pushes, or opens a pull request on its own; adoption PRs land through your normal review and merge gate (G2 in a consumer, G4 in a canon repo).",
+    "Review workflow edits independently. The guard reads its script from the base commit, but a pull request can change the workflow that calls it."
   ]
 }

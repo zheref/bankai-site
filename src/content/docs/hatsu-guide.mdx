@@ -10,6 +10,14 @@ Hatsu is the governance harness: a plugin of skills and agents for Claude Code, 
 
 <SourceStamp />
 
+## v1.0.4 notes
+
+[Hatsu v1.0.4](https://github.com/zheref/hatsu/releases/tag/v1.0.4) installs Nen v1.1.0 on a fresh setup. Nen 1.0 remains compatible. Follow the [upgrade guide](../getting-started/#hatsu-1x-upgrade-note) to bring an older checkout up to date.
+
+Pull request checks read their guard scripts from the base commit. Review changes to workflow files independently because a pull request can still change the workflow that runs the checks. When adopting a repository, keep only one of the supported filenames for each guard.
+
+Stable releases now request a site refresh. Publishing a release alone does not deploy the site.
+
 ## v1.0.3 notes
 
 [Hatsu v1.0.3](https://github.com/zheref/hatsu/releases/tag/v1.0.3) moves to Nen 1.x and public `/v1` identifiers. Follow the [upgrade steps](../getting-started/#hatsu-1x-upgrade-note) before refreshing a 0.x consumer.

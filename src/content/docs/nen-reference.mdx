@@ -16,16 +16,26 @@ Two commands that need nothing but a clone: no target repository, no network, no
 
 <Snippet id="nen-try" showSource />
 
+## v1.1.0 notes
+
+[Nen v1.1.0](https://github.com/zheref/nen/releases/tag/v1.1.0) accepts the same 1.0 minimum. The v1.1.0 changelog corrects the Git minimum for release comparisons, ahead checks and pull request worktree dry runs to 2.45. These commands use `--no-lazy-fetch`, which older Git versions refuse. [Nen changelog correction](https://github.com/zheref/nen/blob/d907a6a61d16c298e96c6abbd91d39d27590169f/CHANGELOG.md#L17).
+
+- Start a report with `nen report desk` and see related validation errors together.
+- Readiness reports identify the configured reviewer when a check has no separate review evidence.
+- A matching workflow name alone no longer overrides a required status. Linked jobs and startup failures still matter.
+
+See the [release changes](../changelog/#nen) and [installation options](../getting-started/#nen-1x-upgrade-note).
+
 ## v1.0.0 notes
 
 The [v1.0.0 release](https://github.com/zheref/nen/releases/tag/v1.0.0) (2026-12-04) moves the compatibility floor to `1.0`. Nen 1.0 refuses 0.x pins and `/v0.x` consumer configuration IDs. Hatsu v1.0.3 adopted the new identifiers. Follow the [migration guide](../getting-started/#hatsu-1x-upgrade-note) if you still use Hatsu v0.188.8.
 
-The site's [Changelog](../changelog/#nen) page renders a 14-item excerpt of the 78 bullet lines in v1.0.0's `CHANGELOG.md` section; read the full release notes there.
+The [Changelog](../changelog/#nen) shows the latest collected changes. See the [v1.0.0 release notes](https://github.com/zheref/nen/releases/tag/v1.0.0) for the original migration details.
 
 - **Compatibility floor and persisted state:** Nen 1.0 refuses 0.x pins and `/v0.x` consumer configuration IDs. Legacy readers accept older IDs for persisted state (including older stop markers, runner plans and worktree manifests) and write the current format on normal updates. Repin to `1.0` and rename Nen `$schema` values in the same PR.
 - **Schema and contract IDs (`/v1`):** all current Nen contract and schema IDs use `/v1`. Rename the remaining Nen `$schema` values in `nen/contract.json`, `nen/workflow.json`, `nen/decisions.json` (plus its versioned `contract` field if present) and any prose lint rules file in the repin PR. The retired `issue.edit-body` IDs (`v0.1` and `v0.2`) and `wc.catch-up` ID (`v0.1`) have no aliases.
-- **`nen/gates.json` two-step:** add `"$schema": "nen.gates/v1"` beside the required integer `"version": 1` in `nen/gates.json`. Land that schema key on the existing 0.x pin first, then use that base for the repin PR (`dependency.minimum` `"1.0"`, `dependency.pinned_ref` `"v1.0.0"`, refreshed bootstrap pins, and the remaining `/v1` schema IDs) and verify with `nen shu tools` and `nen schema check` using the 1.0 binary.
-- **Git version requirements:** `nen tag cut` and post-cut `nen release preflight --expect-tag-at` require **Git 2.45 or later** (post-cut `--expect-tag-at` requires `--no-lazy-fetch`; older Git refuses the probe so the tag row fails closed). Separately, `nen release compare`, `nen wc ahead` and PR worktree dry runs require **Git 2.44 or later**.
+- **`nen/gates.json` two-step:** add `"$schema": "nen.gates/v1"` beside the required integer `"version": 1` in `nen/gates.json`. Land that schema key on the existing 0.x pin first, then use that base for the repin PR. The original migration used `dependency.minimum` `"1.0"` and `dependency.pinned_ref` `"v1.0.0"`. The [current installation steps](../getting-started/#nen-1x-upgrade-note) give the pin for Hatsu v1.0.4.
+- **Git version requirements:** the v1.0.0 notes specify Git 2.45 for `nen tag cut` and post-cut `nen release preflight --expect-tag-at`. Those notes listed Git 2.44 for three other commands. See the [v1.1.0 notes above](#v110-notes) for the corrected minimum. [Original requirements](https://github.com/zheref/nen/blob/d907a6a61d16c298e96c6abbd91d39d27590169f/CHANGELOG.md#L42).
 - **`nen tag cut --previous-tag`:** pass `--previous-tag` (the previous release tag) to `nen tag cut` in both `marker` and `release` modes; omitting the flag exits 2.
 - **`nen surface marker`:** reads a placed file's target surface and marker grammar through the same reader as `surface mirror`, performing no comparison, refresh or write (`nen surface marker --file` with a path, plus optional `--repo <path>` and `--json`; `--under` with a directory and `--surface` finds current generated files without following nested symlinks). Retired Antigravity markers remain distinguishable from current generation (`generated: false`, exit 1). Hatsu v0.188.8 has not switched to this verb. ([#695](https://github.com/zheref/nen/pull/695))
 - **Breaking verbs:** `nen wc catch-up` requires `--trailer "Key: alias"` on every merge (`--strategy merge`, `auto` resolving to a merge, and resumed merges; omitting it exits 2) and uses `Merge origin/` plus the base branch name as the merge subject; `nen wc squash` on a one-commit range now rewrites that commit's message under the same trailer and published-commit refusals; an empty `--line` against an unbracketed leading literal exits 2 (and a bracketed word introducer with no value exits 2); `nen direct` validates the registry on load (`nen direct registry`, `resolve`, `matrix`); declared-unsupported `nen shu` seats now print `declared unsupported: …` on stdout instead of stderr (exit code stays 4).

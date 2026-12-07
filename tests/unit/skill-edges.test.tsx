@@ -73,7 +73,7 @@ describe('incomplete skill metadata', () => {
     };
     const { container } = render(
       <DocsDataContext.Provider value={data as unknown as DocsData}>
-        <SkillDetailFragment skill={skill} sourceRef="v1.0.3" skillIndex={{}} />
+        <SkillDetailFragment skill={skill} sourceRef="fixture-ref" skillIndex={{}} />
       </DocsDataContext.Provider>,
     );
     expect(screen.getByText('An open pull request')).toBeInTheDocument();
@@ -97,9 +97,9 @@ it('links a section citation to the original file and preserves an unfamiliar sk
   };
   render(
     <DocsDataContext.Provider value={data as unknown as DocsData}>
-      <SkillDetailFragment skill={skill} sourceRef="v1.0.3" skillIndex={{}} />
+      <SkillDetailFragment skill={skill} sourceRef="fixture-ref" skillIndex={{}} />
     </DocsDataContext.Provider>,
   );
   expect(screen.getByText('New group')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: section })).toHaveAttribute('href', 'https://github.com/zheref/hatsu/blob/v1.0.3/claude/skills/en/SKILL.md');
+  expect(screen.getByRole('link', { name: section })).toHaveAttribute('href', 'https://github.com/zheref/hatsu/blob/fixture-ref/claude/skills/en/SKILL.md');
 });

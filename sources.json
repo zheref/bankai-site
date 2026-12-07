@@ -5,19 +5,19 @@
     "hatsu": {
       "url": "https://github.com/zheref/hatsu",
       "follow": "release",
-      "ref": "v1.0.3",
-      "commit": "2b6901ab764e08aaab697a81b9461ad692ff9d25",
-      "version": "1.0.3",
+      "ref": "v1.0.4",
+      "commit": "c66bf80605d50f3972e73259f6f0579e524262a1",
+      "version": "1.0.4",
       "versionFrom": ".claude-plugin/plugin.json#version",
       "reads": ["README.md", "docs/using/*.md", "docs/WORKFLOW.md", "docs/ROSTER.md", "docs/PROCESS.md", "docs/config/README.md", "claude/skills/*/SKILL.md", "claude/agents/*.md", ".claude-plugin/plugin.json", "nen/contract.json", "nen/workflow.json", "CHANGELOG.md"]
     },
     "nen": {
       "url": "https://github.com/zheref/nen",
       "follow": "release",
-      "ref": "v1.0.0",
-      "commit": "07024648bb3109c5dfbb59d820071a0f25b6e4a1",
-      "version": "1.0.0",
-      "versionFrom": "package.json#version (latest tag v1.0.0)",
+      "ref": "v1.1.0",
+      "commit": "d907a6a61d16c298e96c6abbd91d39d27590169f",
+      "version": "1.1.0",
+      "versionFrom": "package.json#version (latest tag v1.1.0)",
       "reads": ["README.md", "docs/USAGE.md", "CHANGELOG.md", "package.json"]
     },
     "handbooks": {
