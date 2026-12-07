@@ -14,7 +14,7 @@
       "title": "Check prerequisites for a turn",
       "command": "hatsu:ten ren",
       "outcome": "Identify the active plugin and its Nen contract. Check the requirements for ren before editing a project.",
-      "sourceRef": "claude/skills/ten/SKILL.md#L3"
+      "sourceRef": "claude/skills/ten/SKILL.md#L9"
     }
   ],
   "relatedSkills": [

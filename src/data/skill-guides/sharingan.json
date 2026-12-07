@@ -1,12 +1,12 @@
 {
   "name": "sharingan",
   "whenToUse": "An open pull request needs changes, replies or further verification before its next human decision.",
-  "invocation": "hatsu:sharingan <CODE>#<PR> [to <gate>]",
+  "invocation": "hatsu:sharingan [<CODE>#<PR>] [to <gate>]",
   "arguments": [
     {
       "token": "<CODE>#<PR>",
       "required": false,
-      "description": "Registered project code followed by the number of the pull request."
+      "description": "Provide a registered project code and an open pull request number. Omit them only if the current branch identifies one open pull request."
     },
     {
       "token": "to <gate>",

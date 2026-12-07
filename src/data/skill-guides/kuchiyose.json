@@ -28,13 +28,13 @@
       "title": "Preview installing the reviewers CI tier without mutating the repository",
       "command": "hatsu:kuchiyose tier reviewers --dry-run\nnen parse kuchiyose --grammar \"[tier <tier>] [--repo <path>] [--dry-run]\" --line=\"tier reviewers --dry-run\"",
       "outcome": "Verifies tenkai_adopt.sh diagnose exits 0 on core, resolves the provider's pinned release tag commit, validates the tier catalogue, asks per-consumer rulings in one picker, renders into scratch, and prints the maintainer ceremony without editing the repo.",
-      "sourceRef": "claude/skills/kuchiyose/SKILL.md §§ 1–5"
+      "sourceRef": "claude/skills/kuchiyose/SKILL.md#L38"
     },
     {
       "title": "Verify whether installed reviewer lanes are live on an open pull request",
       "command": "hatsu:kuchiyose verify --pr <n>\n\"$hatsu_root/scripts/gh_token_env.sh\" nen pr ready <n> --gh-repo <slug> --gates <g> --json > <scratch>/ready.json",
       "outcome": "Reads each lane's event-run state from nen pr ready --json (never from check-run colour alone) and reports whether each lane is live, waiting on App/secret ceremony steps, or missing a caller trigger.",
-      "sourceRef": "claude/skills/kuchiyose/SKILL.md §§ 1, 6"
+      "sourceRef": "claude/skills/kuchiyose/SKILL.md#L38"
     }
   ],
   "relatedSkills": [

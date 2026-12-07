@@ -91,6 +91,8 @@ const GROUPS: Array<[string, string]> = [['session', 'Session'], ['turn-loop', '
 
 export function SkillCatalogue() {
   const d = useDocsData();
+  const hatsu = slice(d, 'allSourceRepo', 'skills').nodes.find((repo) => repo.name === 'hatsu');
+  if (!hatsu?.commit) throw new Error('Skill catalogue needs the collected Hatsu commit');
   const proposed = Object.fromEntries(siteConfig.proposedRenames.map((r) => [r.from, r.to]));
   return (
     <div data-testid="skill-catalogue">
@@ -116,7 +118,7 @@ export function SkillCatalogue() {
                   </dl>
                   <details className="mt-2 text-xs text-muted"><summary className="cursor-pointer">frontmatter description, verbatim</summary><p className="mt-1">{s.frontmatterDescription}</p></details>
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <a href={`${siteConfig.github.hatsu}/blob/main/${s.path}`} rel="noopener" className="inline-flex min-h-11 items-center font-mono text-xs text-accent">{s.path}</a>
+                    <a href={`${siteConfig.github.hatsu}/blob/${hatsu.commit}/${s.path}`} rel="noopener" className="inline-flex min-h-11 items-center font-mono text-xs text-accent">{s.path}</a>
                     {s.hasPage ? <Link to={`/docs/hatsu-guide/skills/${s.name}/`} className="inline-flex min-h-11 items-center font-mono text-xs text-accent" data-testid={`skill-page-link-${s.name}`}>{t('docs.skillPage')} →</Link> : null}
                   </div>
                 </li>

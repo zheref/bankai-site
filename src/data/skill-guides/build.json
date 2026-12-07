@@ -14,7 +14,7 @@
       "command": "hatsu:build HA#12\nnen parse build --grammar \"<code>#<n>\" --line \"HA#12\"",
       "output": "code: HA\nn: 12",
       "outcome": "Resolves HA through nen repo resolve, reads issue #12, confirms Kurapika's work mode, runs classify (if axes are missing) and direct, creates an isolated worktree under .nen/worktrees/<surface>/, and drives ren → aka → mukai → en to the G2/G4 merge prompt.",
-      "sourceRef": "claude/skills/build/SKILL.md §§ 1–4 and README.md § Workflows (parse verified live against nen 0.31.0)"
+      "sourceRef": "claude/skills/build/SKILL.md#L21"
     }
   ],
   "relatedSkills": [

@@ -126,6 +126,8 @@ describe('production build (SHOW_PRICING unset)', () => {
         }
       }
     }
+    expect(published.length).toBeGreaterThanOrEqual(63);
+    expect(published).toEqual(expect.arrayContaining(['en', 'build', 'book', 'mukai']));
     for (const name of published) {
       const page = html(`docs/hatsu-guide/skills/${name}/index.html`);
       expect(page).toContain(`data-skill-page="${name}"`);

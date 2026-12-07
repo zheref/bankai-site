@@ -56,7 +56,7 @@ exports.createSchemaCustomization = ({ actions }) => {
     type HatsuSkillArgument { token: String!, required: Boolean!, description: String! }
     type HatsuSkillExample { title: String!, command: String!, commandHtml: String!, output: String, outputHtml: String, outcome: String!, sourceRef: String! }
     type HatsuSkillRelated { name: String!, reason: String! }
-    type HatsuSkillDoc { title: String!, nature: String, whenToUse: String!, invocationCode: String!, invocationHtml: String!, arguments: [HatsuSkillArgument!]!, examples: [HatsuSkillExample!]!, noExampleNote: String, relatedSkills: [HatsuSkillRelated!]!, referencedSkills: [String!]!, limits: [String!]! }
+    type HatsuSkillDoc { nature: String, whenToUse: String!, invocationCode: String!, invocationHtml: String!, arguments: [HatsuSkillArgument!]!, examples: [HatsuSkillExample!]!, noExampleNote: String, relatedSkills: [HatsuSkillRelated!]!, limits: [String!]! }
     type HatsuSkill implements Node { name: String!, alias: String, aliasSource: String, description: String, gate: String, group: String, frontmatterDescription: String, meaningHtml: String, stepsHtml: String, calledByHtml: String, prerequisitesHtml: [String], runsHtml: [String], workflowNames: [String], inNamesMap: Boolean, inReadme: Boolean, path: String, hasPage: Boolean, skillDoc: HatsuSkillDoc, order: Int }
     type HatsuAgentMode { mode: String, lane: String, stops: String, alias: String }
     type HatsuAgent implements Node { name: String!, alias: String, aliasSource: String, description: String, frontmatterDescription: String, model: String, disciplineHtml: String, raisedByHtml: String, standingHtml: String, modes: [HatsuAgentMode], inNamesMap: Boolean, path: String, order: Int }

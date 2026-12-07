@@ -177,7 +177,6 @@ export function loadSkillGuides(guidesDir, knownSkillNames) {
 export function buildSkillDoc(parsed, guide, hl) {
   const invocationCode = guide.invocation ?? parsed.invocationBlock ?? `hatsu:${guide.name}`;
   return {
-    title: parsed.title,
     nature: parsed.nature,
     whenToUse: guide.whenToUse,
     invocationCode,
@@ -194,7 +193,6 @@ export function buildSkillDoc(parsed, guide, hl) {
     })),
     noExampleNote: guide.noExampleNote ?? null,
     relatedSkills: guide.relatedSkills,
-    referencedSkills: parsed.referencedSkills,
     limits: guide.limits ?? [],
   };
 }

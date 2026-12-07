@@ -11,7 +11,6 @@ export type SkillExample = { title: string; command: string; commandHtml: string
 export type SkillRelated = { name: string; reason: string };
 
 export type SkillDocData = {
-  title: string;
   nature: string | null;
   whenToUse: string;
   invocationCode: string;
@@ -20,7 +19,6 @@ export type SkillDocData = {
   examples: SkillExample[];
   noExampleNote: string | null;
   relatedSkills: SkillRelated[];
-  referencedSkills: string[];
   limits: string[];
 };
 

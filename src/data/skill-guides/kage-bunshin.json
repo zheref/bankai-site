@@ -4,9 +4,19 @@
   "invocation": "hatsu:kage-bunshin <url> [<url> ...] --sequential | --parallel [--cap <n>]",
   "arguments": [
     {
-      "token": "<url> [<url> ...] --sequential | --parallel [--cap <n>]",
+      "token": "<url> [<url> ...]",
       "required": true,
-      "description": "One or more GitHub issue URLs. Use --sequential for the listed order or --parallel with an optional --cap for concurrent work."
+      "description": "One or more GitHub issue URLs, in the order to process them."
+    },
+    {
+      "token": "--sequential | --parallel",
+      "required": true,
+      "description": "Choose one mode. Sequential work follows the list. Parallel work can process multiple issues at once."
+    },
+    {
+      "token": "--cap <n>",
+      "required": false,
+      "description": "Limit the number of simultaneous issues when using --parallel."
     }
   ],
   "examples": [

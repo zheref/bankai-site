@@ -13,13 +13,13 @@
       "title": "Inventory and clean up this sitting plus prior leftovers",
       "command": "hatsu:cleanup",
       "outcome": "Shizuku runs Pass 1 (inventory), classifies rows through cleanup_plan_guard.mts into Deterministic (D1…), Proposed (P1…), and Named plan-only (N1…), asks one picker (A deterministic · B deterministic + ticked proposed · C none), executes only picked rows with pre-delete re-checks, and reports bytes freed.",
-      "sourceRef": "claude/skills/cleanup/SKILL.md §§ 1, 3–6"
+      "sourceRef": "claude/skills/cleanup/SKILL.md#L19"
     },
     {
       "title": "Scope cleanup to one effort or every leftover",
       "command": "hatsu:cleanup for <CODE>#<N>\nhatsu:cleanup for all",
       "outcome": "Writes the cleanup marker under <core>/.nen/cleanup/<CODE>-<N>.json or <core>/.nen/cleanup/all.json, presents only matching rows in the picker, and remembers unpicked rows in declined.jsonl.",
-      "sourceRef": "claude/skills/cleanup/SKILL.md §§ 1, 7"
+      "sourceRef": "claude/skills/cleanup/SKILL.md#L19"
     }
   ],
   "relatedSkills": [
@@ -43,6 +43,7 @@
   "limits": [
     "Never deletes anything before your picker answer, and never deletes the trunk branch, an open PR's branch/base, or core's .nen/ ledgers.",
     "Never discards an uninspected or dirty tree deterministically; dirty worktrees and unknown owners are always proposed.",
-    "Billed resources (runners, releases, Actions caches/artifacts) are plan-only (named) and never deleted by cleanup."
+    "Billed resources (runners, releases, Actions caches/artifacts) are plan-only (named) and never deleted by cleanup.",
+    "The saved cleanup plan uses hatsu.cleanup.plan/v1. Confirm the chosen rows before applying it."
   ]
 }

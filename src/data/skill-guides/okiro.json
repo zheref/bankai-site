@@ -28,13 +28,13 @@
       "title": "Preview a fresh project scaffold without writing any files",
       "command": "hatsu:okiro --stack <id> --name <project> --dry-run\nnen scaffold new --stack <id> --name <project> --dir <absolute target> --marker-env HATSU_AGENT --agent-trailer Hatsu-Agent --dry-run --json",
       "outcome": "Verifies the current directory is completely empty (refusing if even .git exists), previews Nen's proposed files, post-steps, Tenkai adoption items, and the single planned initial commit, and exits without writing anywhere.",
-      "sourceRef": "claude/skills/okiro/SKILL.md §§ 1–3 and docs/using/okiro.md"
+      "sourceRef": "claude/skills/okiro/SKILL.md#L12"
     },
     {
       "title": "Resume an interrupted bootstrap run safely",
       "command": "hatsu:okiro --resume",
       "outcome": "Reads the recorded journal (from .nen/okiro/ or the reported pre-move scratch path), checks file hashes and git history before skipping completed seams, and stops for inspection if any foreign or altered files are found.",
-      "sourceRef": "claude/skills/okiro/SKILL.md §§ 1, 5"
+      "sourceRef": "claude/skills/okiro/SKILL.md#L12"
     }
   ],
   "relatedSkills": [

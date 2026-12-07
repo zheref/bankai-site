@@ -28,13 +28,13 @@
       "title": "Classify an inline effort whose first word happens to be backlog",
       "command": "hatsu:classify backlog board renders twice",
       "outcome": "Because \"board renders twice\" does not resolve as a repository via nen repo resolve, classify treats the input as inline text rather than a backlog sweep, grades lang/ and job/ signals in the report, and writes no GitHub labels.",
-      "sourceRef": "claude/skills/classify/SKILL.md § 1 step 2"
+      "sourceRef": "claude/skills/classify/SKILL.md#L33"
     },
     {
       "title": "Sweep and apply missing labels across a repository backlog",
       "command": "hatsu:classify backlog\nnen classify apply --taxonomy \"$hatsu_root/contracts/classify.taxonomy.json\" --repo <checkout> \\\n  --target <owner/name> --plan \"$PWD/plan.json\" --ledger <checkout>/.nen/label-ledger.jsonl --run",
       "outcome": "Reads open issues with nen classify status --open --with-body --json, presents one table with applied rows, low-confidence keys, undecidable axes, and injection-suspect flags, and runs nen classify apply only after you confirm.",
-      "sourceRef": "claude/skills/classify/SKILL.md §§ 1–2, 5"
+      "sourceRef": "claude/skills/classify/SKILL.md#L33"
     }
   ],
   "relatedSkills": [

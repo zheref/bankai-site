@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
@@ -14,6 +14,7 @@ const data = buildStaticData();
 beforeAll(async () => { await mockStaticQuery(data); });
 const Docs = ({ children }: { children: React.ReactNode }) => <DocsDataContext.Provider value={data as unknown as DocsData}>{children}</DocsDataContext.Provider>;
 
+const FIRST_BATCH = ['en', 'direct', 'build', 'classify', 'cleanup', 'tenkai', 'getsuga', 'bakuryuha', 'okiro', 'kuchiyose'];
 const PINNED_SKILLS = (data.allHatsuSkill.nodes as unknown as SkillNode[]).map(({ name }) => name);
 
 describe('skill-docs build-time parser and validator', () => {
@@ -122,11 +123,15 @@ describe('skill-docs build-time parser and validator', () => {
 
 describe('SkillCatalogue anchors and page links', () => {
   it('keeps #skill-<name> anchors for every pinned skill and links pinned cards to their dedicated pages', () => {
+    expect(PINNED_SKILLS.length).toBeGreaterThanOrEqual(63);
+    expect(PINNED_SKILLS).toEqual(expect.arrayContaining(FIRST_BATCH));
     const { container } = render(<Docs><SkillCatalogue /></Docs>);
     const skills = data.allHatsuSkill.nodes as unknown as SkillNode[];
     for (const skill of skills) {
       const card = container.querySelector(`#skill-${skill.name}`);
       expect(card, `#skill-${skill.name}`).not.toBeNull();
+      const pin = data.allSourceRepo.nodes.find((repo) => repo.name === 'hatsu')!.commit;
+      expect(card?.querySelector(`a[href*="/blob/${pin}/claude/skills/${skill.name}/SKILL.md"]`)).not.toBeNull();
     }
     for (const name of PINNED_SKILLS) {
       const link = screen.getByTestId(`skill-page-link-${name}`);
@@ -155,9 +160,19 @@ describe('SkillDetailFragment and SkillPage', () => {
       else expect(screen.getByText('This skill takes no arguments.')).toBeInTheDocument();
       expect(screen.getByTestId('skill-examples')).toBeInTheDocument();
       expect(screen.getByTestId('skill-limits').querySelectorAll('li').length).toBeGreaterThan(0);
-      if (skill.skillDoc?.nature) expect(screen.getByTestId('skill-nature')).toBeInTheDocument();
-      const citation = within(screen.getByTestId('skill-examples')).getAllByRole('link')[0];
-      expect(citation?.getAttribute('href')).toContain(`/blob/v1.0.3/claude/skills/${name}/SKILL.md`);
+      if (FIRST_BATCH.includes(name) || skill.skillDoc?.nature) expect(screen.getByTestId('skill-nature')).toBeInTheDocument();
+      const path = `claude/skills/${name}/SKILL.md`;
+      const source = readFileSync(join('.sources', 'hatsu', path), 'utf8').split(/\r?\n/);
+      const citations = within(screen.getByTestId('skill-examples')).getAllByRole('link');
+      expect(citations).toHaveLength(skill.skillDoc!.examples.length);
+      for (const link of citations) {
+        const ref = link.textContent ?? '';
+        const [file, line] = ref.split('#L');
+        expect(file).toBe(path);
+        expect(Number(line)).toBeGreaterThan(4);
+        expect(source[Number(line) - 1]?.trim(), ref).toBeTruthy();
+        expect(link).toHaveAttribute('href', `https://github.com/zheref/hatsu/blob/v1.0.3/${ref}`);
+      }
       expect(screen.getByTestId('related-skills').querySelectorAll('a').length).toBeGreaterThan(0);
       unmount();
     }
@@ -171,6 +186,14 @@ describe('SkillDetailFragment and SkillPage', () => {
     const related = screen.getByTestId('related-skills');
     expect(within(related).getByRole('link', { name: /cleanup/ })).toHaveAttribute('href', skillPath('cleanup'));
     expect(within(related).getByRole('link', { name: /mukai/ })).toHaveAttribute('href', skillPath('mukai'));
+  });
+
+  it('keeps a guide anchor when a related skill has no dedicated page', () => {
+    const en = skills.find((skill) => skill.name === 'en')!;
+    const partial = { ...skillIndex, mukai: { alias: 'Prepare a PR', hasPage: false } };
+    render(<Docs><SkillDetailFragment skill={en} sourceRef="v1.0.3" skillIndex={partial} /></Docs>);
+    const links = within(screen.getByTestId('related-skills'));
+    expect(links.getByRole('link', { name: /mukai/ })).toHaveAttribute('href', skillCardAnchor('mukai'));
   });
 
   it('handles no-argument, no-example, and no-workflow-metadata skills cleanly without empty dl', () => {
