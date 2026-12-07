@@ -1,0 +1,34 @@
+{
+  "name": "amenotejikara",
+  "whenToUse": "You want to try another branch in your usual development environment, then return to the previous checkout.",
+  "invocation": "hatsu:amenotejikara [list | <branch> [--take] | return | status]",
+  "arguments": [
+    {
+      "token": "list | <branch> | return | status",
+      "required": false,
+      "description": "List checkouts, select a branch or worktree, inspect the swap status or return to the previous checkout."
+    },
+    {
+      "token": "--take",
+      "required": false,
+      "description": "Move the selected branch to the core checkout so you can commit there. The other worktree remains on the same commit with a detached HEAD."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Choose a checkout to try",
+      "command": "hatsu:amenotejikara list",
+      "outcome": "Compare branch names, local changes and distance from the base before choosing which committed work to try in the main checkout.",
+      "sourceRef": "claude/skills/amenotejikara/SKILL.md#L43"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "amaterasu",
+      "reason": "Build and launch the declared target from your core checkout and hand back the command."
+    }
+  ],
+  "limits": [
+    "Listing changes nothing. A swap does not include uncommitted edits."
+  ]
+}

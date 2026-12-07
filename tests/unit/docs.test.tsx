@@ -25,6 +25,19 @@ describe('docs data components', () => {
     expect(aka?.querySelector('a')).toHaveAttribute('href', expect.stringContaining('claude/skills/aka/SKILL.md'));
     expect(container.querySelector('[data-skill="shibari"]')).toHaveTextContent('Proposed: musubi');
   });
+  it('keeps the skill source accessible when a release omits optional workflow metadata', () => {
+    const skill = {
+      name: 'book', group: 'backlog', alias: 'Find a rule or skill', path: 'claude/skills/book/SKILL.md',
+      description: 'Look up a rule', frontmatterDescription: 'Read-only lookup',
+      gate: null, meaningHtml: null, stepsHtml: null, prerequisitesHtml: null, calledByHtml: null,
+    };
+    const fixture = { ...data, allHatsuSkill: { nodes: [skill] } };
+    const { container } = render(<DocsDataContext.Provider value={fixture as unknown as DocsData}><SkillCatalogue /></DocsDataContext.Provider>);
+    expect(container.querySelectorAll('[data-skill]')).toHaveLength(1);
+    expect(container.querySelector('#group-session')).toBeNull();
+    expect(container.querySelector('#skill-book dt')).toBeNull();
+    expect(screen.getByRole('link', { name: skill.path })).toHaveAttribute('href', expect.stringContaining(skill.path));
+  });
   // Counts are read against the collected data, never typed: a release that adds an agent or a mode must not
   // fail the release-driven refresh (.github/workflows/sources-refresh.yml) on a stale literal.
   it('renders the lead agent with every mode and every other agent with aliases', () => {
@@ -69,7 +82,7 @@ describe('docs data components', () => {
   });
   it('renders the versions, the pin and the source stamp, and a Name with a proposed rename', () => {
     const { container } = render(<Docs><><Versions /><NenPin /><SourceStamp /><Name code="shibari" alias="PR body and open" proposed="musubi" /></></Docs>);
-    expect(container.textContent).toMatch(/Hatsu plugin v0\.\d+/);
+    expect(container.textContent).toMatch(/Hatsu plugin v1\.\d+/);
     expect(container.textContent).toContain('dependency.pinned_ref');
     expect(container.textContent).toMatch(/Read from the repositories at commit/);
     expect(screen.getByText(/Proposed: musubi/)).toBeInTheDocument();
@@ -142,10 +155,11 @@ describe('DocsSearch and DocsNav', () => {
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(input).toHaveValue('');
   });
-  it('maps the nine docs pages to their paths', () => {
-    expect(DOCS_NAV).toHaveLength(9);
+  it('maps the ten docs pages to their paths', () => {
+    expect(DOCS_NAV).toHaveLength(10);
     expect(docPath('index')).toBe('/docs/');
     expect(docPath('concepts')).toBe('/docs/concepts/');
+    expect(docPath('handbooks/reference')).toBe('/docs/handbooks/reference/');
   });
 });
 
@@ -156,7 +170,7 @@ describe('DocPage template', () => {
     render(<DocPage {...props(pageData, <p>mdx body</p>)} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Concepts');
     expect(screen.getByText('mdx body')).toBeInTheDocument();
-    expect(screen.getByTestId('docs-nav').querySelectorAll('a')).toHaveLength(9);
+    expect(screen.getByTestId('docs-nav').querySelectorAll('a')).toHaveLength(10);
     expect(screen.getByRole('link', { name: 'The loop' })).toHaveAttribute('href', '#the-loop');
   });
   it('omits the table of contents when the page has no headings', () => {

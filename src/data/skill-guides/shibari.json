@@ -1,0 +1,23 @@
+{
+  "name": "shibari",
+  "whenToUse": "You already have a pushed branch and the supporting evidence and need a checked pull request description.",
+  "invocation": "hatsu:shibari",
+  "arguments": [],
+  "examples": [
+    {
+      "title": "Open one pull request",
+      "command": "hatsu:shibari",
+      "outcome": "Read the pushed branch and its evidence, assemble the required body, check it and request the appropriate reviewers.",
+      "sourceRef": "claude/skills/shibari/SKILL.md#L21"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "mukai",
+      "reason": "The whole PR side in order: review, tests, coverage, evidence, one PR, then the offer of en."
+    }
+  ],
+  "limits": [
+    "Unpushed work must go through aka first. Mixed efforts need to be separated."
+  ]
+}

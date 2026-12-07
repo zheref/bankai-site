@@ -42,11 +42,13 @@ Hatsu's own pin today:
 
 <NenPin />
 
-Hatsu v0.188.8 requires the 0.31 floor and pins Nen v0.31.0. Upgrade them together: a 0.31 binary refuses a consumer still pinned to 0.30. The [upgrade note](../getting-started/#hatsu-v01888-upgrade-note) also explains the Codex instruction split included in this release.
+A minimum of `1.0` accepts Nen from 1.0.0 up to, but excluding, 2.0.0. A fresh install fetches the exact release shown above. A newer 1.x binary can satisfy that same minimum.
 
-Nen v1.0.0 is now the latest published CLI and moves the compatibility floor to `1.0`, refusing 0.x pins and `/v0.x` consumer configuration IDs (including Hatsu v0.188.8's `0.31` contract until a later published Hatsu release moves its pin).
+### What stays stable in 1.x
 
-See the [Nen v1.0.0](https://github.com/zheref/nen/releases/tag/v1.0.0) release notes and the [Nen v1.0.0 upgrade note](../getting-started/#nen-v100-upgrade-note).
+Patch releases fix behavior. Minor releases can add optional flags and output fields. Existing calls, defaults and documented exit codes keep working throughout 1.x. Consumers can ignore new optional output fields and should still validate configuration strictly. Removing or renaming skills, flags or required fields requires a new major release.
+
+For the two-step move from 0.x and rollback on a shared machine, see [Getting started](../getting-started/#hatsu-1x-upgrade-note) and the [stability contract published after v1.0.3](https://github.com/zheref/hatsu/blob/c6d91fdbb660b67c2aa0fb1ebd46b9187040c1b4/docs/UPGRADING-TO-1.md).
 
 ## `nen/contract.json`
 

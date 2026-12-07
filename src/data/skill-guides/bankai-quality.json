@@ -1,0 +1,23 @@
+{
+  "name": "bankai-quality",
+  "whenToUse": "You need the test tools and performance thresholds for a particular project before a release.",
+  "invocation": "hatsu:bankai-quality",
+  "arguments": [],
+  "examples": [
+    {
+      "title": "Plan a release check",
+      "command": "hatsu:bankai-quality",
+      "outcome": "Resolve the current project scenario, read its quality requirements and identify the tools for adversarial tests and performance measurements.",
+      "sourceRef": "claude/skills/bankai-quality/SKILL.md#L25"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "bankai-handbooks",
+      "reason": "Which handbooks and rule-id prefixes govern a repository, read from the pinned canon."
+    }
+  ],
+  "limits": [
+    "Choosing the tools does not prove the candidate passed the checks."
+  ]
+}

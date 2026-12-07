@@ -1,0 +1,34 @@
+{
+  "name": "backlog-board",
+  "whenToUse": "You are presenting the queue to a group or want a visual record of where decisions are waiting.",
+  "invocation": "hatsu:backlog-board <repo> [every <frequency>]",
+  "arguments": [
+    {
+      "token": "<repo>",
+      "required": true,
+      "description": "Registered repository. For a status report, use context for the current discussion or all for the full list."
+    },
+    {
+      "token": "every <frequency>",
+      "required": false,
+      "description": "Choose once, turn or state-change to control when to refresh the board."
+    }
+  ],
+  "examples": [
+    {
+      "title": "See the current discussion as a board",
+      "command": "hatsu:backlog-board context every once",
+      "outcome": "Render the issues and pull requests mentioned in this conversation grouped by the next decision each one needs.",
+      "sourceRef": "claude/skills/backlog-board/SKILL.md#L22"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "backlog-state",
+      "reason": "The backlog as one gate-oriented table. Read-only."
+    }
+  ],
+  "limits": [
+    "The board displays the same assignments as backlog-state and never advances the work."
+  ]
+}

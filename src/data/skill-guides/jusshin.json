@@ -1,0 +1,49 @@
+{
+  "name": "jusshin",
+  "whenToUse": "A repository needs more self-hosted capacity and you know which machines can supply it.",
+  "invocation": "hatsu:jusshin [for <owner/repo>] [pool <id>] [x <count>] [on <machine-code>] [--dry-run]",
+  "arguments": [
+    {
+      "token": "for <owner/repo>",
+      "required": false,
+      "description": "GitHub owner and repository to configure."
+    },
+    {
+      "token": "pool <id>",
+      "required": false,
+      "description": "Runner pool from the project declaration."
+    },
+    {
+      "token": "x <count>",
+      "required": false,
+      "description": "Number of runners to provision."
+    },
+    {
+      "token": "on <machine-code>",
+      "required": false,
+      "description": "Registered machine that will host the runners."
+    },
+    {
+      "token": "--dry-run",
+      "required": false,
+      "description": "Show the proposed work without applying it."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Preview a runner setup",
+      "command": "hatsu:jusshin for example/app --dry-run",
+      "outcome": "Inspect how the example/app repository would assign self-hosted runners before making a change.",
+      "sourceRef": "claude/skills/jusshin/SKILL.md#L43"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "tenkai",
+      "reason": "Make a repository a working consumer, deterministically; diagnoses before it writes."
+    }
+  ],
+  "limits": [
+    "A dry run does not provision a runner. Select a declared pool and machine for a real installation."
+  ]
+}

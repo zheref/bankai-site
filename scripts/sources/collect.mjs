@@ -5,8 +5,7 @@
  * versions, the pinned Nen bootstrap, every skill and agent, the README's
  * skill tables, the quick-start commands per surface, the gates and model
  * tiers, the Nen verb index, the configuration files, the handbook families
- * and both changelogs. Nothing here is typed by hand: a value the repository
- * does not carry is absent, never invented.
+ * and both changelogs. The handbooks index adds short navigation labels and summaries documented in docs/SOURCES.md.
  *
  * Refuses a checkout whose HEAD is not the commit sources.json pins, unless
  * BANKAI_SOURCES_ALLOW_DRIFT=1 (the report then records the drift).
@@ -17,8 +16,11 @@ import { execFileSync } from 'node:child_process';
 import { createHighlighter } from 'shiki';
 import {
   readSources, repoDir, read, frontmatter, section, tables, strip, codeBlocks, inlineHtml, generatedDir, siteRoot,
-  deepRedact, bind as bindCheckout, latestTagOf,
+  redact, deepRedact, bind as bindCheckout, latestTagOf,
 } from './lib.mjs';
+import { collectHandbooks } from './handbooks.mjs';
+
+import { parseSkillMarkdown, loadSkillGuides, buildSkillDoc, isValidSkillName, hasPendingSourceKey } from './skill-docs.mjs';
 
 const sources = readSources();
 const names = JSON.parse(readFileSync(resolve(siteRoot, 'src/data/names.json'), 'utf8'));
@@ -50,6 +52,12 @@ const write = (file, data) => {
   writeFileSync(resolve(generatedDir, file), JSON.stringify(deepRedact(data, file, report, CLOUD_LABEL), null, 2) + '\n');
 };
 
+// ---------------------------------------------------------------- highlighted snippets (shiki, build time, no runtime JS)
+const highlighter = await createHighlighter({ themes: ['github-dark-default', 'github-light'], langs: ['bash', 'json', 'text'] });
+// tabindex on the <pre>: it is the scroll region, so keyboard users can reach it (axe scrollable-region-focusable).
+const focusablePre = { pre(node) { node.properties.tabindex = '0'; } };
+const hl = (code, lang = 'bash') => highlighter.codeToHtml(code, { lang, themes: { dark: 'github-dark-default', light: 'github-light' }, defaultColor: false, transformers: [focusablePre] });
+
 // ---------------------------------------------------------------- hatsu
 const hatsu = bind('hatsu');
 const plugin = JSON.parse(read(hatsu, '.claude-plugin/plugin.json'));
@@ -59,7 +67,10 @@ const workflow = JSON.parse(read(hatsu, 'nen/workflow.json'));
 
 const skillDirs = readdirSync(resolve(hatsu, 'claude/skills'), { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(resolve(hatsu, 'claude/skills', d.name, 'SKILL.md')))
-  .map((d) => d.name)
+  .map((d) => {
+    if (!isValidSkillName(d.name)) throw new Error(`hatsu: invalid skill directory name ${JSON.stringify(d.name)}`);
+    return d.name;
+  })
   .sort();
 const agentFiles = plugin.agents.map((p) => basename(p, '.md'));
 
@@ -91,17 +102,23 @@ for (const t of tables(wfSection)) {
   for (const r of t.rows) workflows.push({ workflow: strip(r[0]), start: r[1], prerequisites: r[2], runs: r[3] });
 }
 
+const skillGuides = loadSkillGuides(resolve(siteRoot, 'src/data/skill-guides'), skillDirs);
 const skills = skillDirs.map((name) => {
-  const fm = frontmatter(read(hatsu, `claude/skills/${name}/SKILL.md`));
+  const skillMd = read(hatsu, `claude/skills/${name}/SKILL.md`);
+  const fm = frontmatter(skillMd);
   const n = names.skills[name];
   const row = readmeRows[name];
-  const wf = workflows.filter((w) => new RegExp(`\`${name}\\b`).test(w.start));
+  const escaped = name.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+  const wf = workflows.filter((w) => new RegExp(`\`${escaped}\\b`).test(w.start));
+  const parsed = deepRedact(parseSkillMarkdown(skillMd, name, skillDirs), `hatsu.skill.${name}`, report, CLOUD_LABEL);
+  const guide = skillGuides[name] ? deepRedact(skillGuides[name], `skill-guides/${name}.json`, report, CLOUD_LABEL) : null;
   return {
     name, alias: n?.alias ?? null, aliasSource: n?.aliasSource ?? null, description: n?.description ?? null, gate: n?.gate ?? null,
     group: n?.group ?? row?.group ?? null, frontmatterDescription: fm.description ?? '',
     meaningHtml: row ? inlineHtml(row.meaning) : null, stepsHtml: row ? inlineHtml(row.steps) : null, calledByHtml: row ? inlineHtml(row.calledBy) : null,
     prerequisitesHtml: wf.map((w) => inlineHtml(w.prerequisites)), runsHtml: wf.map((w) => inlineHtml(w.runs)), workflowNames: wf.map((w) => w.workflow),
     inNamesMap: Boolean(n), inReadme: Boolean(row), path: `claude/skills/${name}/SKILL.md`,
+    hasPage: Boolean(guide), skillDoc: guide ? buildSkillDoc(parsed, guide, hl) : null,
   };
 });
 
@@ -159,6 +176,11 @@ const contractSummary = { file: 'nen/contract.json', keys: Object.keys(contract)
 
 const unmapped = [...skills.filter((x) => !x.inNamesMap).map((x) => `skill ${x.name}`), ...agents.filter((x) => !x.inNamesMap).map((x) => `agent ${x.name}`)];
 if (unmapped.length) throw new Error(`src/data/names.json lacks ${unmapped.join(', ')}: every skill and agent in the hatsu repository needs a code name, alias and description before the site builds.`);
+const stalePending = [
+  ...skills.filter((x) => hasPendingSourceKey(names.skills[x.name])).map((x) => `skill ${x.name}`),
+  ...agents.filter((x) => hasPendingSourceKey(names.agents[x.name])).map((x) => `agent ${x.name}`),
+];
+if (stalePending.length) throw new Error(`src/data/names.json still marks pinned ${stalePending.join(', ')} with pendingSource: remove the marker in this repin PR.`);
 write('hatsu.json', {
   version: plugin.version, name: plugin.name, displayName: plugin.displayName, description: plugin.description, repository: plugin.repository,
   skillCount: skills.length, agentCount: agents.length, commit: report.repos.hatsu.head, readAt: sources.readAt,
@@ -201,14 +223,22 @@ write('nen.json', {
 
 // ---------------------------------------------------------------- handbooks
 const hb = bind('handbooks');
-const hbReadme = read(hb, 'README.md');
-const hbVersion = read(hb, 'handbooks/VERSION').trim();
-const familyTable = tables(hbReadme)[0];
-const families = nonEmpty('handbooks README families table', familyTable?.rows).map((r) => ({ family: strip(r[0]), where: strip(r[1]), prefix: strip(r[2]) }));
-const ux = read(hb, 'handbooks/ux-baseline.md');
-const uxRules = nonEmpty('handbooks ux-baseline UX rules', [...ux.matchAll(/^\*\*(UX-\d+) — ([^*]+)\*\*/gm)].map((m) => ({ id: m[1], title: m[2].trim().replace(/\.$/, '') })));
-const stacks = families.filter((f) => /stack/i.test(f.family)).map((f) => ({ ...f }));
-write('handbooks.json', { version: hbVersion, commit: report.repos.handbooks.head, readAt: sources.readAt, families, stacks, uxRules });
+const hbData = collectHandbooks(hb, {
+  redactSource: (text, path) => redact(text, path, report, CLOUD_LABEL),
+  repoUrl: sources.repos.handbooks.url,
+  ref: sources.repos.handbooks.ref,
+  commit: report.repos.handbooks.head,
+  readAt: sources.readAt,
+});
+const hbVersion = hbData.version;
+if (hbData.missingFiles.length) {
+  console.warn(`handbooks: ${hbData.missingFiles.length} expected file(s) absent at pinned commit ${report.repos.handbooks.head.slice(0, 12)}: ${hbData.missingFiles.map((m) => m.path).join(', ')}`);
+}
+// Never substitute into HTML, URLs or routing keys. A residual private name fails the build.
+if (JSON.stringify(deepRedact(hbData, 'handbooks.json', report, CLOUD_LABEL)) !== JSON.stringify(hbData)) {
+  throw new Error('Unredacted handbook metadata or markup. Review the pinned source before publishing.');
+}
+writeFileSync(resolve(generatedDir, 'handbooks.json'), JSON.stringify(hbData, null, 2) + '\n');
 
 // ---------------------------------------------------------------- changelogs
 function changelog(text, repo, limit = 12) {
@@ -234,11 +264,7 @@ const changelogEntries = { hatsu: changelog(read(hatsu, 'CHANGELOG.md'), 'hatsu'
 for (const [name, entries] of Object.entries(changelogEntries)) nonEmpty(`${name} CHANGELOG release sections`, entries);
 write('changelog.json', { entries: [...changelogEntries.hatsu, ...changelogEntries.nen, ...changelogEntries.handbooks] });
 
-// ---------------------------------------------------------------- highlighted snippets (shiki, build time, no runtime JS)
-const highlighter = await createHighlighter({ themes: ['github-dark-default', 'github-light'], langs: ['bash', 'json', 'text'] });
-// tabindex on the <pre>: it is the scroll region, so keyboard users can reach it (axe scrollable-region-focusable).
-const focusablePre = { pre(node) { node.properties.tabindex = '0'; } };
-const hl = (code, lang = 'bash') => highlighter.codeToHtml(code, { lang, themes: { dark: 'github-dark-default', light: 'github-light' }, defaultColor: false, transformers: [focusablePre] });
+// ---------------------------------------------------------------- snippets
 const snippets = {};
 for (const s of quickstart) {
   snippets[`install-${s.id}`] = { lang: 'bash', code: s.setupBlocks[0]?.code ?? s.rows.install, html: hl(s.setupBlocks[0]?.code ?? s.rows.install), source: `hatsu:${s.guide} § 2 · Setup` };
@@ -263,4 +289,4 @@ writeFileSync(resolve(siteRoot, 'src/styles/tokens.generated.css'), css.join('\n
 
 if (report.warnings.length && !allowDrift) throw new Error(`collect: ${report.warnings.length} warning(s) would be silent: ${report.warnings.join('; ')}`);
 writeFileSync(resolve(generatedDir, 'report.json'), JSON.stringify(report, null, 2) + '\n');
-console.log(`collected: hatsu ${plugin.version} (${skills.length} skills, ${agents.length} agents), nen ${nenPkg.version} (${verbs.length} verbs), handbooks ${hbVersion}; ${report.redactions.length} redactions, ${report.warnings.length} warnings`);
+console.log(`collected: hatsu ${plugin.version} (${skills.length} skills, ${agents.length} agents), nen ${nenPkg.version} (${verbs.length} verbs), handbooks ${hbVersion} (${hbData.docs.length} docs); ${report.redactions.length} redactions, ${report.warnings.length} warnings`);

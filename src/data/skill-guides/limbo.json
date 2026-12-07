@@ -1,0 +1,39 @@
+{
+  "name": "limbo",
+  "whenToUse": "You suspect the local handbook copies differ from the version the consumer adopted.",
+  "invocation": "hatsu:limbo [for <path>] [to <tag>] [as <mode>]",
+  "arguments": [
+    {
+      "token": "for <path>",
+      "required": false,
+      "description": "Path to the consumer repository."
+    },
+    {
+      "token": "to <tag>",
+      "required": false,
+      "description": "Handbook release tag to compare or adopt."
+    },
+    {
+      "token": "as <mode>",
+      "required": false,
+      "description": "Choose check to inspect drift or sync to update the mirror."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Check a consumer for drift",
+      "command": "hatsu:limbo as check",
+      "outcome": "Compare the rules installed on the consumer’s declared surfaces with the handbook files at its recorded version.",
+      "sourceRef": "claude/skills/limbo/SKILL.md#L41"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "bankai-handbooks",
+      "reason": "Which handbooks and rule-id prefixes govern a repository, read from the pinned canon."
+    }
+  ],
+  "limits": [
+    "Check mode reports differences without synchronizing the files."
+  ]
+}

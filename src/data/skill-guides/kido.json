@@ -1,0 +1,39 @@
+{
+  "name": "kido",
+  "whenToUse": "You have decided how a rule from one stack applies to another and want the decision recorded for later ports.",
+  "invocation": "hatsu:kido [<from> to <to> [ruling <text>]] [--dry-run]",
+  "arguments": [
+    {
+      "token": "<from> to <to>",
+      "required": false,
+      "description": "Name both source and destination scenarios, or omit both to use the current discussion."
+    },
+    {
+      "token": "ruling <text>",
+      "required": false,
+      "description": "State the decision in your own words."
+    },
+    {
+      "token": "--dry-run",
+      "required": false,
+      "description": "Show the proposed work without applying it."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Preview the current port ruling",
+      "command": "hatsu:kido --dry-run",
+      "outcome": "Use the current port discussion to preview the proposed rule mapping without writing it.",
+      "sourceRef": "claude/skills/kido/SKILL.md#L25"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "hiraishin",
+      "reason": "One merged PR ported to one sibling repository, spec first, built to the target's merge prompt."
+    }
+  ],
+  "limits": [
+    "Without enough context, supply both scenarios and the text of the ruling. Existing historical entries keep their original names."
+  ]
+}

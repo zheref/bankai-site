@@ -24,7 +24,7 @@ sources.json ──► scripts/sources/fetch.mjs ──► .sources/<repo>  (or 
          src/pages, src/templates, src/content/docs/*.mdx ──► public/
 ```
 
-`src/data/names.json` is the only hand-authored map; a test fails when the repository has a skill or agent it lacks.
+`src/data/names.json` is the only hand-authored map; a test fails when the repository has a skill or agent it lacks. See the [pending source policy](SOURCES.md#pending-sources). Hatsu v1.0.3 includes book, which renders as a normal skill.
 
 ## Flags and config
 

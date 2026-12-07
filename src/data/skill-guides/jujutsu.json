@@ -1,0 +1,29 @@
+{
+  "name": "jujutsu",
+  "whenToUse": "A device is available for testing but has no verified launch entry in the project yet.",
+  "invocation": "hatsu:jujutsu pair <device>",
+  "arguments": [
+    {
+      "token": "pair <device>",
+      "required": true,
+      "description": "The phone, tablet, simulator or desktop to pair."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Register a test device",
+      "command": "hatsu:jujutsu pair Pixel",
+      "outcome": "Walk through pairing a device called Pixel, verify the connection and propose its launch entry in a pull request.",
+      "sourceRef": "claude/skills/jujutsu/SKILL.md#L26"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "amaterasu",
+      "reason": "Build and launch the declared target from your core checkout and hand back the command."
+    }
+  ],
+  "limits": [
+    "Only the person holding the device can accept its trust prompts."
+  ]
+}

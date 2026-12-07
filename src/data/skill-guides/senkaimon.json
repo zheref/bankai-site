@@ -1,0 +1,34 @@
+{
+  "name": "senkaimon",
+  "whenToUse": "You want to try several open changes on the same device without choosing a merge in advance.",
+  "invocation": "hatsu:senkaimon <repo> [--target <name>]",
+  "arguments": [
+    {
+      "token": "<repo>",
+      "required": true,
+      "description": "Registered repository to work on."
+    },
+    {
+      "token": "--target <name>",
+      "required": false,
+      "description": "Name declared in the project configuration."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Walk through device reviews",
+      "command": "hatsu:senkaimon APP --target Pixel",
+      "outcome": "Inspect the open pull requests for the registered APP repository and review the proposed queue before trying each change on Pixel.",
+      "sourceRef": "claude/skills/senkaimon/SKILL.md#L29"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "jujutsu",
+      "reason": "Pair a device and register it as a launch target through a PR."
+    }
+  ],
+  "limits": [
+    "Device testing needs approval for the queue and a declared target. The maintainer decides whether each change lands."
+  ]
+}

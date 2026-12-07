@@ -1,0 +1,34 @@
+{
+  "name": "futon",
+  "whenToUse": "You want to clear one severity band or label without taking on the entire backlog.",
+  "invocation": "hatsu:futon <repo>@<selector> [then <step>]",
+  "arguments": [
+    {
+      "token": "<repo>@<selector>",
+      "required": true,
+      "description": "Use a registered repository and a severity band or exact label separated by @."
+    },
+    {
+      "token": "then <step>",
+      "required": false,
+      "description": "Name the next action to run after the selected work."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Work a single severity band",
+      "command": "hatsu:futon HA@high",
+      "outcome": "Take the high-severity Hatsu queue through delivery and report the pull requests awaiting approval.",
+      "sourceRef": "claude/skills/futon/SKILL.md#L23"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "kazaana",
+      "reason": "Everything this surface's model can build, delivered in parallel, then the release tag."
+    }
+  ],
+  "limits": [
+    "An exact severity excludes other bands. A follow-up operation needs an explicit then step."
+  ]
+}

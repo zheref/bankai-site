@@ -1,0 +1,29 @@
+{
+  "name": "rasengan",
+  "whenToUse": "The request and checkout are settled and you want to focus on implementation and its tests.",
+  "invocation": "hatsu:rasengan [--lane <lane>]",
+  "arguments": [
+    {
+      "token": "--lane <lane>",
+      "required": false,
+      "description": "Select a lane from the project declaration for this run."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Implement the agreed web change",
+      "command": "hatsu:rasengan --lane web",
+      "outcome": "Use the current request to write the change and focused tests in the web lane of the isolated checkout.",
+      "sourceRef": "claude/skills/rasengan/SKILL.md#L120"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "tsukuyomi",
+      "reason": "The focused tests for the behaviour this turn changed; never the full suite."
+    }
+  ],
+  "limits": [
+    "Confirm the checkout belongs to the effort before writing. Keep the work within the request."
+  ]
+}

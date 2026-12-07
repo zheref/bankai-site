@@ -18,7 +18,9 @@ Two commands that need nothing but a clone: no target repository, no network, no
 
 ## v1.0.0 notes
 
-The [v1.0.0 release](https://github.com/zheref/nen/releases/tag/v1.0.0) (2026-12-04) moves the compatibility floor to `1.0`. Nen 1.0 refuses 0.x pins and `/v0.x` consumer configuration IDs; Hatsu v0.188.8 still pins Nen `0.31` / `v0.31.0`, so a 1.0 binary refuses today's Hatsu contract until a later published Hatsu release moves its pin. The site's [Changelog](../changelog/#nen) page renders a 14-item excerpt of the 78 bullet lines in v1.0.0's `CHANGELOG.md` section; read the full release notes there.
+The [v1.0.0 release](https://github.com/zheref/nen/releases/tag/v1.0.0) (2026-12-04) moves the compatibility floor to `1.0`. Nen 1.0 refuses 0.x pins and `/v0.x` consumer configuration IDs. Hatsu v1.0.3 adopted the new identifiers. Follow the [migration guide](../getting-started/#hatsu-1x-upgrade-note) if you still use Hatsu v0.188.8.
+
+The site's [Changelog](../changelog/#nen) page renders a 14-item excerpt of the 78 bullet lines in v1.0.0's `CHANGELOG.md` section; read the full release notes there.
 
 - **Compatibility floor and persisted state:** Nen 1.0 refuses 0.x pins and `/v0.x` consumer configuration IDs. Legacy readers accept older IDs for persisted state (including older stop markers, runner plans and worktree manifests) and write the current format on normal updates. Repin to `1.0` and rename Nen `$schema` values in the same PR.
 - **Schema and contract IDs (`/v1`):** all current Nen contract and schema IDs use `/v1`. Rename the remaining Nen `$schema` values in `nen/contract.json`, `nen/workflow.json`, `nen/decisions.json` (plus its versioned `contract` field if present) and any prose lint rules file in the repin PR. The retired `issue.edit-body` IDs (`v0.1` and `v0.2`) and `wc.catch-up` ID (`v0.1`) have no aliases.

@@ -1,0 +1,29 @@
+{
+  "name": "book",
+  "whenToUse": "You remember a rule number or know the task you want to do but need help locating the right instruction.",
+  "invocation": "hatsu:book <query>",
+  "arguments": [
+    {
+      "token": "<query>",
+      "required": true,
+      "description": "Enter a rule ID, a skill name or a question in your own words."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Trace a rule to its source",
+      "command": "hatsu:book HR-122",
+      "outcome": "Look up HR-122 and read the governing passage. Ask for a skill name instead to see how it works.",
+      "sourceRef": "claude/skills/book/SKILL.md#L19"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "bankai-handbooks",
+      "reason": "Which handbooks and rule-id prefixes govern a repository, read from the pinned canon."
+    }
+  ],
+  "limits": [
+    "Lookup never runs the skill it explains. Discovery returns at most three suggestions."
+  ]
+}

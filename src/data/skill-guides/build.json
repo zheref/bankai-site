@@ -1,0 +1,51 @@
+{
+  "name": "build",
+  "whenToUse": "Use build to take a single GitHub issue from wherever it stands all the way to a CON-32-ready delivery pull request waiting at its human merge gate. Kurapika confirms the work mode (Enhancer, Conjurer, or Transmuter), classifies and directs the issue, authors in an isolated worktree through ren, publishes through aka, reviews and opens the PR through mukai, and drives readiness through en.",
+  "arguments": [
+    {
+      "token": "<CODE>#<issue_number>",
+      "required": true,
+      "description": "Case-insensitive product or repository code declared in nen/repos.json followed by # and the issue number (for example HA#12). If the number refers to an open PR instead of an issue, build hands off to hatsu:en on <CODE>#<N> without re-authoring."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Start an end-to-end delivery run for an issue",
+      "command": "hatsu:build HA#12\nnen parse build --grammar \"<code>#<n>\" --line \"HA#12\"",
+      "output": "code: HA\nn: 12",
+      "outcome": "Resolves HA through nen repo resolve, reads issue #12, confirms Kurapika's work mode, runs classify (if axes are missing) and direct, creates an isolated worktree under .nen/worktrees/<surface>/, and drives ren → aka → mukai → en to the G2/G4 merge prompt.",
+      "sourceRef": "claude/skills/build/SKILL.md#L21"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "ren",
+      "reason": "Executes the local authoring turns inside the isolated worktree without pushing."
+    },
+    {
+      "name": "aka",
+      "reason": "Lints, squashes unpushed commits, catches up, and pushes the branch."
+    },
+    {
+      "name": "mukai",
+      "reason": "Runs pre-PR adversarial review, impacted tests, coverage, and PR creation."
+    },
+    {
+      "name": "en",
+      "reason": "Drives the opened PR to verified Ready at the G2 or G4 human gate."
+    },
+    {
+      "name": "classify",
+      "reason": "Populates missing lang/ and job/ labels before model routing."
+    },
+    {
+      "name": "direct",
+      "reason": "Resolves model, surface, and effort picks for the issue before authoring."
+    }
+  ],
+  "limits": [
+    "Never merges a pull request, never applies a G1 mode label on an epic, and never casts a review vote.",
+    "Always works in an isolated git worktree under <core>/.nen/worktrees/<surface>/<name> by default.",
+    "Stops at G1 if the issue is an unapproved epic or carries an open OQ-{n} question, and at G5 if any phase stalls."
+  ]
+}

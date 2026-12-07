@@ -1,0 +1,29 @@
+{
+  "name": "tensho",
+  "whenToUse": "Useful changes already exist in a working copy and you want to preserve them through a complete pull request workflow.",
+  "invocation": "hatsu:tensho [<target-branch>]",
+  "arguments": [
+    {
+      "token": "<target-branch>",
+      "required": false,
+      "description": "Base for the pull request. Defaults to main."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Turn local changes into a pull request",
+      "command": "hatsu:tensho main",
+      "outcome": "Move an existing set of edits into one effort targeting main, verify and publish the branch, then prepare the pull request for a decision.",
+      "sourceRef": "claude/skills/tensho/SKILL.md#L64"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "jujisho",
+      "reason": "A mixed working copy split into two stacked PRs by axis."
+    }
+  ],
+  "limits": [
+    "Use it for one coherent change. Split unrelated work first."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "susanoo",
+  "whenToUse": "You need a package you can inspect or hand to a separate distribution step.",
+  "invocation": "hatsu:susanoo [--lane <lane>]",
+  "arguments": [
+    {
+      "token": "--lane <lane>",
+      "required": false,
+      "description": "Select a lane from the project declaration for this run."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Build the web artifact",
+      "command": "hatsu:susanoo --lane web",
+      "outcome": "Resolve the web lane and run its declared packaging step to produce a distributable for inspection.",
+      "sourceRef": "claude/skills/susanoo/SKILL.md#L67"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "kagutsuchi",
+      "reason": "A build to a declared non-production destination, behind a freshness gate."
+    }
+  ],
+  "limits": [
+    "The archive step neither uploads nor publishes the artifact."
+  ]
+}
