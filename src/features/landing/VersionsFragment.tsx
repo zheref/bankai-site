@@ -12,11 +12,12 @@ export function VersionsFragment() {
     return { name, version: `v${version.replace(/^v/, '')}` };
   });
   return (
-    <section id="versions" aria-labelledby="versions-title" className="container-x">
+    <section id="versions" aria-labelledby="versions-title" className="container-x pb-12 sm:pb-16">
       <div className="surface flex flex-wrap items-center justify-between gap-6 p-6">
         <div>
           <h2 id="versions-title" className="text-xl font-semibold">{t('versions.title')}</h2>
           <p className="mt-2 text-sm text-muted">{t('versions.lead')}</p>
+          <Link to="/docs/changelog/" className="mt-6 inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">Changelog</Link>
         </div>
         <dl className="flex flex-wrap gap-x-8 gap-y-4">
           {versions.map(({ name, version }) => (
@@ -26,7 +27,6 @@ export function VersionsFragment() {
             </div>
           ))}
         </dl>
-        <Link to="/docs/changelog/" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">Changelog</Link>
       </div>
     </section>
   );

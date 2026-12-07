@@ -40,7 +40,7 @@ const HandbookDocPage: React.FC<PageProps<HandbookDocData>> = ({ data }) => {
 
   return (
     <Layout main={false}>
-      <div className="container-x grid gap-10 py-10 lg:grid-cols-[14rem_1fr_12rem]">
+      <div className="container-x grid max-w-[100rem] gap-10 py-10 lg:grid-cols-[14rem_minmax(0,1fr)_12rem]">
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <DocsSearch />
           <nav aria-label="Docs" className="mt-4" data-testid="docs-nav">
