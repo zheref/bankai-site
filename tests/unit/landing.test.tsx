@@ -255,7 +255,6 @@ describe('OssVsCloudFragment, SupportFragment, FaqFragment', () => {
     expect(document.querySelectorAll('details > summary')).toHaveLength(9);
     expect(screen.getByText(/own key or subscription on the surface you run/)).toBeInTheDocument();
     expect(screen.getByText(/Prepare the gates file first/)).toHaveTextContent('Hatsu 1.x requires Nen 1.x');
-
     expect(screen.getByText('What happened to the port-rulings skill?')).toBeInTheDocument();
     expect(screen.getByText(/The old hatsu:bankai-rule command no longer resolves/)).toHaveTextContent('hatsu:kido <from> to <to> [ruling <text>]');
   });
