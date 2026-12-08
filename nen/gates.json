@@ -27,7 +27,8 @@
       "fable/",
       "opus/",
       "sonnet/",
-      "haiku/"
+      "haiku/",
+      "grok/"
     ],
     "labels": []
   },

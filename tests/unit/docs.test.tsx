@@ -54,10 +54,17 @@ describe('docs data components', () => {
     const { container } = render(<Docs><><GatesTable /><TiersTable /><ProfilesTable /><HumanPhases /><ConfigFiles /></></Docs>);
     expect(screen.getByTestId('gates-table')).toHaveTextContent('G5');
     const table = within(screen.getByTestId('tiers-table'));
-    expect(table.getByRole('columnheader', { name: 'Grok Build' })).toBeVisible();
-    for (const [tier, name] of Object.entries({ frontier: 'Gemini 4 Carbon', deep: 'Gemini 4 Neon', fast: 'Gemini 4 Hydrogen', economy: 'Gemini 3.8 Flash' })) {
-      expect(table.getByText(tier).closest('tr')?.lastElementChild).toHaveTextContent(name);
-    }
+    expect(table.getByText('Persona only').closest('td')).toHaveTextContent('flash');
+    const tiers = table.getAllByRole('table');
+    expect(tiers).toHaveLength(4);
+    const expected = [['Gemini 4 Carbon', 'gemini-4-carbon'], ['Orchestrator (Neon)', 'gemini-pro-orchestrator-neon'], ['Gemini 4 Hydrogen', 'gemini-4-hydrogen'], ['Gemini 3.8 Flash', 'flash']] as const;
+    tiers.forEach((group, i) => {
+      expect(within(group).getAllByRole('rowheader')).toHaveLength(4);
+      expect(within(group).getByRole('rowheader', { name: 'Grok Build' })).toBeVisible();
+      const google = within(group).getByRole('rowheader', { name: 'Antigravity' }).closest('tr');
+      expect(google?.querySelector('strong')).toHaveTextContent(expected[i]![0]);
+      expect(google?.querySelector('code')).toHaveTextContent(expected[i]![1]);
+    });
     expect(container.textContent).toContain('thorough');
     expect(screen.getByTestId('human-phases')).toHaveTextContent('merge');
     expect(screen.getByTestId('config-files')).toHaveTextContent('nen/contract.json');

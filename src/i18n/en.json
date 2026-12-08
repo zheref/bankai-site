@@ -132,6 +132,7 @@
     "hidden": { "text": "This page is hidden from production builds behind SHOW_PRICING.", "review": true }
   },
   "faq": {
+    "matrix": "Compare models by tier",
     "title": "FAQ",
     "items": {
       "free": { "q": "Is it free?", "a": "Yes. Nen, Hatsu and the Handbooks are MIT licensed, fully open source, public and free. A hosted tier is coming later and is not for sale yet.", "source": "Proof points; Legal guardrails" },

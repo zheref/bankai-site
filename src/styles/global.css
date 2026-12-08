@@ -81,6 +81,19 @@
   .snippet pre { padding: 1rem 1.1rem; border-radius: 0.5rem; overflow-x: auto; width: 100%; font-size: 0.85rem; line-height: 1.6; }
   /* Data tables use a fixed layout: an auto layout re-distributes columns whenever text widths change, so a web-font swap
      re-flowed every cell (the verb table shifted by CLS 0.069 in CI). Fixed columns never depend on the text. */
+  .model-matrix { container-type: inline-size; }
+  .model-matrix h3 span { font-size: 0.9rem; font-weight: 400; }
+  .model-matrix table { table-layout: fixed; }
+  .model-matrix th, .model-matrix td { overflow-wrap: anywhere; vertical-align: top; }
+  .model-matrix th[scope="row"] { font-weight: 500; }
+  .model-matrix code { box-decoration-break: clone; overflow-wrap: anywhere; }
+  @container (max-width: 34rem) {
+    .model-matrix table, .model-matrix tbody { display: block; }
+    .model-matrix thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .model-matrix tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: 0.7rem; border-top: 1px solid var(--bk-border); }
+    .model-matrix tbody :is(th, td) { padding: 0.12rem 0; border: 0; }
+    .model-matrix td:last-child::before { content: "Alias "; font-size: 0.82rem; color: var(--bk-muted); }
+  }
   .table-scroll { overflow-x: auto; margin-bottom: 1rem; }
   .table-scroll > table { margin-bottom: 0; display: table; table-layout: fixed; width: 100%; min-width: 40rem; }
   .table-scroll > table td, .table-scroll > table th { overflow-wrap: anywhere; }

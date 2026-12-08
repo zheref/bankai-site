@@ -162,3 +162,16 @@ The [desktop rename](https://forum.cursor.com/t/cursor-is-now-grok-build/179623)
 ### Nen v1.2.0 reference · 2026-12-08
 
 The [release notes at the pinned commit](https://github.com/zheref/nen/blob/dcd107161a2d0f47498d49222d14e30236abfc8f/CHANGELOG.md) document the unchanged 1.0 compatibility floor, Antigravity persona keys and mirror validation exit code in `nen-reference.mdx`. The installation instructions for published Hatsu v1.0.4 retain its own Nen v1.1.0 pin.
+
+### Model matrix
+
+The homepage FAQ links to the tier guide. Each tier uses the provider markers,
+bold display names and code-formatted input aliases from Hatsu's Direct matrix.
+The four role descriptions follow the pinned README. The model snapshot can
+advance ahead of a plugin release. Its source link always identifies its commit.
+
+Run `node scripts/sources/model-matrix.mjs <hatsu-checkout> <full-commit-sha>`
+when updating the model map. Review `src/data/model-matrix.json` alongside
+`contracts/direct.registry.json` and `nen/workflow.json` at that revision.
+Repeated aliases reuse their model. Economy-only names are stated explicitly
+in the extractor because Direct has no corresponding snapshot rows.

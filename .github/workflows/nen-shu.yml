@@ -46,10 +46,10 @@ jobs:
       # the returned binary against the pinned linux-x64 digest before any step executes it.
       - name: nen
         env:
-          NEN_REF: v1.1.0
-          NEN_COMMIT: d907a6a61d16c298e96c6abbd91d39d27590169f
+          NEN_REF: v1.2.0
+          NEN_COMMIT: dcd107161a2d0f47498d49222d14e30236abfc8f
           NEN_SCRIPT_SHA256: abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70
-          NEN_BINARY_SHA256: 55c3fa0dd2fbc481f30d76d2a85c141fd2e2e8de9de857447729f16acb01b016
+          NEN_BINARY_SHA256: 6e24227169025718e1d95dee05fe2cd89c222c601835eae9e0beba2ebb7e92b9
         run: |
           curl -fsSL "https://raw.githubusercontent.com/zheref/nen/${NEN_COMMIT}/bootstrap/nen.sh" -o nen-bootstrap.sh
           printf '%s  %s\n' "${NEN_SCRIPT_SHA256}" nen-bootstrap.sh | sha256sum --check -
