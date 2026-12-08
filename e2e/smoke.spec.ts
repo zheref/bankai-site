@@ -41,6 +41,7 @@ test.describe('landing', () => {
     await tabs.nth(1).click();
     await expect(page.getByRole('tabpanel')).toContainText('--surface codex');
     await tabs.nth(1).press('ArrowRight');
+    await expect(tabs.nth(2)).toHaveAccessibleName('Grok Build');
     await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel')).toContainText('cursor');
   });

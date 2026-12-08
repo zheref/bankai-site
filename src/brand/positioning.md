@@ -18,7 +18,7 @@ For developers who already ship with AI coding agents but do not trust them to r
 
 ## Target audience
 
-1. Primary: the senior engineer who already ships with agents (Claude Code, Codex, Cursor or Antigravity on real repos). Pains: agents open sloppy PRs, skip release steps and leave the backlog out of sync; every session re-explains the same process; nothing stops the agent at the risky steps (merge, publish). Wants: more delegated work with explicit stop points they control.
+1. Primary: the senior engineer who already ships with agents (Claude Code, Codex, Grok Build or Antigravity on real repos). Pains: agents open sloppy PRs, skip release steps and leave the backlog out of sync; every session re-explains the same process; nothing stops the agent at the risky steps (merge, publish). Wants: more delegated work with explicit stop points they control.
 2. Secondary: the mobile or frontend tech lead (SwiftUI+TCA, Jetpack Compose or React+Redux). Pains: each agent session reinvents conventions; review time goes to style and process; no single written source agents and humans both follow. Wants: citable per-stack practices and consistent, reviewable PRs.
 3. Tertiary: the AI-tooling builder. Wants an open reference architecture to fork, study and extend.
 4. Later: teams that want governed AI delivery run for them. A hosted tier is coming later (still unnamed), teased only.
@@ -32,7 +32,7 @@ For developers who already ship with AI coding agents but do not trust them to r
 1. **Governed, not autopilot.** Human gates G1-G5 (epic approval, merge, publish, canon change, human-only work). Agents propose; you decide. Proof: the gates are defined in Hatsu and visible in every flow demo.
 2. **Deterministic where it counts.** Nen runs the mechanical operations as a CLI: same input, same output. AI does the judgment; the CLI does the bookkeeping. Proof: a terminal recording of a Nen command run twice with identical results.
 3. **One written canon per stack.** Bankai-Handbooks give agents and humans the same practices for SwiftUI+TCA, Jetpack Compose and React+Redux. Proof: agents cite handbook sections in their PRs; the handbooks are public.
-4. **Open, free, agent-agnostic, runs where you run.** MIT licensed, fully open-source, public and free. Hatsu works inside Claude Code, Codex, Cursor and Antigravity. Proof: public repos and the same flow shown in two agents.
+4. **Open, free, agent-agnostic, runs where you run.** MIT licensed, fully open-source, public and free. Hatsu works inside Claude Code, Codex, Grok Build and Antigravity. Proof: public repos and the same flow shown in two agents.
 
 ## Tagline
 
@@ -48,17 +48,17 @@ Don't: invent metrics, user counts, speedups or testimonials; promise full auton
 
 ## Messaging hierarchy (landing page)
 
-1. **Hero.** Wordmark. Headline: *Agents do the work. You hold the gates.* Subhead: *Bankai is an open-source, AI-driven development lifecycle for Claude Code, Codex, Cursor and Antigravity. Deterministic CLI ops, governed agents, per-stack handbooks.* CTAs: Get started · View on GitHub. Visual: an animated terminal of a real flow.
+1. **Hero.** Wordmark. Headline: *Agents do the work. You hold the gates.* Subhead: *Bankai is an open-source, AI-driven development lifecycle for Claude Code, Codex, Grok Build and Antigravity. Deterministic CLI ops, governed agents, per-stack handbooks.* CTAs: Get started · View on GitHub. Visual: an animated terminal of a real flow.
 2. **The problem.** Agents are fast; lifecycles are messy. PRs, releases and backlogs drift when every session improvises.
 3. **How it works.** Three live parts, one loop (Library comes later): Nen, deterministic ops: a CLI for the mechanical work agents should not improvise. Hatsu, governance harness: a skill and agent plugin with 60+ skills, 17 agents and human gates G1-G5. Bankai-Handbooks, the canon: per-stack practices for SwiftUI+TCA, Jetpack Compose and React+Redux. Bankai-Library: coming later, shown as roadmap only.
 4. **Human gates.** A visual of G1-G5 and what stops at each one.
-5. **Works where you work.** Claude Code, Codex, Cursor, Antigravity.
+5. **Works where you work.** Claude Code, Codex, Grok Build, Antigravity.
 6. **Open source.** MIT, fully public and free, built in the open by zheref. Teaser: *Hosted, autonomous runs are coming later. Get notified.* (no name, no price)
 7. **Footer.** GitHub links, MIT license, the short legal line.
 
 ## Proof points (real facts only)
 
-Fully open source under the MIT license. Parts: Nen (CLI), Hatsu (harness), Bankai-Handbooks, Bankai-Library (coming later). Hatsu: 60+ skills, 17 agents (verified 2026-11-04). Five human gates, G1-G5. Runs in Claude Code, Codex, Cursor and Antigravity. Handbooks cover three stacks. Built by zheref, a senior iOS/mobile engineer and agentic AI developer, who uses it on his own work. No invented metrics.
+Fully open source under the MIT license. Parts: Nen (CLI), Hatsu (harness), Bankai-Handbooks, Bankai-Library (coming later). Hatsu: 60+ skills, 17 agents (verified 2026-11-04). Five human gates, G1-G5. Runs in Claude Code, Codex, Grok Build and Antigravity. Handbooks cover three stacks. Built by zheref, a senior iOS/mobile engineer and agentic AI developer, who uses it on his own work. No invented metrics.
 
 ## Competitive framing (generic)
 
@@ -70,7 +70,7 @@ Aspirational, no dates, no names, no prices. Bankai-Library: *Reusable component
 
 ## Spanish copy (EN stays default; from the logo doc)
 
-Tagline: *Los agentes hacen el trabajo. Tú controlas los gates.* Subhead: *Bankai es un ciclo de desarrollo open source impulsado por IA para Claude Code, Codex, Cursor y Antigravity. Operaciones CLI deterministas, agentes gobernados, handbooks por stack.* CTAs: Empezar · Ver en GitHub. Nav: Docs · Etapas · Gates · GitHub. Coming later: *Próximamente: Bankai-Library y ejecuciones autónomas hospedadas. El camino sigue.* Legal line stays English until Damnatio signs off a Spanish one.
+Tagline: *Los agentes hacen el trabajo. Tú controlas los gates.* Subhead: *Bankai es un ciclo de desarrollo open source impulsado por IA para Claude Code, Codex, Grok Build y Antigravity. Operaciones CLI deterministas, agentes gobernados, handbooks por stack.* CTAs: Empezar · Ver en GitHub. Nav: Docs · Etapas · Gates · GitHub. Coming later: *Próximamente: Bankai-Library y ejecuciones autónomas hospedadas. El camino sigue.* Legal line stays English until Damnatio signs off a Spanish one.
 
 ## Sections with no positioning copy **[minimum copy, flag for review]**
 

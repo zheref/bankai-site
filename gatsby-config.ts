@@ -11,7 +11,7 @@ const config: GatsbyConfig = {
   siteMetadata: {
     title: siteConfig.siteTitle,
     siteUrl: siteConfig.siteUrl,
-    description: 'Bankai is an open-source, AI-driven development lifecycle for Claude Code, Codex, Cursor and Antigravity. Deterministic CLI ops, governed agents, per-stack handbooks.',
+    description: 'Bankai is an open-source, AI-driven development lifecycle for Claude Code, Codex, Grok Build and Antigravity. Deterministic CLI ops, governed agents, per-stack handbooks.',
     showPricing,
   },
   graphqlTypegen: false,

@@ -141,12 +141,20 @@ export function GatesTable() {
   );
 }
 
+// Recommendations are independent of the aliases in the pinned release.
+const googleRecommendations: Record<string, string> = {
+  frontier: 'Gemini 4 Carbon',
+  deep: 'Gemini 4 Neon',
+  fast: 'Gemini 4 Hydrogen',
+  economy: 'Gemini 3.8 Flash',
+};
+
 export function TiersTable() {
   const d = useDocsData();
   return (
     <Table data-testid="tiers-table" cols={['s', 'm', 's', 's', 's', 's']}>
-      <thead><tr><th>Tier</th><th>Role</th><th>Claude Code</th><th>Codex</th><th>Cursor</th><th>Antigravity</th></tr></thead>
-      <tbody>{slice(d, 'allModelTier', 'tiers').nodes.map((r) => <tr key={r.tier}><td><code>{r.tier}</code></td><InlineMd as="td" html={r.role} /><td><code>{r.claudeCode}</code></td><td><code>{r.codex}</code></td><td><code>{r.cursor}</code></td><td><code>{r.antigravity}</code></td></tr>)}</tbody>
+      <thead><tr><th>Tier</th><th>Role</th><th>Claude Code</th><th>Codex</th><th>Grok Build</th><th>Antigravity</th></tr></thead>
+      <tbody>{slice(d, 'allModelTier', 'tiers').nodes.map((r) => <tr key={r.tier}><td><code>{r.tier}</code></td><InlineMd as="td" html={r.role} /><td><code>{r.claudeCode}</code></td><td><code>{r.codex}</code></td><td><code>{r.cursor}</code></td><td>{googleRecommendations[r.tier] ?? r.antigravity}</td></tr>)}</tbody>
     </Table>
   );
 }

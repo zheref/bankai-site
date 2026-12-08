@@ -12,6 +12,8 @@ data: [tiers, profiles, gates, phases, skills]
 
 A tier is named, never a model version. `nen/workflow.json` → `models` maps four tiers to one alias per surface, and a role to a tier; the live id is read from the surface when a skill runs, never remembered. A subagent never runs on the frontier tier, which is where your own conversation lives.
 
+The Antigravity column shows Bankai’s [Gemini recommendations](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-builders-projects/). Hatsu 1.0.4 predates this mapping. Check your installed workflow and account access before choosing a model. Keep the supported persona keys in agent files. In [loader testing](https://github.com/zheref/nen/issues/741), Antigravity 1.5.23 skipped 15 of 18 agents when the Neon and Hydrogen command-line IDs appeared in those files.
+
 <TiersTable />
 
 ## Run profiles

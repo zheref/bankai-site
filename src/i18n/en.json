@@ -2,7 +2,7 @@
   "$comment": "English strings. Each value is either a string or { text, source, review }. `source` cites the section of src/brand/positioning.md the copy comes from (or 'build-prompt' for factual details the build prompt fixed); `review: true` marks minimum copy the positioning doc does not provide. Technical terms and skill or agent names are never translated.",
   "meta": {
     "title": "bankai",
-    "description": { "text": "Bankai is an open-source, AI-driven development lifecycle for Claude Code, Codex, Cursor and Antigravity. Deterministic CLI ops, governed agents, per-stack handbooks.", "source": "Messaging hierarchy § 1 Hero subhead" },
+    "description": { "text": "Bankai is an open-source, AI-driven development lifecycle for Claude Code, Codex, Grok Build and Antigravity. Deterministic CLI ops, governed agents, per-stack handbooks.", "source": "Messaging hierarchy § 1 Hero subhead" },
     "titleTemplate": "{title} · bankai"
   },
   "nav": {
@@ -18,7 +18,7 @@
   "hero": {
     "promise": { "text": "Agentic delivery that stops at your gates.", "source": "Tagline options → 7 (the hero's one-line promise, per the build prompt)" },
     "headline": { "text": "Agents do the work. You hold the gates.", "source": "Tagline → recommended" },
-    "subhead": { "text": "Bankai is an open-source, AI-driven development lifecycle for Claude Code, Codex, Cursor and Antigravity. Deterministic CLI ops, governed agents, per-stack handbooks.", "source": "Messaging hierarchy § 1" },
+    "subhead": { "text": "Bankai is an open-source, AI-driven development lifecycle for Claude Code, Codex, Grok Build and Antigravity. Deterministic CLI ops, governed agents, per-stack handbooks.", "source": "Messaging hierarchy § 1" },
     "ctaStart": { "text": "Get started", "source": "Messaging hierarchy § 1 CTAs" },
     "ctaStar": { "text": "Star on GitHub", "source": "build-prompt (the positioning doc says View on GitHub)" },
     "terminalCaption": { "text": "Work a request, push, bring the PR to Ready. Hatsu records the merge prompt as a receipt; an attention marker alone cannot free a work slot. The merge stays yours.", "review": true, "source": "src/brand/positioning.md § Brand pillars 1 and 4; Voice and tone; Sections with no positioning copy; https://github.com/zheref/hatsu/releases/tag/v0.188.8 § Changed — Nen pin" },
@@ -135,7 +135,7 @@
     "title": "FAQ",
     "items": {
       "free": { "q": "Is it free?", "a": "Yes. Nen, Hatsu and the Handbooks are MIT licensed, fully open source, public and free. A hosted tier is coming later and is not for sale yet.", "source": "Proof points; Legal guardrails" },
-      "agents": { "q": "Which agents and models?", "a": "Hatsu runs inside Claude Code, Codex, Cursor and Antigravity. A tier is named, never a model version: frontier for your own session, deep for reviewers, fast for workers, economy for watchers. The live model id is read from your surface when a skill runs.", "source": "Brand pillars § 4; hatsu README § Models and surfaces" },
+      "agents": { "q": "Which agents and models?", "a": "Hatsu runs inside Claude Code, Codex, Grok Build and Antigravity. On Antigravity we recommend Gemini 4 Carbon for frontier work, Neon for deep review, Hydrogen for fast tasks and Flash for economy. Availability depends on your plan and installed release.", "source": "Brand pillars § 4; hatsu README § Models and surfaces" },
       "merge": { "q": "Does it merge or publish on its own?", "a": "No. Hatsu records that it showed you the merge prompt, with the PR head and gate it checked. An attention marker alone cannot free a work slot. That receipt is not approval: the merge stays yours, and publication still needs your typed go.", "source": "src/brand/positioning.md § Brand pillars 1 and 4; Voice and tone; Sections with no positioning copy; https://github.com/zheref/hatsu/releases/tag/v0.188.8 § Changed — Nen pin", "review": true },
       "where": { "q": "Where does my code run?", "a": "On your machine, in the agent you already use, on your own credentials. Install and refresh only replace files Hatsu itself generated; quoting an ownership marker does not make a file its own. There is no hosted Bankai today.", "source": "src/brand/positioning.md § Brand pillars 1 and 4; Voice and tone; Sections with no positioning copy; https://github.com/zheref/hatsu/releases/tag/v0.168.0 § Generated-marker ownership", "review": true },
       "pays": { "q": "Who pays for model usage?", "a": "You do, with your own key or subscription on the surface you run. The future Cloud tier will also require your own model API key.", "source": "build-prompt" },

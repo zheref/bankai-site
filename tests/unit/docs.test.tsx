@@ -53,7 +53,11 @@ describe('docs data components', () => {
   it('renders the gates, tiers, profiles, human phases and config tables from the repository', () => {
     const { container } = render(<Docs><><GatesTable /><TiersTable /><ProfilesTable /><HumanPhases /><ConfigFiles /></></Docs>);
     expect(screen.getByTestId('gates-table')).toHaveTextContent('G5');
-    expect(screen.getByTestId('tiers-table')).toHaveTextContent('frontier');
+    const table = within(screen.getByTestId('tiers-table'));
+    expect(table.getByRole('columnheader', { name: 'Grok Build' })).toBeVisible();
+    for (const [tier, name] of Object.entries({ frontier: 'Gemini 4 Carbon', deep: 'Gemini 4 Neon', fast: 'Gemini 4 Hydrogen', economy: 'Gemini 3.8 Flash' })) {
+      expect(table.getByText(tier).closest('tr')?.lastElementChild).toHaveTextContent(name);
+    }
     expect(container.textContent).toContain('thorough');
     expect(screen.getByTestId('human-phases')).toHaveTextContent('merge');
     expect(screen.getByTestId('config-files')).toHaveTextContent('nen/contract.json');

@@ -67,6 +67,13 @@ beforeAll(async () => {
 });
 
 describe('generated handbooks reference completeness', () => {
+  it('updates the desktop name in surface lists and preserves the reviewer check', () => {
+    const html = hb.docs.map((doc) => doc.html).join(' ');
+    expect(html).toContain('Grok Build <code>.cursor/rules/</code>');
+    expect(html).toContain('Cursor Bugbot');
+    expect(html).not.toMatch(/Cursor <code>\.cursor|VS Code, Cursor, Zed|Codex \/ Cursor \/ Antigravity/);
+  });
+
   it('covers all 13 rule families, every stack file, the stack matrix, all 6 port pairs + INDEX, MIGRATION and PUBLIC-REDACTION', () => {
     expect(hb.families.length).toBeGreaterThanOrEqual(13);
 

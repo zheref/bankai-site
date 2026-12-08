@@ -14,7 +14,7 @@ export function ArchitectureFragment() {
   const { gates } = useLandingData();
   const layers: Layer[] = [
     { id: 'cloud', name: siteConfig.cloudTier.label, summary: t('layers.cloud.text'), status: 'later', detail: 'The future autonomous plane: what Hatsu does, run for you in your own org on GitHub Actions or self-hosted runners, always with your own model API key. Unnamed, unpriced and not for sale yet.' },
-    { id: 'hatsu', name: 'Hatsu', summary: t('layers.hatsu.role'), status: 'live', detail: 'The governance harness: a plugin of skills and agents for Claude Code, Codex, Cursor and Antigravity. It drives work from a request to a human gate; every deterministic step is a Nen verb.' },
+    { id: 'hatsu', name: 'Hatsu', summary: t('layers.hatsu.role'), status: 'live', detail: 'The governance harness: a plugin of skills and agents for Claude Code, Codex, Grok Build and Antigravity. It drives work from a request to a human gate; every deterministic step is a Nen verb.' },
     { id: 'nen', name: 'Nen', summary: t('layers.nen.role'), status: 'live', detail: 'One deterministic CLI binary. It detects, computes, formats and verifies: PR readiness, backlog boards, label taxonomy, release preflight, scaffold. It never decides.' },
     { id: 'handbooks', name: 'Bankai-Handbooks', summary: t('layers.handbooks.role'), status: 'live', detail: 'Citable practices per stack and baselines for security, UX, release and quality. Agents and humans follow the same written canon; reviewers cite rules by id.' },
     { id: 'library', name: 'Bankai-Library', summary: t('layers.library.role'), status: 'roadmap', detail: 'Reusable components, next on the path. Not created yet; shown as roadmap only.' },
