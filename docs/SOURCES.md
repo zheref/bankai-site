@@ -154,3 +154,11 @@ The [published release](https://github.com/zheref/hatsu/releases/tag/v1.0.3) sup
 The [Hatsu release notes](https://github.com/zheref/hatsu/blob/c66bf80605d50f3972e73259f6f0579e524262a1/CHANGELOG.md), [dependency declaration](https://github.com/zheref/hatsu/blob/c66bf80605d50f3972e73259f6f0579e524262a1/nen/contract.json) and [upgrade guide](https://github.com/zheref/hatsu/blob/c66bf80605d50f3972e73259f6f0579e524262a1/docs/UPGRADING-TO-1.md) cover the installation pin, compatible minimum and workflow changes. The release changes the ao and tenkai source files. Their cited example lines still match. Tenkai’s guide now explains the need to review the workflow itself.
 
 The [Nen release notes](https://github.com/zheref/nen/blob/d907a6a61d16c298e96c6abbd91d39d27590169f/CHANGELOG.md) cover the Git 2.45 requirement, report desk and review checks. The initial 1.0 migration remains a two-step change for 0.x consumers.
+
+## Display names and recommendations (2026-12-07)
+
+The [desktop rename](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) changes the quickstart label. The adapter ID and install snippets still come from Hatsu. The Antigravity column and FAQ use Bankai’s tier choices for [Gemini 4](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-builders-projects/) and retain Flash for economy. These recommendations precede the [Hatsu model update](https://github.com/zheref/hatsu/pull/669). The pinned release supplies the other columns and the reference material. The handbook renderer updates the desktop name in surface lists while preserving commands, check names and release history.
+
+### Nen v1.2.0 reference · 2026-12-08
+
+The [release notes at the pinned commit](https://github.com/zheref/nen/blob/dcd107161a2d0f47498d49222d14e30236abfc8f/CHANGELOG.md) document the unchanged 1.0 compatibility floor, Antigravity persona keys and mirror validation exit code in `nen-reference.mdx`. The installation instructions for published Hatsu v1.0.4 retain its own Nen v1.1.0 pin.

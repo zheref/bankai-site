@@ -172,6 +172,7 @@ describe('QuickStartFragment', () => {
   it('renders one tab per surface and the Claude Code install first', () => {
     render(<QuickStartFragment />);
     expect(screen.getAllByRole('tab')).toHaveLength(4);
+    expect(screen.getByRole('tab', { name: 'Grok Build' })).toBeVisible();
     expect(screen.getByRole('tabpanel')).toHaveTextContent('hatsu_surface_link.sh');
     expect(screen.getByRole('tabpanel')).toHaveTextContent('/kurapika <request>');
   });

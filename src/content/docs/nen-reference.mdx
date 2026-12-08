@@ -16,6 +16,12 @@ Two commands that need nothing but a clone: no target repository, no network, no
 
 <Snippet id="nen-try" showSource />
 
+## v1.2.0 notes
+
+Nen v1.2.0 lets Antigravity agents use a different model key from the lead. Existing projects can keep their 1.0 minimum. To use overrides, install v1.2.0 and set `models.antigravity.persona.deep` to `pro` and `models.antigravity.persona.fast` to `flash` before regenerating the mirror. The lead can still use Neon for deep work and Hydrogen for fast work.
+
+Run `nen schema check --repo .` to validate the map. With `--models`, mirror generation and verification exit with code 2 if an agent resolves to a key other than `inherit`, `pro` or `flash`.
+
 ## v1.1.0 notes
 
 [Nen v1.1.0](https://github.com/zheref/nen/releases/tag/v1.1.0) accepts the same 1.0 minimum. The v1.1.0 changelog corrects the Git minimum for release comparisons, ahead checks and pull request worktree dry runs to 2.45. These commands use `--no-lazy-fetch`, which older Git versions refuse. [Nen changelog correction](https://github.com/zheref/nen/blob/d907a6a61d16c298e96c6abbd91d39d27590169f/CHANGELOG.md#L17).

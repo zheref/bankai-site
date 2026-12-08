@@ -158,7 +158,7 @@ const quickstart = surfaces.map((id, i) => {
   const summary = tables(guide)[0];
   const facts = {};
   for (const r of summary?.rows ?? []) facts[strip(r[0])] = inlineHtml(r[1]);
-  return { id, title: surfaceTitles[i] ?? id, rows, facts, guide: `docs/using/${id}.md`, setupBlocks: blocks.slice(0, 2), usageBlock: codeBlocks(section(guide, 'Usage', 2) || '')[0] ?? null };
+  return { id, title: id === 'cursor' ? 'Grok Build' : surfaceTitles[i] ?? id, rows, facts, guide: `docs/using/${id}.md`, setupBlocks: blocks.slice(0, 2), usageBlock: codeBlocks(section(guide, 'Usage', 2) || '')[0] ?? null };
 });
 
 const gates = nonEmpty('hatsu README § The gates', tables(section(readme, 'The gates', 2) || '')[0]?.rows).map((r) => ({ gate: strip(r[0]), clause: strip(r[1]), whatHtml: inlineHtml(r[2]), delegableHtml: inlineHtml(r[3]) }));

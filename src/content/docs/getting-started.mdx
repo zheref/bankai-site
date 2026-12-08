@@ -11,7 +11,7 @@ Three things are the same everywhere: `nen` (installed and bound by the warm-up)
 
 ## 1. A checkout you keep
 
-Every surface is served from one git checkout of the Hatsu repository. Claude Code links it in place, Antigravity links its generated plugin, Codex copies it per version through its plugin install, and Cursor links each skill into it. Keep the checkout on `main`: whatever it holds is what every session serves.
+Every surface is served from one git checkout of the Hatsu repository. Claude Code links it in place, Antigravity links its generated plugin, Codex copies it per version through its plugin install, and Grok Build links each skill into it. Keep the checkout on `main`: whatever it holds is what every session serves.
 
 ## 2. Install on your surface
 
@@ -31,7 +31,9 @@ Then open a new session, or type `/reload-plugins` in one that is running, and s
 
 <Snippet id="usage-codex" showSource />
 
-### Cursor
+### Grok Build
+
+The desktop app [changed its name](https://forum.cursor.com/t/cursor-is-now-grok-build/179623). Keep `--surface cursor` and the `.cursor/` directory when following the setup commands.
 
 Check the version first: below `2026.01` the install succeeds and the surface sees nothing.
 
@@ -55,7 +57,7 @@ Follow the [two pull requests below](#nen-1x-upgrade-note). After both land, reg
 
 ### Hatsu v0.188.8 upgrade note
 
-When installing or refreshing from Codex or Cursor, a mirror command may report an oversized **Codex `AGENTS.md`**. In Nen v0.31.0, `nen surface mirror generate` and `nen surface mirror check` exit 2 above **32,768 UTF-8 bytes**. Split oversized source instructions before regenerating so the generated file fits the limit. The read limit is not raised and no partial mirror is written. The diagnostic identifies the first affected source, its byte range and the first unread byte. See the [Nen v0.31.0 consumer notes](https://github.com/zheref/nen/releases/tag/v0.31.0).
+When installing or refreshing from Codex or Grok Build, a mirror command may report an oversized **Codex `AGENTS.md`**. In Nen v0.31.0, `nen surface mirror generate` and `nen surface mirror check` exit 2 above **32,768 UTF-8 bytes**. Split oversized source instructions before regenerating so the generated file fits the limit. The read limit is not raised and no partial mirror is written. The diagnostic identifies the first affected source, its byte range and the first unread byte. See the [Nen v0.31.0 consumer notes](https://github.com/zheref/nen/releases/tag/v0.31.0).
 
 [Hatsu v0.188.8](https://github.com/zheref/hatsu/releases/tag/v0.188.8) now includes its own Codex `AGENTS.md` source split: persona protocols move out of the appendix so the generated instructions fit below 32,768 UTF-8 bytes. The generate/check limit and exit-2 refusal stay unchanged; no partial mirror is written.
 

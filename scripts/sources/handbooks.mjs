@@ -135,7 +135,12 @@ export function collectHandbooks(hbDir, { repoUrl, ref, commit, readAt, redactSo
     }
     const slug = docSlugForPath(relPath);
     // Filter source text before escaping HTML. Parse headings with the same fence and comment rules as the page.
-    const raw = redactSource(source, relPath);
+    // Older pins use the former desktop name in three surface lists.
+    // Restrict the change to those lists to preserve check names and commands.
+    const raw = redactSource(source, relPath)
+      .replace(/\bCursor(?=\s+`\.cursor\/rules\/`)/g, 'Grok Build')
+      .replaceAll('VS Code, Cursor, Zed', 'VS Code, Grok Build, Zed')
+      .replace(/Codex \/(\s+)Cursor \/ Antigravity/g, 'Codex /$1Grok Build / Antigravity');
     const title = renderMarkdown(raw).title ?? meta.fallbackTitle ?? posix.basename(relPath, '.md');
     const entry = {
       slug,
