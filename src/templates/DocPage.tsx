@@ -16,8 +16,8 @@ const DocPage: React.FC<PageProps<Data>> = ({ data, children }) => {
   const toc = tableOfContents.items ?? [];
   return (
     <Layout main={false}>
-      <div className="container-x grid gap-10 py-10 lg:grid-cols-[14rem_1fr_12rem]">
-        <aside className="lg:sticky lg:top-20 lg:self-start">
+      <div className="container-x docs-layout grid gap-10 py-10">
+        <aside>
           <DocsSearch />
           <nav aria-label="Docs" className="mt-4" data-testid="docs-nav">
             <ul className="flex flex-row flex-wrap gap-1 lg:flex-col">
@@ -35,7 +35,7 @@ const DocPage: React.FC<PageProps<Data>> = ({ data, children }) => {
           </div>
         </main>
         {toc.length ? (
-          <nav aria-label={t('docs.onThisPage')} className="hidden lg:sticky lg:top-20 lg:block lg:self-start">
+          <nav aria-label={t('docs.onThisPage')} className="hidden lg:block">
             <p className="font-mono text-xs uppercase tracking-wide text-muted">{t('docs.onThisPage')}</p>
             <ul className="mt-2 space-y-2 text-sm">{toc.map((i) => <li key={i.url}><a href={i.url} className="inline-flex min-h-11 items-center text-muted no-underline hover:text-text">{i.title}</a></li>)}</ul>
           </nav>
