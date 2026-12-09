@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Link } from 'gatsby';
 import { t } from '@/library/i18n';
 import { Section } from '@/design/Section';
 
@@ -15,6 +16,7 @@ export function FaqFragment() {
               <span aria-hidden="true" className="font-mono text-accent transition-transform group-open:rotate-45 motion-reduce:transition-none">+</span>
             </summary>
             <p className="mt-2 text-base text-muted">{t(`faq.items.${k}.a`)}</p>
+            {k === 'agents' && <Link className="mt-2 inline-block text-accent underline" to="/docs/tiers-and-phases/#model-tiers">{t('faq.matrix')}</Link>}
           </details>
         ))}
       </div>

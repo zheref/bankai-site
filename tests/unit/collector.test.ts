@@ -1,3 +1,5 @@
+import { verifyMatrix } from '../../scripts/sources/model-matrix.mjs';
+import matrix from '../../src/data/model-matrix.json';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -79,4 +81,26 @@ describe('redact() and bind()', () => {
     expect(latestTagOf(dir)).toBe('v0.1.0');
     expect(latestTagOf(join(dir, 'missing'))).toBeNull();
   });
+});
+
+it('accepts an older plugin but refuses a newer unreviewed model snapshot', () => {
+  expect(() => verifyMatrix(matrix, {}, { snapshot: { asOf: '2026-10-19' } })).not.toThrow();
+  expect(() => verifyMatrix(matrix, {}, { snapshot: { asOf: '2099-01-01' } })).toThrow('Model matrix changed');
+});
+
+it('rejects a changed model even when the registry snapshot date stays the same', () => {
+  const workflow = { models: { claude: { frontier: 'fable', deep: 'opus', fast: 'sonnet', economy: 'haiku' },
+    codex: { frontier: 'astra', deep: 'sol', fast: 'terra', economy: 'luna' },
+    antigravity: { frontier: 'gemini-4-carbon', deep: 'gemini-pro-orchestrator-neon', fast: 'gemini-4-hydrogen', economy: 'flash' },
+    cursor: { frontier: 'grok', deep: 'grok', fast: 'composer', economy: 'composer' } } };
+  const surfaces = ['claude-code', 'codex', 'antigravity', 'cursor'];
+  const entries = matrix.providers.flatMap((provider, i) => (['frontier', 'deep', 'fast'] as const)
+    .map((tier) => ({ id: `${i}-${tier}`, surface: surfaces[i], tier, primary: provider.tiers[tier].display })));
+  const registry = {
+    aliases: Object.fromEntries(entries.map((item) => [item.id, item])),
+    snapshot: { asOf: matrix.asOf, aliases: Object.fromEntries(entries.map((item) => [item.id, { primary: item.primary }])) },
+  };
+  expect(() => verifyMatrix(matrix, workflow, registry)).not.toThrow();
+  registry.snapshot.aliases['2-fast']!.primary = 'Changed model';
+  expect(() => verifyMatrix(matrix, workflow, registry)).toThrow('Model matrix changed');
 });

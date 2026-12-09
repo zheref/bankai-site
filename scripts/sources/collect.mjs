@@ -12,6 +12,7 @@
  */
 import { mkdirSync, readdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
+import { verifyMatrix } from './model-matrix.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHighlighter } from 'shiki';
 import {
@@ -64,6 +65,9 @@ const plugin = JSON.parse(read(hatsu, '.claude-plugin/plugin.json'));
 const readme = read(hatsu, 'README.md');
 const contract = JSON.parse(read(hatsu, 'nen/contract.json'));
 const workflow = JSON.parse(read(hatsu, 'nen/workflow.json'));
+
+verifyMatrix(JSON.parse(readFileSync(resolve(siteRoot, 'src/data/model-matrix.json'), 'utf8')), workflow,
+  JSON.parse(read(hatsu, 'contracts/direct.registry.json')));
 
 const skillDirs = readdirSync(resolve(hatsu, 'claude/skills'), { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(resolve(hatsu, 'claude/skills', d.name, 'SKILL.md')))

@@ -49,7 +49,7 @@ Check the version first: below `2026.01` the install succeeds and the surface se
 
 ### Hatsu 1.x upgrade note
 
-[Hatsu v1.0.3](https://github.com/zheref/hatsu/releases/tag/v1.0.3) is the first stable 1.x release. It shipped with Nen v1.0.0. [Hatsu v1.0.4](https://github.com/zheref/hatsu/releases/tag/v1.0.4) now installs [Nen v1.1.0](https://github.com/zheref/nen/releases/tag/v1.1.0). If you are coming from Hatsu v0.188.8, migrate the repository before relying on a 1.x binary there. Nen 1.x refuses 0.x pins.
+[Hatsu v1.0.3](https://github.com/zheref/hatsu/releases/tag/v1.0.3) is the first stable 1.x release. It shipped with Nen v1.0.0. [Hatsu v1.1.3](https://github.com/zheref/hatsu/releases/tag/v1.1.3) now installs [Nen v1.2.0](https://github.com/zheref/nen/releases/tag/v1.2.0). If you are coming from Hatsu v0.188.8, migrate the repository before relying on a 1.x binary there. Nen 1.x refuses 0.x pins.
 
 Use Git 2.45 or later. Save the old plugin version, bootstrap pin and platform checksums. On a machine that also runs 0.x projects, set `HATSU_NEN_GLOBAL=0` **before launching each session**. This keeps the shared executable unchanged. Put the verified binary for each checkout first on its own PATH and check it with `command -v nen` and `nen --version`.
 
@@ -75,20 +75,20 @@ The pin, read from `nen/contract.json` in the Hatsu repository:
 
 <NenPin />
 
-Nen 1.0 meets Hatsu’s compatibility minimum. Nen v1.1.0 is the exact version Hatsu v1.0.4 installs. If you have a compatible older version and all other tool checks pass, `nen shu tools` reports `BEHIND` and exits 7. Use the pinned bootstrap above to match Hatsu’s version. [Nen toolchain reference](https://github.com/zheref/nen/blob/d907a6a61d16c298e96c6abbd91d39d27590169f/docs/USAGE.md#L17331-L17348).
+Hatsu v1.1.3 requires Nen 1.2 or later in the 1.x series and installs v1.2.0. Use the bootstrap above to match that version. In projects whose pin is higher than their minimum, `nen shu tools` reports `BEHIND` and exits 7 if Nen is compatible but below the pin and all other checks pass. [Nen toolchain reference](https://github.com/zheref/nen/blob/dcd107161a2d0f47498d49222d14e30236abfc8f/docs/USAGE.md#L17373-L17385).
 
 ### Nen v1.0.0 upgrade note
 
-The [original v1.0.0 migration](https://github.com/zheref/nen/releases/tag/v1.0.0) introduced the two-step move from 0.x. Follow the [current Nen 1.x steps](#nen-1x-upgrade-note) for Hatsu v1.0.4.
+The [original v1.0.0 migration](https://github.com/zheref/nen/releases/tag/v1.0.0) introduced the two-step move from 0.x. Follow the [current Nen 1.x steps](#nen-1x-upgrade-note) for Hatsu v1.1.3.
 
 ### Nen 1.x upgrade note
 
-These steps use the [v1.1.0 pin](https://github.com/zheref/nen/releases/tag/v1.1.0) for Hatsu v1.0.4.
+These steps use the [v1.2.0 pin](https://github.com/zheref/nen/releases/tag/v1.2.0) for Hatsu v1.1.3.
 
 Migrate in two pull requests. Skip the first if both gates fields are already on the base branch.
 
 1. Add `"$schema": "nen.gates/v1"` beside `"version": 1` in `nen/gates.json` and land that change on the existing 0.x pin first.
-2. On that base, open one repin PR that sets `dependency.minimum` to `"1.0"`, sets `dependency.pinned_ref` to `"v1.1.0"`, checks the bootstrap script digest and platform hashes against the published release, and updates the remaining Nen `$schema` values (`nen/contract.json`, `nen/workflow.json`, `nen/decisions.json` plus its versioned `contract` field if present, and any prose lint rules file) to their `/v1` IDs. Verify with `nen shu tools` and `nen schema check` using the pinned binary. Test the branch before merging.
+2. On that base, open one repin PR that sets `dependency.minimum` to `"1.2"`, sets `dependency.pinned_ref` to `"v1.2.0"`, checks the bootstrap script digest and platform hashes against the published release, and updates the remaining Nen `$schema` values (`nen/contract.json`, `nen/workflow.json`, `nen/decisions.json` plus its versioned `contract` field if present, and any prose lint rules file) to their `/v1` IDs. Verify with `nen shu tools` and `nen schema check` using the pinned binary. Test the branch before merging.
 
 Use Git 2.45 or later for `nen tag cut`, post-cut `nen release preflight --expect-tag-at`, `nen release compare`, `nen wc ahead` and pull request worktree dry runs. [Nen v1.1.0 Git minimum correction](https://github.com/zheref/nen/blob/d907a6a61d16c298e96c6abbd91d39d27590169f/CHANGELOG.md#L17).
 

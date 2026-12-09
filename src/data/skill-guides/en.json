@@ -52,6 +52,7 @@
   "limits": [
     "Never merges a PR into main and never casts a review vote on your behalf.",
     "Always enforces an explicit acting-cycle cap (monitor.maxCycles, default 20); quiet polls spend no cycle.",
-    "Readiness is only ever nen pr ready's quoted verdict together with body-check, converge, and Development-link guards."
+    "Readiness is only ever nen pr ready's quoted verdict together with body-check, converge, and Development-link guards.",
+    "A replacement can be ready while an original is open. Report every unresolved original, even after the replacement merges, and keep the effort open."
   ]
 }

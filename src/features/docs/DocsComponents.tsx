@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Link } from 'gatsby';
+import matrix from '@/data/model-matrix.json';
 import { siteConfig } from '@config';
 import { t } from '@/library/i18n';
 import { InlineMd } from '@/design/InlineMd';
@@ -141,21 +142,37 @@ export function GatesTable() {
   );
 }
 
-// Recommendations are independent of the aliases in the pinned release.
-const googleRecommendations: Record<string, string> = {
-  frontier: 'Gemini 4 Carbon',
-  deep: 'Gemini 4 Neon',
-  fast: 'Gemini 4 Hydrogen',
-  economy: 'Gemini 3.8 Flash',
-};
-
 export function TiersTable() {
-  const d = useDocsData();
+  const rows = slice(useDocsData(), 'allModelTier', 'tiers').nodes;
   return (
-    <Table data-testid="tiers-table" cols={['s', 'm', 's', 's', 's', 's']}>
-      <thead><tr><th>Tier</th><th>Role</th><th>Claude Code</th><th>Codex</th><th>Grok Build</th><th>Antigravity</th></tr></thead>
-      <tbody>{slice(d, 'allModelTier', 'tiers').nodes.map((r) => <tr key={r.tier}><td><code>{r.tier}</code></td><InlineMd as="td" html={r.role} /><td><code>{r.claudeCode}</code></td><td><code>{r.codex}</code></td><td><code>{r.cursor}</code></td><td>{googleRecommendations[r.tier] ?? r.antigravity}</td></tr>)}</tbody>
-    </Table>
+    <div className="model-matrix" data-testid="tiers-table">
+      {rows.map(({ tier, role }) => {
+        const id = `tier-${tier}`;
+        return (
+          <section key={tier} aria-labelledby={id}>
+            <h3 id={id}><code>{tier}</code> <InlineMd as="span" html={role} /></h3>
+            <table aria-labelledby={id}>
+              <thead><tr><th scope="col">Surface</th><th scope="col">Model</th><th scope="col">Alias</th></tr></thead>
+              <tbody>{matrix.providers.map(({ name, marker, tiers }) => {
+                if (!Object.hasOwn(tiers, tier)) throw new Error(`Unknown model tier: ${tier}`);
+                const model = tiers[tier as keyof typeof tiers];
+                return (
+                  <tr key={name}>
+                    <th scope="row"><span aria-hidden="true">{marker}</span> {name}</th>
+                    <td><strong>{model.display}</strong></td>
+                    <td><code>{model.input}</code>{model.input === 'flash' && <small className="block text-muted">Persona only</small>}</td>
+                  </tr>
+                );
+              })}</tbody>
+            </table>
+          </section>
+        );
+      })}
+      <p className="text-sm text-muted">
+        <a href={`${siteConfig.github.hatsu}/blob/${matrix.commit}/docs/DIRECT-MATRIX.md`}>Full model matrix</a>
+        {' · '}Snapshot {matrix.asOf}
+      </p>
+    </div>
   );
 }
 

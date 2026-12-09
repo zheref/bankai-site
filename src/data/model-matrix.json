@@ -1,0 +1,94 @@
+{
+  "commit": "be39a78ea9017208a5dd14ab501bec1699ed290e",
+  "asOf": "2026-11-21",
+  "providers": [
+    {
+      "name": "Claude Code",
+      "marker": "🟠",
+      "tiers": {
+        "frontier": {
+          "display": "Claude Fable 5.2",
+          "input": "fable"
+        },
+        "deep": {
+          "display": "Claude Opus 5.5",
+          "input": "opus"
+        },
+        "fast": {
+          "display": "Claude Sonnet 5.5",
+          "input": "sonnet"
+        },
+        "economy": {
+          "display": "Claude Haiku",
+          "input": "haiku"
+        }
+      }
+    },
+    {
+      "name": "Codex",
+      "marker": "🟢",
+      "tiers": {
+        "frontier": {
+          "display": "GPT-6.2 Astra",
+          "input": "astra"
+        },
+        "deep": {
+          "display": "GPT-6.2 Sol",
+          "input": "sol"
+        },
+        "fast": {
+          "display": "GPT-6.1 Terra",
+          "input": "terra"
+        },
+        "economy": {
+          "display": "GPT Luna",
+          "input": "luna"
+        }
+      }
+    },
+    {
+      "name": "Antigravity",
+      "marker": "🔵",
+      "tiers": {
+        "frontier": {
+          "display": "Gemini 4 Carbon",
+          "input": "gemini-4-carbon"
+        },
+        "deep": {
+          "display": "Orchestrator (Neon)",
+          "input": "gemini-pro-orchestrator-neon"
+        },
+        "fast": {
+          "display": "Gemini 4 Hydrogen",
+          "input": "gemini-4-hydrogen"
+        },
+        "economy": {
+          "display": "Gemini 3.8 Flash",
+          "input": "flash"
+        }
+      }
+    },
+    {
+      "name": "Grok Build",
+      "marker": "⚫",
+      "tiers": {
+        "frontier": {
+          "display": "Grok 4.7",
+          "input": "grok"
+        },
+        "deep": {
+          "display": "Grok 4.7",
+          "input": "grok"
+        },
+        "fast": {
+          "display": "Grok Build Composer 2.5",
+          "input": "composer"
+        },
+        "economy": {
+          "display": "Grok Build Composer 2.5",
+          "input": "composer"
+        }
+      }
+    }
+  ]
+}
