@@ -29,6 +29,7 @@
     }
   ],
   "limits": [
-    "The default loop stops after local work. Sending the branch requires a separate instruction."
+    "The default loop stops after local work. Sending the branch requires a separate instruction.",
+    "When a pull request replaces another, record the original and its reviewed commit. Carry both through handoffs and resumed work."
   ]
 }

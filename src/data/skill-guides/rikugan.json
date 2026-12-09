@@ -29,6 +29,7 @@
     }
   ],
   "limits": [
-    "The report describes current evidence. It does not advance a pull request."
+    "The report describes current evidence. It does not advance a pull request.",
+    "Link each original to its replacement and report their live states, why the work moved and where any remaining work is tracked."
   ]
 }

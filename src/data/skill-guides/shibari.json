@@ -18,6 +18,7 @@
     }
   ],
   "limits": [
-    "Unpushed work must go through aka first. Mixed efforts need to be separated."
+    "Unpushed work must go through aka first. Mixed efforts need to be separated.",
+    "Keep one Supersedes line per original in the completion checklist. Include the repository, pull request number, full reviewed commit SHA and reason for replacement."
   ]
 }

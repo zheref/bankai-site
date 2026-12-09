@@ -44,6 +44,7 @@
     "Never deletes anything before your picker answer, and never deletes the trunk branch, an open PR's branch/base, or core's .nen/ ledgers.",
     "Never discards an uninspected or dirty tree deterministically; dirty worktrees and unknown owners are always proposed.",
     "Billed resources (runners, releases, Actions caches/artifacts) are plan-only (named) and never deleted by cleanup.",
-    "The saved cleanup plan uses hatsu.cleanup.plan/v1. Confirm the chosen rows before applying it."
+    "The saved cleanup plan uses hatsu.cleanup.plan/v1. Confirm the chosen rows before applying it.",
+    "Before cleanup, verify that the replacement merged and every original is closed or merged at its reviewed commit. Keep the branches unless deletion is authorized."
   ]
 }
