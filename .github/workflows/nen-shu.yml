@@ -41,15 +41,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # The script commit and both digests match the published Hatsu v1.0.4 dependency contract.
+      # The script commit and both digests are verified against the pinned Nen release.
       # The bootstrap uses the release tag for asset discovery. This Ubuntu x64 job also checks
       # the returned binary against the pinned linux-x64 digest before any step executes it.
       - name: nen
         env:
-          NEN_REF: v1.2.0
-          NEN_COMMIT: dcd107161a2d0f47498d49222d14e30236abfc8f
+          NEN_REF: v1.2.1
+          NEN_COMMIT: 2b17ffb0fa8605e4525aa28c27e0332ece98d985
           NEN_SCRIPT_SHA256: abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70
-          NEN_BINARY_SHA256: 6e24227169025718e1d95dee05fe2cd89c222c601835eae9e0beba2ebb7e92b9
+          NEN_BINARY_SHA256: 95c4f4e722a14fd11380ae985fdbd94a3a225f71c9b3776f9b6992eb627d8d22
         run: |
           curl -fsSL "https://raw.githubusercontent.com/zheref/nen/${NEN_COMMIT}/bootstrap/nen.sh" -o nen-bootstrap.sh
           printf '%s  %s\n' "${NEN_SCRIPT_SHA256}" nen-bootstrap.sh | sha256sum --check -
