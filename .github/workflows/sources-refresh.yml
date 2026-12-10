@@ -104,6 +104,29 @@ jobs:
             planned page/repository: path, url (exact plan URL), entry (an exact nonempty excerpt of
             the plan changelog), reason (what changed or why the page remains correct), changed (boolean).
             These notes are required even for pages that need no edit. Do not add invented facts.
+      - name: Classify failures without exposing Claude output
+        if: failure()
+        run: |
+          python3 -I - <<'PYTHON'
+          import os,json,pathlib,re
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"claude-execution-output.json"
+          if not p.is_file():
+              print("No diagnostic file")
+              exit()
+          data=p.read_text()
+          for category,pattern in {
+              'credential-invalid':r'invalid (?:api key|oauth|token|bearer)|authentication_error|unauthorized|invalid_grant|401\b|please run /login',
+              'expired':r'expired|revoked',
+              'subscription':r'not allowed to use|subscription|extra usage|billing|credit balance|plan does not|not supported for|permission_error|403\b',
+              'model-unavailable':r'not_found_error|404\b|model.{0,40}(not found|does not exist|unavailable|access to|not have access)|issue with the selected model',
+              'quota':r'rate_limit_error|rate limit|limit reached|429\b|usage limit',
+              'malformed':r'invalid_request_error|400\b|invalid header',
+              'network':r'connection error|unable to connect|network error|overloaded_error',
+              'needs-login':r'not logged in|login required|missing authentication',
+              'forbidden-oauth':r'oauth authentication is currently not supported|oauth token.*only authorized|oauth authentication is not allowed',
+          }.items():
+              if re.search(pattern,data,re.I): print("Classification: "+category)
+          PYTHON
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: authored-content
