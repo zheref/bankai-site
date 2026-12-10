@@ -126,13 +126,17 @@ jobs:
           if not p.is_file():
               print("No diagnostic file")
               exit()
-          data=p.read_text()
+          rows=json.loads(p.read_text())
+          if type(rows)==dict: rows=[rows]
+          data=json.dumps([{k:v for k,v in row.items() if k in ('result','errors','error','api_error_status','message')} for row in rows if type(row)==dict and row.get('type') in ('assistant','result','system')])
+          for value in ('authentication_failed','invalid_token','not_authenticated','invalid token','unauthorized','invalid_grant','failed to authenticate','access token','invalid credentials','authentication failed','invalid signature','unauthenticated','invalid authorization','invalid x-api-key','api error','authentication required','invalid authentication','blocked','access denied','does not have access','not available','not valid','not enabled','not allowed','model_not_found','unknown model','invalid model','rejected','invalid request','login','token has','token is','please check','only supported','terms of service','usage policy','organization','unsupported','invalid oauth','missing scope','oauth token','token expired','claude.ai','internal server error','rate_limit','forbidden','invalid api key','invalid authentication credentials','please log in','try again','credit','billing','invalid auth','authentication_error','invalid bearer token','invalid session','not authorized','could not resolve','no longer available'):
+              if value in data.lower(): print('Result category: '+value)
           for category,pattern in {
               'oauth-rejected':r'invalid oauth|invalid bearer|invalid access token',
               'api-rejected':r'invalid api key',
               'sign-in':r'please run /login',
               'auth-error':r'authentication_error',
-              'http-unauthorized':r'\\b401\\b',
+              'http-unauthorized':r'\b401\b',
               'credential-invalid':r'invalid (?:api key|oauth|token|bearer)|authentication_error|unauthorized|invalid_grant|401\b|please run /login',
               'expired':r'expired|revoked',
               'subscription':r'not allowed to use|subscription|extra usage|billing|credit balance|plan does not|not supported for|permission_error|403\b',
