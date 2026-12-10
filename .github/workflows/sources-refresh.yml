@@ -81,6 +81,19 @@ jobs:
             cat "${RUNNER_TEMP}/prepared/content-plan.json"
             exit 1
           fi
+      - name: Check token format without printing it
+        env:
+          AUTHOR_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          python3 -I - <<'PYTHON'
+          import os,re
+          value=os.environ["AUTHOR_TOKEN"]
+          valid=r"sk-ant-oat[0-9]+-[A-Za-z0-9_-]+"
+          if re.fullmatch(valid,value): print("Credential format: OAuth")
+          elif re.fullmatch(valid,"".join(value.split())): print("Credential format: whitespace detected")
+          elif re.search(valid,value): print("Credential format: extra text")
+          else: print("Credential format: unexpected")
+          PYTHON
       - name: author only the release content
         uses: anthropics/claude-code-action@8251c103ac8c1d761882c86aba1412c7f583c844 # immutable action revision
         with:
@@ -115,6 +128,11 @@ jobs:
               exit()
           data=p.read_text()
           for category,pattern in {
+              'oauth-rejected':r'invalid oauth|invalid bearer|invalid access token',
+              'api-rejected':r'invalid api key',
+              'sign-in':r'please run /login',
+              'auth-error':r'authentication_error',
+              'http-unauthorized':r'\\b401\\b',
               'credential-invalid':r'invalid (?:api key|oauth|token|bearer)|authentication_error|unauthorized|invalid_grant|401\b|please run /login',
               'expired':r'expired|revoked',
               'subscription':r'not allowed to use|subscription|extra usage|billing|credit balance|plan does not|not supported for|permission_error|403\b',
