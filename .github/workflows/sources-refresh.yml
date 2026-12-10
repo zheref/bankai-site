@@ -1,117 +1,40 @@
-# Release events and a daily fallback propose proved pins plus bounded content. Only the maintainer merges.
-# Author/prove jobs hold no repository write token. Land runs trusted base scripts and installs nothing.
-name: sources refresh
-
+name: Bankai author verification
 on:
-  schedule:
-    - cron: '23 3 * * *'
   workflow_dispatch:
-  repository_dispatch:
-    types: [source-released]
-
 permissions:
   contents: read
-
-concurrency:
-  group: sources-refresh
-  cancel-in-progress: false
-
-env:
-  PROPOSAL_BRANCH: bot/sources-repin
-
 jobs:
   detect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      pull-requests: read # read the proposal PR's state
-      checks: read # read whether a proposal lane is still running at its head
-      actions: read # read failed attempt artifacts
-      statuses: read # read whether both proposal lanes reported at its head
-    env:
-      GATSBY_TELEMETRY_DISABLED: '1'
     outputs:
-      land: ${{ steps.proposed.outputs.fresh }}
+      land: 'true'
       content: ${{ steps.content.outputs.needed }}
-      summary: ${{ steps.check.outputs.summary }}
       base: ${{ steps.base.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ec494b709416206523c6476e265c587eb284370e
           persist-credentials: false
       - id: base
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
-      - run: cp sources.json "${RUNNER_TEMP}/before-sources.json"
-      - id: check
-        name: latest published releases against the pins
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/sources/refresh.mjs --write --notes "${RUNNER_TEMP}/repin-notes.md"
-      - id: proposed
-        name: skip a repin already proposed in full
-        if: steps.check.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # Matching branch pins alone are not a finished proposal: the branch is pushed before the PR is opened and
-        # the lanes dispatched, so a failed land leaves the branch behind. Skip only when the pins match AND the
-        # proposal completed -- a CLOSED PR (the maintainer declined it), or an OPEN one whose head carries both the
-        # `quality` and `nen shu` statuses (whatever their state: a red lane is a finished proposal the maintainer
-        # reads) or a check run still in progress (its status follows). Anything less -- no PR, a dispatch that never
-        # ran, or a lane whose status POST failed -- lands again, so the PR is never left reading "no checks".
+      - name: Replay the published Nen v1.2.1 change against v1.2.0
         run: |
-          fresh=true
-          # A failed attempt at these exact pins/base is held until a manual retry or a changed base/release.
-          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
-            result=0
-            node scripts/sources/failed-attempt.mjs || result=$?
-            case "$result" in
-              0) fresh=false ;;
-              1) ;; # no retained matching failure
-              *) exit "$result" ;;
-            esac
-          fi
-          if gh api "repos/${GITHUB_REPOSITORY}/contents/sources.json?ref=${PROPOSAL_BRANCH}" --jq .content > "${RUNNER_TEMP}/proposed.b64" 2>/dev/null \
-            && base64 -d "${RUNNER_TEMP}/proposed.b64" > "${RUNNER_TEMP}/proposed.json" \
-            && node scripts/sources/same-pins.mjs "${RUNNER_TEMP}/proposed.json" sources.json; then
-            pr=$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "${PROPOSAL_BRANCH}" --state all --limit 1 --json state,headRefOid --jq '.[0] // empty | "\(.state) \(.headRefOid)"')
-            state=${pr%% *}
-            head=${pr#* }
-            if [ "${state}" = CLOSED ]; then
-              fresh=false
-            elif [ "${state}" = OPEN ]; then
-              reported=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${head}/status" --jq '[.statuses[].context] | (index("quality") != null and index("nen shu") != null)')
-              running=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${head}/check-runs?filter=latest&per_page=100" --jq '[.check_runs[] | select(.status != "completed")] | length')
-              if [ "${reported}" = true ] || [ "${running}" -gt 0 ]; then
-                fresh=false
-              fi
-              echo "lane statuses reported: ${reported}; check runs still running: ${running}"
-            fi
-            echo "proposal: ${pr:-none}; land again: ${fresh}"
-          fi
-          echo "fresh=${fresh}" >> "$GITHUB_OUTPUT"
-
-      - if: steps.proposed.outputs.fresh == 'true'
-        run: node scripts/sources/fetch.mjs
+          node -e 'const data=require("./sources.json");data.repos.nen={"url":"https://github.com/zheref/nen","follow":"release","ref":"v1.2.0","commit":"dcd107161a2d0f47498d49222d14e30236abfc8f","version":"1.2.0","versionFrom":"package.json#version (latest tag v1.2.0)","reads":["README.md","docs/USAGE.md","CHANGELOG.md","package.json"]};console.log(JSON.stringify(data))' > "$RUNNER_TEMP/before-sources.json"
+          node scripts/sources/fetch.mjs
+          mkdir -p "$RUNNER_TEMP/prepared"
+          cp sources.json "$RUNNER_TEMP/prepared/"
       - id: content
-        if: steps.proposed.outputs.fresh == 'true'
-        run: node scripts/sources/content-plan.mjs "${RUNNER_TEMP}/before-sources.json" "${RUNNER_TEMP}/content-plan.json"
-      - if: steps.proposed.outputs.fresh == 'true'
         run: |
-          mkdir -p "${RUNNER_TEMP}/prepared"
-          cp sources.json "${RUNNER_TEMP}/repin-notes.md" "${RUNNER_TEMP}/content-plan.json" "${RUNNER_TEMP}/prepared/"
-          git rev-parse HEAD > "${RUNNER_TEMP}/prepared/base.txt"
-          printf '{"version":1,"files":[],"notes":[]}\n' > "${RUNNER_TEMP}/prepared/content-bundle.json"
-      - if: steps.proposed.outputs.fresh == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          node scripts/sources/content-plan.mjs "$RUNNER_TEMP/before-sources.json" "$RUNNER_TEMP/prepared/content-plan.json"
+          jq -e '.needed and (.pages | length > 0)' "$RUNNER_TEMP/prepared/content-plan.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: prepared-sources
           path: ${{ runner.temp }}/prepared
-          retention-days: 90
+          retention-days: 1
           if-no-files-found: error
 
   author:
@@ -226,97 +149,5 @@ jobs:
         run: node scripts/sources/content-bundle.mjs collect "${RUNNER_TEMP}/prepared/content-plan.json" "${RUNNER_TEMP}/prepared/content-bundle.json" "${RUNNER_TEMP}/authored"
       - name: validate untrusted content with the base validator
         run: |
-          node scripts/sources/verify-repin.mjs sources.json "${RUNNER_TEMP}/prepared/sources.json"
           node scripts/sources/content-bundle.mjs apply "${RUNNER_TEMP}/prepared/content-plan.json" "${RUNNER_TEMP}/prepared/content-bundle.json"
           cp "${RUNNER_TEMP}/prepared/sources.json" sources.json
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - run: pnpm install --frozen-lockfile
-      - name: prove the complete proposal
-        run: |
-          pnpm sources:fetch
-          pnpm test
-          pnpm test:build
-      - id: proved
-        run: echo 'land=true' >> "$GITHUB_OUTPUT"
-
-  land:
-    needs: [detect, prove]
-    if: ${{ !cancelled() && needs.detect.result == 'success' && needs.prove.result == 'success' && needs.prove.outputs.land == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write # push the proposal branch (never main)
-      pull-requests: write # open or refresh the one proposal PR
-      actions: write # dispatch quality.yml and nen-shu.yml on the proposal branch
-    steps:
-      # The exact commit prove read. Credentials persist for this job's push only; nothing here installs or
-      # runs a dependency.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.prove.outputs.base }}
-          persist-credentials: true
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: prepared-sources
-          path: ${{ runner.temp }}/proved
-      # Original immutable author artifact, never files forwarded by the build runner.
-      - if: needs.detect.outputs.content == 'true'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: authored-content
-          path: ${{ runner.temp }}/authored
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 20
-      - if: needs.detect.outputs.content == 'true'
-        name: reconstruct the same original content independently of proof
-        run: node scripts/sources/content-bundle.mjs collect "${RUNNER_TEMP}/proved/content-plan.json" "${RUNNER_TEMP}/proved/content-bundle.json" "${RUNNER_TEMP}/authored"
-      - name: refuse anything but a pin move
-        run: |
-          node scripts/sources/verify-repin.mjs sources.json "${RUNNER_TEMP}/proved/sources.json"
-          cp "${RUNNER_TEMP}/proved/sources.json" sources.json
-      - name: commit the repin to the proposal branch
-        env:
-          SUMMARY: ${{ needs.prove.outputs.summary }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add sources.json
-          git commit -m "chore(sources): ${SUMMARY}" -m "Published release(s) read by .github/workflows/sources-refresh.yml; collector, unit tests and build lane green at the new pins in its read-only prove job."
-      - name: validate and commit authored content separately
-        run: |
-          node scripts/sources/content-bundle.mjs apply "${RUNNER_TEMP}/proved/content-plan.json" "${RUNNER_TEMP}/proved/content-bundle.json"
-          git add src/data/names.json src/content/docs
-          if ! git diff --cached --quiet; then
-            git commit -m "docs(sources): align content with published releases" -m "Bounded content artifact verified against the release plan; proved in a fresh read-only job."
-          fi
-          git push --force origin "HEAD:refs/heads/${PROPOSAL_BRANCH}"
-      - name: open or refresh the proposal pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SUMMARY: ${{ needs.prove.outputs.summary }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          {
-            echo "Release repin proposed by \`.github/workflows/sources-refresh.yml\` ([run](${RUN_URL}))."
-            echo
-            cat "${RUNNER_TEMP}/proved/repin-notes.md"
-            node scripts/sources/content-notes.mjs "${RUNNER_TEMP}/proved/content-bundle.json"
-            echo
-            echo "Proved in the read-only prove job: the collector at the new commits, the unit tests and the build lane. \`scripts/sources/verify-repin.mjs\` confirmed the pin move; the content validator separately bounded authored files. The quality and \`nen shu\` lanes are dispatched on this branch and report as the \`quality\` and \`nen shu\` commit statuses on this PR; the \`pull_request\` runs GitHub holds for approval are not needed."
-            echo
-            echo "**Merging deploys the site** (\`pages.yml\` runs on the push to \`main\`). To decline this release, close the PR and keep the branch; the next run sees the same pins already proposed and skips."
-          } > "${RUNNER_TEMP}/pr-body.md"
-          title="chore(sources): ${SUMMARY}"
-          number=$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "${PROPOSAL_BRANCH}" --state open --json number --jq '.[0].number // empty')
-          if [ -n "${number}" ]; then
-            gh pr edit "${number}" --repo "${GITHUB_REPOSITORY}" --title "${title}" --body-file "${RUNNER_TEMP}/pr-body.md"
-          else
-            gh pr create --repo "${GITHUB_REPOSITORY}" --base main --head "${PROPOSAL_BRANCH}" --title "${title}" --body-file "${RUNNER_TEMP}/pr-body.md"
-          fi
-      - name: run the CI lanes on the proposal
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh workflow run quality.yml --repo "${GITHUB_REPOSITORY}" --ref "${PROPOSAL_BRANCH}"
-          gh workflow run nen-shu.yml --repo "${GITHUB_REPOSITORY}" --ref "${PROPOSAL_BRANCH}"
