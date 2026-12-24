@@ -28,6 +28,37 @@
     "title": { "text": "Current versions", "review": true },
     "lead": { "text": "Hatsu and Nen work together on 1.x. These versions come from the repositories at build time.", "review": true }
   },
+  "personas": {
+    "title": { "text": "Three lifecycle personas, three ways to ship", "review": true },
+    "lead": { "text": "Hatsu v1.6.0 runs Gon, Killua or Kurapika from lifecycle.mode. A missing key reads production. jajanken can start Gon on any mode with no flip.", "review": true, "source": "https://github.com/zheref/hatsu/releases/tag/v1.6.0; hatsu docs/PROCESS.md § Project-lifecycle work modes" },
+    "gon": {
+      "name": "Gon",
+      "mode": "mvp-vibe · hatsu:jajanken",
+      "text": { "text": "Interactive IDE coding beside you. PR optional. Runs on any lifecycle.mode with no config flip. Reaches main only through an integration branch or a formal PR.", "review": true },
+      "link": "Gon profile"
+    },
+    "killua": {
+      "name": "Killua",
+      "mode": "mvp-local · hatsu:godspeed",
+      "text": { "text": "Agent-window orchestrator. The main session never authors code. Local review and local merge. The only persona allowed to merge locally onto trunk, then offers to push and pushes only on your explicit yes. No hosted PR or CI by default.", "review": true },
+      "link": "Killua profile"
+    },
+    "kurapika": {
+      "name": "Kurapika",
+      "mode": "production · hatsu:emperor-time",
+      "text": { "text": "Formal production loop with PRs, review rounds and CI gates. Orchestrator only: the main session never authors code.", "review": true },
+      "link": "Kurapika profile"
+    },
+    "diffTitle": { "text": "How the three personas differ", "review": true },
+    "diffCol": "Difference",
+    "diff": {
+      "writes": { "label": "Who writes code", "gon": "Gon, beside you in the IDE", "killua": "Delegated subagents; the main session orchestrates", "kurapika": "Delegated subagents; the main session orchestrates" },
+      "pr": { "label": "PR and CI", "gon": "Optional, never forced", "killua": "Off by default; no hosted CI unless you ask", "kurapika": "Formal PRs, review rounds and CI gates" },
+      "merge": { "label": "Local main merge", "gon": "Never. Integration branch or formal PR only", "killua": "Allowed in mvp-local when no integration branch exists", "kurapika": "The merge stays yours at the PR prompt" },
+      "debug": { "label": "Quick debug", "gon": "mangekyo after each landed turn, IDE mode", "killua": "mangekyo after each landed turn, IDE mode", "kurapika": "Production debug follows the formal loop" }
+    },
+    "overview": "Lifecycle persona docs"
+  },
   "problem": {
     "title": { "text": "Agents are fast; lifecycles are messy.", "source": "Messaging hierarchy § 2" },
     "body": { "text": "PRs, releases and backlogs drift when every session improvises.", "source": "Messaging hierarchy § 2" }
@@ -137,7 +168,7 @@
     "items": {
       "free": { "q": "Is it free?", "a": "Yes. Nen, Hatsu and the Handbooks are MIT licensed, fully open source, public and free. A hosted tier is coming later and is not for sale yet.", "source": "Proof points; Legal guardrails" },
       "agents": { "q": "Which agents and models?", "a": "Hatsu runs inside Claude Code, Codex, Grok Build and Antigravity. On Antigravity we recommend Gemini 4 Carbon for frontier work, Neon for deep review, Hydrogen for fast tasks and Flash for economy. Availability depends on your plan and installed release.", "source": "Brand pillars § 4; hatsu README § Models and surfaces" },
-      "merge": { "q": "Does it merge or publish on its own?", "a": "No. Hatsu records that it showed you the merge prompt, with the PR head and gate it checked. An attention marker alone cannot free a work slot. That receipt is not approval: the merge stays yours, and publication still needs your typed go.", "source": "src/brand/positioning.md § Brand pillars 1 and 4; Voice and tone; Sections with no positioning copy; https://github.com/zheref/hatsu/releases/tag/v0.188.8 § Changed — Nen pin", "review": true },
+      "merge": { "q": "Does it merge or publish on its own?", "a": "In production, no. Kurapika records that it showed you the merge prompt, with the PR head and gate it checked. An attention marker alone cannot free a work slot. That receipt is not approval: the merge stays yours, and publication still needs your typed go. Killua in mvp-local may merge locally onto trunk, then offers to push origin/<trunk> and pushes only on your explicit yes. Gon never merges locally onto trunk.", "source": "src/brand/positioning.md § Brand pillars 1 and 4; Voice and tone; Sections with no positioning copy; https://github.com/zheref/hatsu/releases/tag/v1.6.0; hatsu docs/PROCESS.md § Project-lifecycle work modes", "review": true },
       "where": { "q": "Where does my code run?", "a": "On your machine, in the agent you already use, on your own credentials. Install and refresh only replace files Hatsu itself generated; quoting an ownership marker does not make a file its own. There is no hosted Bankai today.", "source": "src/brand/positioning.md § Brand pillars 1 and 4; Voice and tone; Sections with no positioning copy; https://github.com/zheref/hatsu/releases/tag/v0.168.0 § Generated-marker ownership", "review": true },
       "pays": { "q": "Who pays for model usage?", "a": "You do, with your own key or subscription on the surface you run. The future Cloud tier will also require your own model API key.", "source": "build-prompt" },
       "stacks": { "q": "Which stacks?", "a": "The Handbooks cover SwiftUI+TCA, Jetpack Compose and React+Redux Toolkit, plus baselines for security, UX, release and quality that apply everywhere.", "source": "Proof points" },

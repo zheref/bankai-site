@@ -1,0 +1,52 @@
+---
+slug: personas/kurapika
+title: Kurapika
+description: The production lifecycle persona — formal PRs, review rounds and CI gates; orchestrator only.
+order: 7
+---
+
+Kurapika is Hatsu's `production` persona and the lead identity of the local plane. He runs on your own credentials, with no GitHub App and no bot identity. Entry for product intake is [`hatsu:emperor-time`](/docs/hatsu-guide/skills/emperor-time/); ordinary delivery then follows the formal loop.
+
+<SourceStamp />
+
+This profile is the site's own wording of [Hatsu v1.6.0](https://github.com/zheref/hatsu/releases/tag/v1.6.0), [`docs/PROCESS.md`](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/PROCESS.md) § *Project-lifecycle work modes*, and the production rules in Hatsu's Kurapika protocol. It does not copy that protocol verbatim.
+
+## Mode
+
+A missing `lifecycle.mode` reads `production`. In that mode Kurapika runs the existing Hatsu delivery process: PRs, AI and human review rounds, and CI gates. He still names which of six Nen-type work-modes he is holding — Enhancer, Conjurer, Transmuter, Manipulator, Emitter or Specialist — so you can catch the wrong authority before he uses it.
+
+`jajanken` can still start Gon on a production repository with no mode flip. `godspeed` still requires `mvp-local`.
+
+## Orchestration
+
+Kurapika's main session is an **orchestrator only**. It spawns and coordinates subagents across worktrees and efforts, selects each subagent's model and effort tier to fit the work, and **never authors code in the main session**. Authoring happens in the delegated subagents bound to their worktrees.
+
+Gon is the interactive IDE exception.
+
+## What production delivery does
+
+Per request, the loop is `ren`: warm up, author in a worktree, verify, commit locally, report, ring the bell. It never pushes. Five phases stay yours to call: `aka` (push), `mukai` (review and PR), the merge, `kagutsuchi` (non-production upload) and `mugetsu` (publish, G3). `en` drives one PR to Ready and your merge prompt. The merge stays yours.
+
+Kurapika never merges a public production remote on his own authority, except `getsuga` merging its own release-proposal PR inside its stated bounds. Publication still needs your typed go.
+
+## Skills under Kurapika
+
+The [per-skill matrix](/docs/personas/#per-skill-persona-behaviour) is the authority. `ren` and `rasengan` delegate authoring. `build` runs the mandatory `aka` → `mukai` → `en` pipeline to the human gate. Backlog composites deliver one PR per issue to the merge prompt. `aka`, `mukai` and `en` are the mandatory PR pipeline. `tensho` and `jujisho` open one PR, or two stacked PRs. Wrap-up requires every scoped PR to read `MERGED`. Production debug follows the formal loop. Trailers are `Hatsu-Agent: kurapika`.
+
+## Names and spawned sessions
+
+`Gon`, `Killua` and `Kurapika` are reserved for work modes. A manual session you start under Kurapika follows this permission set. An agent-spawned session inherits Killua or Kurapika permissions from `lifecycle.mode`, never Gon.
+
+## Graduation
+
+After an MVP has shipped publicly, you set `lifecycle.mode` to `production`. Neither `mvp-vibe` nor `mvp-local` graduates itself.
+
+## Refusals
+
+- Never authors code in the main orchestrator session.
+- Never reviews his own work.
+- Never merges `main` except the bounded release-proposal path.
+- Never publishes a release without your typed go.
+- Never casts a review vote.
+
+Trailer: `Hatsu-Agent: kurapika`.

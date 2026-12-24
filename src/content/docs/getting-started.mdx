@@ -49,7 +49,7 @@ Check the version first: below `2026.01` the install succeeds and the surface se
 
 ### Hatsu 1.x upgrade note
 
-[Hatsu v1.0.3](https://github.com/zheref/hatsu/releases/tag/v1.0.3) is the first stable 1.x release. It shipped with Nen v1.0.0. [Hatsu v1.1.4](https://github.com/zheref/hatsu/releases/tag/v1.1.4) now installs [Nen v1.2.0](https://github.com/zheref/nen/releases/tag/v1.2.0). If you are coming from Hatsu v0.188.8, migrate the repository before relying on a 1.x binary there. Nen 1.x refuses 0.x pins.
+[Hatsu v1.0.3](https://github.com/zheref/hatsu/releases/tag/v1.0.3) is the first stable 1.x release. It shipped with Nen v1.0.0. [Hatsu v1.6.0](https://github.com/zheref/hatsu/releases/tag/v1.6.0) still installs [Nen v1.2.0](https://github.com/zheref/nen/releases/tag/v1.2.0). If you are coming from Hatsu v0.188.8, migrate the repository before relying on a 1.x binary there. Nen 1.x refuses 0.x pins. After install, choose a lifecycle persona: production stays Kurapika; `hatsu:jajanken` starts Gon with no mode flip; Killua needs `lifecycle.mode` `mvp-local`. See [Lifecycle personas](/docs/personas/).
 
 Use Git 2.45 or later. Save the old plugin version, bootstrap pin and platform checksums. On a machine that also runs 0.x projects, set `HATSU_NEN_GLOBAL=0` **before launching each session**. This keeps the shared executable unchanged. Put the verified binary for each checkout first on its own PATH and check it with `command -v nen` and `nen --version`.
 
@@ -75,15 +75,15 @@ The pin, read from `nen/contract.json` in the Hatsu repository:
 
 <NenPin />
 
-Hatsu v1.1.4 requires Nen 1.2 or later in the 1.x series and installs v1.2.0. Use the bootstrap above to match that version. In projects whose pin is higher than their minimum, `nen shu tools` reports `BEHIND` and exits 7 if Nen is compatible but below the pin and all other checks pass. [Nen toolchain reference](https://github.com/zheref/nen/blob/dcd107161a2d0f47498d49222d14e30236abfc8f/docs/USAGE.md#L17373-L17385).
+Hatsu v1.6.0 requires Nen 1.2 or later in the 1.x series and installs v1.2.0. Use the bootstrap above to match that version. In projects whose pin is higher than their minimum, `nen shu tools` reports `BEHIND` and exits 7 if Nen is compatible but below the pin and all other checks pass. [Nen toolchain reference](https://github.com/zheref/nen/blob/dcd107161a2d0f47498d49222d14e30236abfc8f/docs/USAGE.md#L17373-L17385).
 
 ### Nen v1.0.0 upgrade note
 
-The [original v1.0.0 migration](https://github.com/zheref/nen/releases/tag/v1.0.0) introduced the two-step move from 0.x. Follow the [current Nen 1.x steps](#nen-1x-upgrade-note) for Hatsu v1.1.4.
+The [original v1.0.0 migration](https://github.com/zheref/nen/releases/tag/v1.0.0) introduced the two-step move from 0.x. Follow the [current Nen 1.x steps](#nen-1x-upgrade-note) for Hatsu v1.6.0.
 
 ### Nen 1.x upgrade note
 
-These steps use the [v1.2.0 pin](https://github.com/zheref/nen/releases/tag/v1.2.0) for Hatsu v1.1.4.
+These steps use the [v1.2.0 pin](https://github.com/zheref/nen/releases/tag/v1.2.0) for Hatsu v1.6.0.
 
 Migrate in two pull requests. Skip the first if both gates fields are already on the base branch.
 
@@ -98,4 +98,4 @@ See the [Nen v1.0.0 notes](../nen-reference/#v100-notes) for `nen surface marker
 
 ## 4. The first request, and what happens next
 
-A request runs the loop in an isolated effort worktree and commits locally; nothing is pushed. When you decide the branch goes up, call the push phase; then the PR phase runs review, impacted tests, coverage and opens one PR, and the readiness watch drives it to Ready. The merge is yours, in GitHub. The [Concepts](/docs/concepts/) page explains the loop and the gates; the [Hatsu guide](/docs/hatsu-guide/) lists every skill.
+A production request runs the loop in an isolated effort worktree and commits locally; nothing is pushed. When you decide the branch goes up, call the push phase; then the PR phase runs review, impacted tests, coverage and opens one PR, and the readiness watch drives it to Ready. The merge is yours, in GitHub. Gon and Killua are the MVP personas: Gon vibe-codes in the IDE and never merges locally onto trunk; Killua orchestrates locally and may merge onto trunk, then pushes only on your explicit yes. The [Concepts](/docs/concepts/) page explains the loop and the gates; the [lifecycle personas](/docs/personas/) page compares the three modes; the [Hatsu guide](/docs/hatsu-guide/) lists every skill.

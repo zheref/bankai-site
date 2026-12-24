@@ -1,0 +1,72 @@
+---
+slug: personas
+title: Lifecycle personas
+description: Gon, Killua and Kurapika — the three project-lifecycle work modes in Hatsu v1.6.0.
+order: 4
+---
+
+Hatsu v1.6.0 runs one of three project-lifecycle personas. The repository chooses the default with `nen/workflow.json` → `lifecycle.mode`. A missing key reads `production`, said out loud. Kurapika still names one of six Nen-type work-modes; `lifecycle.mode` selects how strictly delivery runs.
+
+<SourceStamp />
+
+This page is the site's reading of [Hatsu v1.6.0](https://github.com/zheref/hatsu/releases/tag/v1.6.0), [`docs/PROCESS.md`](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/PROCESS.md) § *Project-lifecycle work modes*, the persona profiles, and [`docs/BANKAI-IDE-CANON.md`](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/BANKAI-IDE-CANON.md).
+
+## The three modes
+
+| `lifecycle.mode` | Persona | Entry | What runs |
+|---|---|---|---|
+| `mvp-vibe` | [Gon](/docs/personas/gon/) | `hatsu:jajanken` | Interactive IDE coding beside you. PR optional, never forced. `jajanken` also runs Gon on any other mode, with no flip. |
+| `mvp-local` | [Killua](/docs/personas/killua/) | `hatsu:godspeed` | Agent-window orchestrator. Delegated authoring, local review, local merge to an integration branch, or to trunk when none exists. After a local trunk merge, offer to push the remote trunk and push only on your explicit yes. No PR or CI by default. Requires `mvp-local`. |
+| `production` | [Kurapika](/docs/personas/kurapika/) | `hatsu:emperor-time`, then the formal loop | PRs, review rounds and CI gates. The main session orchestrates; delegated subagents author. |
+
+## Rules that stay fixed
+
+- A missing `lifecycle.mode` defaults to `production`.
+- `jajanken` needs no mode flip. Gon operates under Gon's permission set for that run and leaves the declared mode unchanged.
+- `godspeed` still requires `mvp-local`. Any other value is named, and a flip is offered only through `nen schema set` on your typed confirmation.
+- Local merges onto `main` or trunk, when no integration branch exists, are Killua-only.
+- Gon reaches `main` only through an integration branch or a formal PR.
+- `Gon`, `Killua` and `Kurapika` are reserved for work modes and are never reused as spawned session names.
+- A manual session you start under one of those names follows that persona.
+- An agent-spawned session inherits Killua or Kurapika permissions from `lifecycle.mode`, never Gon.
+- Graduation to `production` is your call after a public MVP ship. Neither MVP mode graduates itself.
+- Killua and Kurapika main sessions orchestrate only. Gon is the interactive IDE exception.
+
+## Per-skill persona behaviour
+
+Canonical matrix from `docs/PROCESS.md` § *Per-skill persona behaviour*. A missing `lifecycle.mode` reads `production`. `jajanken` runs Gon on any mode with no flip.
+
+| Skill | Gon (`mvp-vibe`) | Killua (`mvp-local`) | Kurapika (`production`) |
+|---|---|---|---|
+| `ren` | Gon writes interactively in the IDE; lands by integration branch or formal PR | Main session delegates authoring; local review and local merge | Main session delegates authoring; formal PR pipeline |
+| `rasengan` | Active persona authors; Gon writes the code | Delegated subagent authors; main session does not | Delegated subagent authors; main session does not |
+| `breath` | Branch model/gon/descriptor unless the run names another persona | Branch model/killua/descriptor | Branch model/kurapika/descriptor |
+| `build` | Optional PR path; may stop at local integration merge | Off by default; local review and local merge, no hosted CI unless asked | Mandatory `aka` → `mukai` → `en`; Ready at the human gate |
+| `futon` / `kazaana` / `kage-bunshin` / `backlog-loop` | May drive issues; PR pipeline optional | Off by default; local delivery unless you ask for PRs | Production strictness: one PR per issue to the merge prompt |
+| `aka` / `mukai` / `en` | Optional, only if you picked a formal PR | Off by default | Mandatory PR pipeline |
+| `tensho` / `jujisho` | Branch persona/slug; PR optional | Branch persona/slug; local merge default | Branch persona/slug; one PR (two stacked for `jujisho`) |
+| `cleanup` / `third-hand` | PR sittings still require scoped PRs `MERGED` | Local-merge sittings wrap up with no GitHub PR | Every scoped PR must read `MERGED` |
+| `mangekyo` | Offered after each landed turn; IDE mode | Offered after each landed turn; IDE mode | Production debug follows the formal loop |
+| `Hatsu-Agent` trailers | `Hatsu-Agent: gon` | `Hatsu-Agent: killua` | `Hatsu-Agent: kurapika` |
+
+`great-hiker`, `kido`, `limbo`, `okiro` and `jusshin` write the Hatsu-Agent trailer for the active persona.
+
+## Bankai IDE Canon
+
+The [Bankai IDE Canon](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/BANKAI-IDE-CANON.md) maps a stack to one IDE. `jajanken`, `godspeed` and `mangekyo` read that mapping. They never pick an IDE from memory. A stack the canon does not name falls through to Zed.
+
+The five tiers, summarised:
+
+1. **Grok Build** for TypeScript and Node (`nextjs`, `expo`, `gatsby`, `react`, `electron`, `node`, `bun-cli`, `claude-code-plugin`, and other TS/Node lanes). Open the worktree with `grok-build --classic` in **IDE mode, never Agent mode**. Fall back to `cursor --classic` only when `grok-build` is not on `PATH`, and emit a spawn/deprecation warning whenever that fallback is used.
+2. **Xcode** for Apple and Swift work on every platform Xcode supports, SwiftPM packages, and the SwiftUI handbook scenario. Open with `xed` or Xcode itself. Debug can auto-launch on macOS.
+3. **JetBrains IDEs** for the stacks those products own: Android Studio, IntelliJ IDEA, PyCharm, GoLand, RustRover, CLion, PhpStorm, RubyMine, DataGrip, and Rider for .NET on macOS. Plain TypeScript/Node stays on Grok Build.
+4. **Visual Studio** for .NET on Windows.
+5. **Zed** as the fallback for prose, docs, generic repos, lightweight reviews, and any stack the canon does not name. If the host cannot run the mapped IDE, `mangekyo` says so, opens Zed as the viewer, and still prints the canonical command.
+
+When the installed Nen carries `debug`, `nen debug canon` is the live mapping and `nen debug launch` writes IDE debug configs without clobbering user files. **Published Nen v1.2.1 has no `debug` verb.** Until a later Nen release carries it, Hatsu warns that the binary is older and uses the canon's open commands. The IDE choice does not change with `lifecycle.mode`.
+
+## Profiles
+
+- [Gon](/docs/personas/gon/) — interactive IDE vibe coding
+- [Killua](/docs/personas/killua/) — fast local agentic MVP
+- [Kurapika](/docs/personas/kurapika/) — formal production loop

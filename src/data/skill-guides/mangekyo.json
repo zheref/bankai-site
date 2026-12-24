@@ -1,0 +1,39 @@
+{
+  "name": "mangekyo",
+  "whenToUse": "You want a quick debug of the exact local changes just authored, after a Gon or Killua turn or on demand.",
+  "invocation": "hatsu:mangekyo [<path>]",
+  "arguments": [
+    {
+      "token": "<path>",
+      "required": false,
+      "description": "Worktree to debug. Defaults to the bound effort worktree."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Debug the turn that just landed",
+      "command": "hatsu:mangekyo",
+      "outcome": "Names the local delta, maps the stack to the canonical IDE, and either launches through a Nen debug verb when the installed binary has one or opens the Bankai IDE Canon fallback in IDE mode.",
+      "sourceRef": "claude/skills/mangekyo/SKILL.md#L17"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "jajanken",
+      "reason": "Gon offers mangekyo after each landed vibe-coding turn."
+    },
+    {
+      "name": "godspeed",
+      "reason": "Killua offers mangekyo after each landed local turn."
+    },
+    {
+      "name": "amaterasu",
+      "reason": "Build and launch the declared target; mangekyo refuses a live launch collision."
+    }
+  ],
+  "limits": [
+    "Never opens Grok Build in Agent mode. TypeScript and Node open with grok-build --classic, falling back to cursor --classic only when grok-build is missing and with a spawn warning.",
+    "Never commits, pushes, or opens a PR from a debug session.",
+    "The published Nen v1.2.1 binary has no debug verb. mangekyo then warns and uses the Bankai IDE Canon open commands."
+  ]
+}
