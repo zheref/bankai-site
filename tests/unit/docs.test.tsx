@@ -167,7 +167,7 @@ describe('DocsSearch and DocsNav', () => {
     expect(input).toHaveValue('');
   });
   it('maps the docs pages to their paths', () => {
-    expect(DOCS_NAV).toHaveLength(14);
+    expect(DOCS_NAV).toHaveLength(11);
     expect(docPath('index')).toBe('/docs/');
     expect(docPath('concepts')).toBe('/docs/concepts/');
     expect(docPath('personas/gon')).toBe('/docs/personas/gon/');
