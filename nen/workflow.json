@@ -289,6 +289,10 @@
     "proposalMerge": "self",
     "$proposalMerge": "one of: self | human"
   },
+  "lifecycle": {
+    "mode": "production",
+    "$mode": "one of: mvp-vibe | mvp-local | production"
+  },
   "pr": {
     "sections": {
       "max": 7,

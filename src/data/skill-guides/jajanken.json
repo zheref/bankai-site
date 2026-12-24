@@ -1,0 +1,40 @@
+{
+  "name": "jajanken",
+  "whenToUse": "You want Gon to vibe-code beside you in the IDE. jajanken runs on any lifecycle.mode and does not flip that key.",
+  "invocation": "hatsu:jajanken [<request>]",
+  "arguments": [
+    {
+      "token": "<request>",
+      "required": false,
+      "description": "The change to make. Leave it out to restate the change the session is already discussing."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Start Gon on the current change",
+      "command": "hatsu:jajanken Repair the search keyboard shortcut",
+      "outcome": "Gon opens the bound worktree in the canonical IDE, iterates punch-by-punch beside you, then asks once whether to merge locally onto an integration branch or open a formal PR.",
+      "sourceRef": "claude/skills/jajanken/SKILL.md#L19"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "mangekyo",
+      "reason": "Offered after each landed Gon turn to debug the exact local changes."
+    },
+    {
+      "name": "godspeed",
+      "reason": "Killua's local agentic entry; still requires lifecycle.mode mvp-local."
+    },
+    {
+      "name": "aka",
+      "reason": "Push, only if you picked a formal PR at the land question."
+    }
+  ],
+  "limits": [
+    "Never forces a PR and never flips lifecycle.mode to run.",
+    "Never merges locally onto main or trunk. Reaching main needs an integration branch or a formal PR.",
+    "Never opens Grok Build in Agent mode for vibe coding or debug.",
+    "The published Nen pin has no debug verb; jajanken then opens the Bankai IDE Canon fallback."
+  ]
+}

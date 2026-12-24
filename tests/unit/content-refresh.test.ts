@@ -191,8 +191,13 @@ describe('inert authored prose', () => {
     const { readdirSync } = await import('node:fs');
     const { validateProse } = await import('../../scripts/sources/content-bundle.mjs');
     // Changelog is generated-only and never a planned authored page.
-    for (const file of readdirSync('src/content/docs').filter((p) => p.endsWith('.mdx') && p !== 'changelog.mdx')) {
-      const text = readFileSync(join('src/content/docs', file), 'utf8');
+    const { statSync } = await import('node:fs');
+    const walk = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
+      const full = join(dir, name);
+      return statSync(full).isDirectory() ? walk(full) : [full];
+    });
+    for (const file of walk('src/content/docs').filter((p) => p.endsWith('.mdx') && !p.endsWith('changelog.mdx'))) {
+      const text = readFileSync(file, 'utf8');
       expect(() => validateProse(text, text), file).not.toThrow();
     }
   });

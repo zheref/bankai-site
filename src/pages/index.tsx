@@ -4,6 +4,7 @@ import { Layout } from '@/features/shell/Layout';
 import { Seo } from '@/features/shell/Seo';
 import { HeroFragment } from '@/features/landing/HeroFragment';
 import { VersionsFragment } from '@/features/landing/VersionsFragment';
+import { PersonasFragment } from '@/features/landing/PersonasFragment';
 import { ProblemFragment } from '@/features/landing/ProblemFragment';
 import { LayersFragment } from '@/features/landing/LayersFragment';
 import { StagesFragment } from '@/features/landing/StagesFragment';
@@ -18,6 +19,7 @@ const IndexPage: React.FC<PageProps> = () => (
   <Layout>
     <HeroFragment />
     <VersionsFragment />
+    <PersonasFragment />
     <ProblemFragment />
     <LayersFragment />
     <StagesFragment />

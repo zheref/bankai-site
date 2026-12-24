@@ -13,11 +13,11 @@ Every command, version, count, name and factual claim the site shows, with where
 | What the site shows | Read from |
 |---|---|
 | Hatsu version, name, description | hatsu `.claude-plugin/plugin.json` |
-| The 17 agents and their order | hatsu `.claude-plugin/plugin.json` → `agents[]`; each `claude/agents/<name>.md` frontmatter (`description`, `model`) |
-| The 61 skills | hatsu `claude/skills/*/SKILL.md` frontmatter (`name`, `description`) |
+| The 18 agents and their order | hatsu `.claude-plugin/plugin.json` → `agents[]`; each `claude/agents/<name>.md` frontmatter (`description`, `model`) |
+| The 66 skills | hatsu `claude/skills/*/SKILL.md` frontmatter (`name`, `description`) |
 | Per skill: what it does, steps · calls, called by, group | hatsu `README.md` § *The skills*, the five tables (Session and host · The turn loop · The PR side · Issues, backlog and reports · Release, consumers and canon). `okiro` has no README row and is shown from its frontmatter only |
 | Per skill: prerequisites, what runs | hatsu `README.md` § *Workflows*, rows whose *Start it* names the skill |
-| Kurapika's six modes, lane, where work stops | hatsu `README.md` § *The roster* → *Kurapika, the lead persona* |
+| Kurapika's six modes, lane, where work stops | hatsu `README.md` § *The roster* → *Lifecycle personas* (older pins used *Kurapika, the lead persona*) |
 | Independents: discipline, raised by, standing | hatsu `README.md` § *The roster* tables |
 | Quick start rows per surface (install, open a session, a request, push, review, update) | hatsu `README.md` § *Quickstart* |
 | Install and usage snippets per surface | hatsu `docs/using/claude-code.md`, `codex.md`, `cursor.md`, `antigravity.md` § 2 *Setup* (first code block) and § 3 *Usage* (first code block) |
@@ -175,3 +175,17 @@ when updating the model map. Review `src/data/model-matrix.json` alongside
 `contracts/direct.registry.json` and `nen/workflow.json` at that revision.
 Repeated aliases reuse their model. Economy-only names are stated explicitly
 in the extractor because Direct has no corresponding snapshot rows.
+
+### Hatsu v1.6.0 copy verification — 2026-12-24
+
+These citations cover the lifecycle-persona landing and docs. Nen stays pinned at published `v1.2.1`. Handbooks stay pinned at `v0.14.0`. Hatsu's `CHANGELOG.md` at this tag still tops out at `v1.1.4`, so the v1.6.0 notes are handwritten from the GitHub release.
+
+| Claim | Source |
+|---|---|
+| Pin `v1.6.0` at `19cd1003cd72a656b57903ca108daec544e8903c`; three personas; `jajanken` needs no mode flip; Killua-only local trunk merge; reserved work-mode names; spawned sessions never inherit Gon | [Hatsu v1.6.0 release](https://github.com/zheref/hatsu/releases/tag/v1.6.0) |
+| Missing `lifecycle.mode` defaults to `production`; per-skill persona behaviour matrix; graduation is the maintainer's call | [docs/PROCESS.md § Project-lifecycle work modes](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/PROCESS.md) |
+| Gon, Killua and Kurapika profiles, rewritten in the site's own words | [docs/personas/gon.md](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/personas/gon.md), [killua.md](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/personas/killua.md), [kurapika.md](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/personas/kurapika.md) |
+| Bankai IDE Canon: Grok Build IDE mode with `grok-build --classic` first and `cursor --classic` fallback warning | [docs/BANKAI-IDE-CANON.md](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/BANKAI-IDE-CANON.md) |
+| `lifecycle.mode` values and `production` default; `nen schema check` tolerates the block | [docs/config/workflow.json.md § lifecycle](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/config/workflow.json.md) |
+| Published Nen v1.2.1 has no `debug` or `wc merge` verb; Hatsu documents IDE-canon and `git merge --no-ff` fallbacks | Nen v1.2.1 `docs/USAGE.md` verb index; Hatsu `claude/skills/mangekyo/SKILL.md` and `godspeed/SKILL.md` Residue |
+| Landing versions and FAQ: production merge stays the maintainer's; Killua may merge locally onto trunk and pushes only on explicit yes | Same release and PROCESS section; `src/i18n/en.json` `faq.items.merge` retains `review: true` |

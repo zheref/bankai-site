@@ -3,6 +3,7 @@ export const DOCS_NAV: Array<{ slug: string; title: string }> = [
   { slug: 'getting-started', title: 'Getting started' },
   { slug: 'concepts', title: 'Concepts' },
   { slug: 'hatsu-guide', title: 'Hatsu guide' },
+  { slug: 'personas', title: 'Personas' },
   { slug: 'tiers-and-phases', title: 'Tiers and phases' },
   { slug: 'nen-reference', title: 'Nen reference' },
   { slug: 'handbooks', title: 'Handbooks' },

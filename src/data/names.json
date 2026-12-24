@@ -11,6 +11,7 @@
   "characterNames": [
     "kurapika",
     "gon",
+    "killua",
     "hisoka",
     "phinks",
     "uvogin",
@@ -38,7 +39,7 @@
     "kurapika": {
       "alias": "Lead",
       "aliasSource": "D4",
-      "description": "The lead persona and the whole local plane in one identity; names one of six work-modes before acting.",
+      "description": "The production lifecycle persona: orchestrates the formal PR loop and names one of six work-modes before acting.",
       "modes": [
         {
           "code": "Enhancer",
@@ -124,7 +125,12 @@
     "gon": {
       "alias": "Delegate",
       "aliasSource": "D4",
-      "description": "The mission-scoped trusted delegate; his delegation grammar is a draft, so he crosses no gate."
+      "description": "The mvp-vibe lifecycle persona: interactive IDE coding beside you; PR optional; never merges locally onto trunk."
+    },
+    "killua": {
+      "alias": "Local orchestrator",
+      "aliasSource": "derived",
+      "description": "The mvp-local lifecycle persona: Agent-window orchestrator, local review and merge; trunk push only on your yes."
     },
     "satotz": {
       "alias": "Brief Examiner",
@@ -336,6 +342,27 @@
       "group": "backlog",
       "description": "Product intake: one raw idea interviewed into a decision-complete brief, challenged, filed on your confirmation.",
       "gate": "G1 epic approval"
+    },
+    "jajanken": {
+      "alias": "vibe-code with Gon",
+      "aliasSource": "derived",
+      "group": "session",
+      "description": "Launch Gon on any lifecycle.mode with no flip: IDE vibe coding beside you; PR optional; never a local trunk merge.",
+      "gate": "none"
+    },
+    "godspeed": {
+      "alias": "run Killua locally",
+      "aliasSource": "derived",
+      "group": "session",
+      "description": "Launch Killua in mvp-local: Agent-window orchestration, local review and merge; trunk push only on your yes.",
+      "gate": "none"
+    },
+    "mangekyo": {
+      "alias": "quick debug",
+      "aliasSource": "derived",
+      "group": "turn-loop",
+      "description": "Debug the exact local changes just authored, in the canonical IDE; never commits, pushes or opens a PR.",
+      "gate": "none"
     },
     "file": {
       "alias": "file an issue",

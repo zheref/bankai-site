@@ -1,15 +1,15 @@
 {
   "$comment": "The source repositories the site reads at build time: the build pins. They start at the commit the hand-written copy was verified against (docs/SOURCES.md records that commit, which stays put); scripts/sources/fetch.mjs clones them into .sources/<name> at exactly these commits; a repository marked \"follow\": \"release\" is then proposed for repin to its latest published GitHub release by scripts/sources/refresh.mjs, as a pull request from .github/workflows/sources-refresh.yml that the maintainer merges, never to a bare tag and never backwards; scripts/sources/collect.mjs refuses a checkout whose HEAD differs unless BANKAI_SOURCES_ALLOW_DRIFT=1. Every command, version, count, skill, agent and changelog the site shows is read from these trees; see docs/SOURCES.md for the per-claim citation list.",
-  "readAt": "2026-12-09",
+  "readAt": "2026-12-24",
   "repos": {
     "hatsu": {
       "url": "https://github.com/zheref/hatsu",
       "follow": "release",
-      "ref": "v1.1.4",
-      "commit": "0fd4f16d9273d23923bf3bc9ed7413c617bd34c2",
-      "version": "1.1.4",
+      "ref": "v1.6.0",
+      "commit": "19cd1003cd72a656b57903ca108daec544e8903c",
+      "version": "1.6.0",
       "versionFrom": ".claude-plugin/plugin.json#version",
-      "reads": ["README.md", "docs/using/*.md", "docs/WORKFLOW.md", "docs/ROSTER.md", "docs/PROCESS.md", "docs/config/README.md", "claude/skills/*/SKILL.md", "claude/agents/*.md", ".claude-plugin/plugin.json", "nen/contract.json", "contracts/direct.registry.json", "nen/workflow.json", "CHANGELOG.md"]
+      "reads": ["README.md", "docs/using/*.md", "docs/WORKFLOW.md", "docs/ROSTER.md", "docs/PROCESS.md", "docs/personas/*.md", "docs/BANKAI-IDE-CANON.md", "docs/config/README.md", "claude/skills/*/SKILL.md", "claude/agents/*.md", ".claude-plugin/plugin.json", "nen/contract.json", "contracts/direct.registry.json", "nen/workflow.json", "CHANGELOG.md"]
     },
     "nen": {
       "url": "https://github.com/zheref/nen",

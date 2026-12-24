@@ -10,6 +10,20 @@ Hatsu is the governance harness: a plugin of skills and agents for Claude Code, 
 
 <SourceStamp />
 
+## v1.6.0 notes
+
+[Hatsu v1.6.0](https://github.com/zheref/hatsu/releases/tag/v1.6.0) is the published release at commit `19cd1003cd72a656b57903ca108daec544e8903c`. No `v1.2.0`–`v1.5.0` release was published, so this tag carries plugin `1.2.0` through `1.6.0`. Hatsu's `CHANGELOG.md` still tops out at `v1.1.4`; these notes are handwritten from the GitHub release.
+
+Hatsu now runs one of three project-lifecycle personas, chosen by `nen/workflow.json` → `lifecycle.mode`: **Gon** (`mvp-vibe`, `hatsu:jajanken`), **Killua** (`mvp-local`, `hatsu:godspeed`) and **Kurapika** (`production`, `hatsu:emperor-time`). A missing key reads `production`. See [Lifecycle personas](/docs/personas/).
+
+- Killua and Kurapika main sessions orchestrate only. They spawn complexity-sized subagents and never author code in the main session. Gon remains the interactive IDE exception.
+- `jajanken` runs Gon on any repository regardless of `lifecycle.mode`, with no mode flip. `godspeed` still requires `mvp-local`.
+- Local merges onto `main` or trunk when no integration branch exists are Killua-only. Gon reaches `main` through an integration branch or a formal PR.
+- After Killua completes a local merge onto trunk, `godspeed` offers to push the remote trunk and pushes only on your explicit yes.
+- `Gon`, `Killua` and `Kurapika` are reserved work-mode names. Agent-spawned sessions inherit Killua or Kurapika permissions, never Gon.
+- `hatsu:mangekyo` debugs the last turn in the canonical IDE. Published Nen v1.2.1 has no `debug` verb, so mangekyo warns and opens the [Bankai IDE Canon](/docs/personas/#bankai-ide-canon) fallback: Grok Build in IDE mode with `grok-build --classic`, falling back to `cursor --classic` only when `grok-build` is absent, with a spawn/deprecation warning.
+- The bootstrap still installs Nen v1.2.0. The [Nen v1.2.1 notes](../nen-reference/#v121-notes) remain the published CLI reference.
+
 ## v1.1.4 notes
 
 [Hatsu v1.1.4](https://github.com/zheref/hatsu/releases/tag/v1.1.4) reads [Handbooks v0.14.0](../handbooks/#v0140-notes). Its bootstrap still installs Nen v1.2.0. The [Nen v1.2.1 update](../nen-reference/#v121-notes) changes the desktop app name in the documentation and keeps the same adapter keys.
@@ -75,11 +89,13 @@ The [published release notes](https://github.com/zheref/hatsu/releases/tag/v0.16
 
 ## The lead agent
 
+Kurapika is the `production` lifecycle persona. He still names one of six Nen-type work-modes before acting. Killua and Kurapika orchestrate; they do not author in the main session. Gon is the interactive IDE exception. Profiles: [Gon](/docs/personas/gon/), [Killua](/docs/personas/killua/), [Kurapika](/docs/personas/kurapika/).
+
 <LeadAgent />
 
 ## The agents
 
-Each independent has one discipline the lead delegates to rather than absorbing. All are advisory: none edits non-test source, votes, blocks or merges. The intake examiners challenge only at product intake and never review code.
+Gon and Killua are lifecycle personas, not advisory reviewers. Gon vibe-codes in the IDE. Killua orchestrates local MVP work and may merge locally onto trunk, then pushes only on your explicit yes. Each independent still has one discipline the lead delegates to rather than absorbing. Independents are advisory: none edits non-test source, votes, blocks or merges. The intake examiners challenge only at product intake and never review code.
 
 <AgentRoster />
 
