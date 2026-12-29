@@ -83,7 +83,7 @@ export const siteConfig = {
     ],
   },
   /** Counts shown in copy. The live counts are read from the hatsu repository at build time. */
-  hatsuCounts: { skills: '60+', agents: 17 },
+  hatsuCounts: { skills: '60+', agents: 18 },
   i18n: { defaultLocale: 'en', locales: ['en'] as const },
   /** The three source repositories, pinned in sources.json. */
   sourcesFile: 'sources.json',

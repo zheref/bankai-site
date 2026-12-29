@@ -1,0 +1,40 @@
+{
+  "name": "godspeed",
+  "whenToUse": "You want Killua to run a fast local MVP in an Agent window. godspeed requires lifecycle.mode mvp-local.",
+  "invocation": "hatsu:godspeed [<request>]",
+  "arguments": [
+    {
+      "token": "<request>",
+      "required": false,
+      "description": "The work to run. Leave it out to restate the work the session is already discussing."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Start Killua on a local MVP change",
+      "command": "hatsu:godspeed Add a draft banner to the docs overview",
+      "outcome": "Killua orchestrates in an Agent window, delegates authoring, reviews locally and merges locally. After a trunk merge he offers to push origin/<trunk> and pushes only on your explicit yes.",
+      "sourceRef": "claude/skills/godspeed/SKILL.md#L17"
+    }
+  ],
+  "relatedSkills": [
+    {
+      "name": "jajanken",
+      "reason": "Gon runs on any lifecycle.mode; use this when you want IDE vibe coding instead of Killua."
+    },
+    {
+      "name": "mangekyo",
+      "reason": "Offered after each landed Killua turn to debug the exact local changes."
+    },
+    {
+      "name": "emperor-time",
+      "reason": "Full product intake stays emperor-time unless you ask Killua for a brief."
+    }
+  ],
+  "limits": [
+    "Requires lifecycle.mode mvp-local. Any other value is named, and a flip is offered only on your typed confirmation.",
+    "The main orchestrator session never authors code. Delegated subagents write in their worktrees.",
+    "No formal PR and no hosted CI unless you ask. Never merges a public production remote.",
+    "The published Nen pin has no debug verb and no wc merge verb; godspeed then uses the named fallbacks, including a local git merge."
+  ]
+}

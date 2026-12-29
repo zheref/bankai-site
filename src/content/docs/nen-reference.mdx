@@ -2,7 +2,7 @@
 slug: nen-reference
 title: Nen reference
 description: Every verb of the deterministic CLI, grouped by family, from Nen's own usage document.
-order: 5
+order: 9
 data: [verbs]
 ---
 
@@ -19,6 +19,8 @@ Two commands that need nothing but a clone: no target repository, no network, no
 ## v1.2.1 notes
 
 The desktop app appears as Grok Build throughout Nen. Existing `cursor` identifiers and `.cursor/` paths still work. The compatibility floor remains 1.0.
+
+Published Nen v1.2.1 has no `debug` verb and no `wc merge` verb. Hatsu v1.6.0 therefore uses documented fallbacks: `mangekyo` warns and opens the Bankai IDE Canon (`grok-build --classic`, or `cursor --classic` with a spawn/deprecation warning when `grok-build` is missing), and Killua's local merge is `git merge --no-ff` until a later Nen release carries those verbs. This page lists only verbs in the pinned Nen usage document.
 
 ## v1.2.0 notes
 

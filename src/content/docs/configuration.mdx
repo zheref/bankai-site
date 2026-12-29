@@ -2,7 +2,7 @@
 slug: configuration
 title: Configuration
 description: Every configuration file Hatsu reads, and what each one decides.
-order: 7
+order: 11
 data: [config]
 ---
 
@@ -11,6 +11,12 @@ Hatsu reads a small set of declaration files and invents nothing beyond them. Tw
 <SourceStamp />
 
 <ConfigFiles />
+
+## `lifecycle.mode`
+
+`nen/workflow.json` → `lifecycle.mode` selects the project-lifecycle persona. Allowed values are `mvp-vibe` (Gon), `mvp-local` (Killua) and `production` (Kurapika). A missing key defaults to `production`, said out loud. This site declares lifecycle.mode as production.
+
+`jajanken` runs Gon on any value with no flip. `godspeed` still requires `mvp-local`. Published Nen v1.2.1 preserves unknown workflow keys, so `nen schema check` tolerates the block. See [Lifecycle personas](/docs/personas/) and [Hatsu's workflow key](https://github.com/zheref/hatsu/blob/19cd1003cd72a656b57903ca108daec544e8903c/docs/config/workflow.json.md).
 
 ## Hatsu's own pin
 

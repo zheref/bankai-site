@@ -135,7 +135,7 @@ for (const t of tables(rosterSection)) {
     if (key) rosterRows[key] = r;
   }
 }
-const modesTable = tables(section(rosterSection, 'Kurapika, the lead persona', 3) || '')[0];
+const modesTable = tables(section(rosterSection, 'Kurapika, the lead persona', 3) || section(rosterSection, 'Lifecycle personas', 3) || '')[0];
 const agents = agentFiles.map((name) => {
   const fm = frontmatter(read(hatsu, `claude/agents/${name}.md`));
   const n = names.agents[name];

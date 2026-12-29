@@ -4,6 +4,7 @@ import { generated } from '../helpers/generated';
 import { buildStaticData, mockStaticQuery } from '../helpers/staticQuery';
 import names from '@/data/names.json';
 import { HeroFragment } from '@/features/landing/HeroFragment';
+import { PersonasFragment } from '@/features/landing/PersonasFragment';
 import { ProblemFragment } from '@/features/landing/ProblemFragment';
 import { LayersFragment } from '@/features/landing/LayersFragment';
 import { StagesFragment } from '@/features/landing/StagesFragment';
@@ -39,6 +40,23 @@ describe('HeroFragment', () => {
     const { container } = render(<HeroFragment />);
     expect(container.querySelectorAll('.term-line')).toHaveLength(HERO_FLOW.length);
     for (const cmd of ['/kurapika', '/hatsu:aka', '/hatsu:mukai', '/hatsu:en on HA#12']) expect(container.textContent).toContain(cmd);
+  });
+});
+
+describe('PersonasFragment', () => {
+  it('features Gon, Killua and Kurapika with profile links and a differences strip', () => {
+    render(<PersonasFragment />);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Three lifecycle personas, three ways to ship');
+    expect(screen.getByRole('link', { name: 'Gon profile' })).toHaveAttribute('href', '/docs/personas/gon/');
+    expect(screen.getByRole('link', { name: 'Killua profile' })).toHaveAttribute('href', '/docs/personas/killua/');
+    expect(screen.getByRole('link', { name: 'Kurapika profile' })).toHaveAttribute('href', '/docs/personas/kurapika/');
+    const strip = screen.getByTestId('persona-differences');
+    expect(strip).toHaveTextContent('Who writes code');
+    expect(strip).toHaveTextContent('PR and CI');
+    expect(strip).toHaveTextContent('Local main merge');
+    expect(strip).toHaveTextContent('Quick debug');
+    expect(strip).toHaveTextContent('mangekyo');
+    expect(screen.getByRole('link', { name: 'Lifecycle persona docs' })).toHaveAttribute('href', '/docs/personas/');
   });
 });
 
@@ -258,6 +276,7 @@ describe('OssVsCloudFragment, SupportFragment, FaqFragment', () => {
     expect(screen.getByText(/Prepare the gates file first/)).toHaveTextContent('Hatsu 1.x requires Nen 1.x');
     expect(screen.getByText('What happened to the port-rulings skill?')).toBeInTheDocument();
     expect(screen.getByText(/The old hatsu:bankai-rule command no longer resolves/)).toHaveTextContent('hatsu:kido <from> to <to> [ruling <text>]');
+    expect(screen.getByText(/Killua in mvp-local may merge locally onto trunk/)).toBeInTheDocument();
   });
 });
 
@@ -271,8 +290,9 @@ describe('Layout and pages', () => {
   });
   it('renders the landing page with every section id the nav and the screenshots use', () => {
     const { container } = render(<IndexPage {...pageProps} />);
-    for (const id of ['hero', 'versions', 'problem', 'how', 'stages', 'architecture', 'quickstart', 'open-source', 'support', 'services', 'faq']) expect(container.querySelector(`#${id}`), id).not.toBeNull();
+    for (const id of ['hero', 'versions', 'personas', 'problem', 'how', 'stages', 'architecture', 'quickstart', 'open-source', 'support', 'services', 'faq']) expect(container.querySelector(`#${id}`), id).not.toBeNull();
     expect(container.querySelector('#hero + #versions')).not.toBeNull();
+    expect(container.querySelector('#versions + #personas')).not.toBeNull();
   });
   it('renders the services page with an h1 and no character name, and the 404 page', () => {
     const { container, unmount } = render(<ServicesPage {...pageProps} />);

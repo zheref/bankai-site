@@ -104,7 +104,50 @@ export const onPostBuild: GatsbyNode['onPostBuild'] = async ({ graphql, reporter
   fs.mkdirSync(path.resolve('public'), { recursive: true });
   fs.writeFileSync(path.resolve('public/search-index.json'), JSON.stringify({ generatedAt: new Date().toISOString(), entries }));
   reporter.info(`search index: ${entries.length} entries`);
+  shortenComponentChunkNames(reporter);
 };
+
+/**
+ * Gatsby inlines every page's component chunk name on every HTML document. The long MDX names pushed
+ * /services/ over the 2.0 s mobile LCP gate once the persona pages landed. Short aliases keep the
+ * published filenames and webpack runtime unchanged; only the lookup keys shrink.
+ */
+function shortenComponentChunkNames(reporter: { info: (message: string) => void; panicOnBuild: (message: string) => void }) {
+  const pub = path.resolve('public');
+  const mapPath = path.join(pub, 'chunk-map.json');
+  const chunkMap = JSON.parse(fs.readFileSync(mapPath, 'utf8')) as Record<string, string[]>;
+  const names = Object.keys(chunkMap).filter((name) => name.startsWith('component---')).sort();
+  const alias = new Map(names.map((name, index) => [name, `c${index}`]));
+  const rewrite = (input: Record<string, string[]>) => Object.fromEntries(Object.entries(input).map(([name, files]) => [alias.get(name) ?? name, files]));
+  fs.writeFileSync(mapPath, JSON.stringify(rewrite(chunkMap)));
+
+  const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+  for (const file of walk(pub)) {
+    if (file.endsWith('.html')) {
+      const html = fs.readFileSync(file, 'utf8');
+      const next = html.replace(/window\.___chunkMapping=("(?:\\.|[^"\\])*");/, (full, literal: string) => {
+        const mapping = JSON.parse(JSON.parse(literal) as string) as Record<string, string[]>;
+        return `window.___chunkMapping=${JSON.stringify(JSON.stringify(rewrite(mapping)))};`;
+      });
+      if (next === html) { reporter.panicOnBuild(`chunk mapping missing from ${path.relative(pub, file)}`); return; }
+      fs.writeFileSync(file, next);
+    } else if (file.endsWith(`${path.sep}page-data.json`)) {
+      const data = JSON.parse(fs.readFileSync(file, 'utf8')) as { componentChunkName?: string };
+      const short = data.componentChunkName ? alias.get(data.componentChunkName) : undefined;
+      if (short) {
+        data.componentChunkName = short;
+        fs.writeFileSync(file, JSON.stringify(data));
+      }
+    }
+  }
+
+  const app = fs.readdirSync(pub).find((file) => file.startsWith('app-') && file.endsWith('.js'));
+  if (!app) { reporter.panicOnBuild('production app bundle missing after build'); return; }
+  let bundle = fs.readFileSync(path.join(pub, app), 'utf8');
+  for (const [from, to] of [...alias.entries()].sort((a, b) => b[0].length - a[0].length)) bundle = bundle.split(`"${from}"`).join(`"${to}"`);
+  fs.writeFileSync(path.join(pub, app), bundle);
+  reporter.info(`shortened ${alias.size} component chunk names`);
+}
 
 export const onCreateWebpackConfig: GatsbyNode['onCreateWebpackConfig'] = ({ actions, stage, getConfig }) => {
   if (stage === 'develop') {
